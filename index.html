@@ -51,6 +51,33 @@ h1,h2,h3{font-weight:400}
 .bar nav a:hover{color:var(--text)}
 .bar .visit{margin-left:auto;font:500 14px var(--sans);padding:10px 18px;border-radius:99px;background:var(--paper);color:var(--ink)}
 @media (min-width:900px){.bar nav{display:flex}.bar .visit{margin-left:0}}
+/* phones: logo + Menu only; header hides on scroll down, returns on scroll up */
+.menu-btn{display:none}
+.menu{display:none}
+@media (max-width:899px){
+  .bar{transition:transform .45s var(--ease),background .5s}
+  .bar.hide{transform:translateY(-105%)}
+  .bar .visit{display:none}
+  .menu-btn{display:flex;align-items:center;gap:10px;margin-left:auto;height:40px;padding:0 16px;border:0;border-radius:99px;background:rgba(243,237,228,.14);color:var(--text);font:500 15px var(--sans);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);cursor:pointer}
+  .menu-btn i{position:relative;width:16px;height:10px}
+  .menu-btn i::before,.menu-btn i::after{content:"";position:absolute;left:0;right:0;height:1.6px;background:currentColor;border-radius:2px;transition:transform .4s var(--ease),top .4s var(--ease)}
+  .menu-btn i::before{top:1px}.menu-btn i::after{top:7px}
+  .menu-open .menu-btn i::before{top:4px;transform:rotate(45deg)}.menu-open .menu-btn i::after{top:4px;transform:rotate(-45deg)}
+  .menu{display:flex;flex-direction:column;position:fixed;inset:0;z-index:45;background:var(--ink);padding:calc(96px + env(safe-area-inset-top)) var(--pad) calc(28px + env(safe-area-inset-bottom));
+    clip-path:inset(0 0 100% 0);transition:clip-path .7s var(--ease);visibility:hidden}
+  .menu-open .menu{clip-path:inset(0 0 0 0);visibility:visible}
+  .menu-links{display:grid;border-top:1px solid var(--line)}
+  .menu-links a{font:400 34px/1.1 var(--serif);padding:16px 0;border-bottom:1px solid var(--line);opacity:0;transform:translateY(14px);transition:opacity .6s var(--ease),transform .7s var(--ease)}
+  .menu-open .menu-links a{opacity:1;transform:none}
+  .menu-open .menu-links a:nth-child(2){transition-delay:.06s}.menu-open .menu-links a:nth-child(3){transition-delay:.12s}.menu-open .menu-links a:nth-child(4){transition-delay:.18s}
+  .menu-ctas{display:grid;gap:10px;margin-top:auto;padding-top:28px}
+  .menu-ctas .pill{height:54px}
+  .menu-ctas .call{background:var(--paper);color:var(--ink)}
+  .menu-addr{margin-top:18px;font-size:14px;line-height:1.55;color:var(--soft)}
+  .menu-open{overflow:hidden}
+  .dock{display:none!important}
+  .cat .top{top:calc(22px + env(safe-area-inset-top))}
+}
 
 /* ---------- 1. hero ---------- */
 .hero{position:relative;height:100svh;min-height:620px;overflow:hidden;background:var(--umber)}
@@ -61,7 +88,7 @@ h1,h2,h3{font-weight:400}
   background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(255,255,255,.14) 38%,rgba(255,255,255,0) 62%,rgba(0,0,0,.18));
   transform-origin:center;transition:transform 1.5s var(--ease),opacity 1.5s var(--ease);transition-delay:calc(var(--d) * 1ms)}
 .lit .reeds i{transform:scaleX(0);opacity:0}
-.hero .copy{position:absolute;z-index:5;left:var(--pad);right:var(--pad);bottom:calc(112px + env(safe-area-inset-bottom))}
+.hero .copy{position:absolute;z-index:5;left:var(--pad);right:var(--pad);bottom:calc(40px + env(safe-area-inset-bottom))}
 .hero .label{display:block;margin-bottom:18px}
 .hero h1{font:300 clamp(44px,7.4vw,124px)/.98 var(--sans);letter-spacing:-.035em;max-width:13ch}
 .hero h1 em{display:block;font:italic 400 1.04em/1 var(--serif);letter-spacing:-.015em}
@@ -110,7 +137,7 @@ h1,h2,h3{font-weight:400}
 .cat .top{position:absolute;z-index:4;top:calc(80px + env(safe-area-inset-top));left:var(--pad);right:var(--pad);display:flex;justify-content:space-between;align-items:center}
 .cat .count{font:italic 400 18px var(--serif);color:var(--text)}
 .cat .count b{font-weight:400;font-size:1.5em}
-.cat .copy{position:absolute;z-index:4;left:var(--pad);right:var(--pad);bottom:calc(112px + env(safe-area-inset-bottom));display:grid;gap:20px}
+.cat .copy{position:absolute;z-index:4;left:var(--pad);right:var(--pad);bottom:calc(40px + env(safe-area-inset-bottom));display:grid;gap:20px}
 .cat h3{font:400 clamp(54px,10vw,170px)/.92 var(--serif);letter-spacing:-.025em;max-width:12ch}
 .cat h3 .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.24em;margin-bottom:-.16em}
 .cat h3 .w>span{display:inline-block;transform:translateY(105%);transition:transform 1.2s var(--ease)}
@@ -305,7 +332,19 @@ h1,h2,h3{font-weight:400}
   <a class="logo" href="#top" aria-label="Charpai home"><img src="assets/v2/img/charpai-wordmark.png" alt="Charpai"></a>
   <nav aria-label="Sections"><a href="#make">What we make</a><a href="#house">Where we deliver</a><a href="#process">Process</a></nav>
   <a class="visit" href="#visit">Visit the showroom</a>
+  <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menu"><span>Menu</span><i aria-hidden="true"></i></button>
 </header>
+<div class="menu" id="menu" aria-hidden="true">
+  <nav class="menu-links" aria-label="Sections">
+    <a href="#make">What we make</a><a href="#house">Where we deliver</a><a href="#process">Process</a><a href="#visit">Visit the showroom</a>
+  </nav>
+  <div class="menu-ctas">
+    <a class="pill solid" data-wa="visit"><svg aria-hidden="true"><use href="#i-wa"/></svg>Book a visit on WhatsApp</a>
+    <a class="pill call" href="tel:+919799170170"><svg aria-hidden="true"><use href="#i-call"/></svg>Call 97991 70170</a>
+    <a class="pill ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Medipulse%20Hospital%20Basni%20Jodhpur">Get directions</a>
+  </div>
+  <p class="menu-addr">E-4 A, next to Medipulse Hospital, Marudhar Industrial Area 2nd Phase, Basni, Jodhpur 342005</p>
+</div>
 
 <!-- 1. HERO -->
 <section class="hero" id="top" data-prog="pin">
@@ -502,7 +541,10 @@ const bar=document.getElementById('bar'),dock=document.getElementById('dock');
 function tick(){const vh=innerHeight;
   document.querySelectorAll('[data-prog]').forEach(d=>{const r=d.getBoundingClientRect();if(r.bottom<-vh||r.top>2*vh)return;
     const p=d.dataset.prog==='pin'?-r.top/Math.max(1,r.height):(vh-r.top)/(r.height+vh);d.style.setProperty('--p',Math.min(1,Math.max(0,p)).toFixed(4))});
-  bar.classList.toggle('solid',scrollY>vh*.7);dock.classList.toggle('on',scrollY>vh*.6)}
+  bar.classList.toggle('solid',scrollY>vh*.7);dock.classList.toggle('on',scrollY>vh*.6);
+  // phones: hide the header while scrolling down, bring it back on any scroll up
+  const y=scrollY,dy=y-(window.__lastY||0);window.__lastY=y;
+  if(!document.body.classList.contains('menu-open')){if(y<60||dy<-4)bar.classList.remove('hide');else if(dy>4)bar.classList.add('hide')}}
 addEventListener('scroll',()=>requestAnimationFrame(tick),{passive:true});addEventListener('resize',tick);
 
 /* reveals */
@@ -557,6 +599,12 @@ fetch('assets/v2/india.json').then(r=>r.json()).then(M=>{
   const so=new IntersectionObserver(es=>{if(es[0].isIntersecting){countUp();so.disconnect()}},{threshold:.15});so.observe(sec.querySelector('.side'));
 });
 
+/* phone menu */
+const menuBtn=document.getElementById('menuBtn'),menuEl=document.getElementById('menu');
+function setMenu(open){document.body.classList.toggle('menu-open',open);menuBtn.setAttribute('aria-expanded',open);menuEl.setAttribute('aria-hidden',!open);menuBtn.querySelector('span').textContent=open?'Close':'Menu';if(open)bar.classList.remove('hide')}
+menuBtn.addEventListener('click',()=>setMenu(!document.body.classList.contains('menu-open')));
+menuEl.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setMenu(false)));
+addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
 /* opening */
 const procEl=document.getElementById('process'),stepEls=[...procEl.querySelectorAll('.step')],stepsEl=document.getElementById('steps');
 function procTick(){const r=stepsEl.getBoundingClientRect(),vh=innerHeight;const q=Math.min(1,Math.max(0,(vh*.8-r.top)/(r.height+vh*.25)));
