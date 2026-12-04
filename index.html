@@ -63,17 +63,27 @@ h1,h2,h3{font-weight:400}
   .menu-btn i::before,.menu-btn i::after{content:"";position:absolute;left:0;right:0;height:1.6px;background:currentColor;border-radius:2px;transition:transform .4s var(--ease),top .4s var(--ease)}
   .menu-btn i::before{top:1px}.menu-btn i::after{top:7px}
   .menu-open .menu-btn i::before{top:4px;transform:rotate(45deg)}.menu-open .menu-btn i::after{top:4px;transform:rotate(-45deg)}
-  .menu{display:flex;flex-direction:column;position:fixed;inset:0;z-index:45;background:var(--ink);padding:calc(96px + env(safe-area-inset-top)) var(--pad) calc(28px + env(safe-area-inset-bottom));
-    clip-path:inset(0 0 100% 0);transition:clip-path .7s var(--ease);visibility:hidden}
-  .menu-open .menu{clip-path:inset(0 0 0 0);visibility:visible}
-  .menu-links{display:grid;border-top:1px solid var(--line)}
-  .menu-links a{font:400 34px/1.1 var(--serif);padding:16px 0;border-bottom:1px solid var(--line);opacity:0;transform:translateY(14px);transition:opacity .6s var(--ease),transform .7s var(--ease)}
-  .menu-open .menu-links a{opacity:1;transform:none}
-  .menu-open .menu-links a:nth-child(2){transition-delay:.06s}.menu-open .menu-links a:nth-child(3){transition-delay:.12s}.menu-open .menu-links a:nth-child(4){transition-delay:.18s}
-  .menu-ctas{display:grid;gap:10px;margin-top:auto;padding-top:28px}
-  .menu-ctas .pill{height:54px}
-  .menu-ctas .call{background:var(--paper);color:var(--ink)}
-  .menu-addr{margin-top:18px;font-size:14px;line-height:1.55;color:var(--soft)}
+  .menu{display:flex;flex-direction:column;position:fixed;inset:0;z-index:45;overflow:hidden auto;background:var(--ink);padding:calc(92px + env(safe-area-inset-top)) var(--pad) 0;
+    clip-path:inset(0 0 100% 0);transition:clip-path .8s var(--ease),visibility 0s .8s;visibility:hidden}
+  .menu-open .menu{clip-path:inset(0 0 0 0);visibility:visible;transition:clip-path .8s var(--ease)}
+  .menu .grid i{background:var(--line)}
+  .menu-links{position:relative;z-index:2;display:grid;border-top:1px solid var(--line)}
+  .menu-links a{display:grid;grid-template-columns:2.4em 1fr;align-items:baseline;padding:15px 0;border-bottom:1px solid var(--line);overflow:hidden}
+  .menu-links .n{font:italic 400 14px var(--serif);color:var(--taupe)}
+  .menu-links .nm{display:block;font:400 clamp(30px,8.6vw,40px)/1.08 var(--serif);letter-spacing:-.01em;transform:translateY(110%);transition:transform .9s var(--ease)}
+  .menu-open .menu-links .nm{transform:none}
+  .menu-links a:nth-child(1) .nm{transition-delay:.18s}.menu-links a:nth-child(2) .nm{transition-delay:.24s}.menu-links a:nth-child(3) .nm{transition-delay:.3s}.menu-links a:nth-child(4) .nm{transition-delay:.36s}.menu-links a:nth-child(5) .nm{transition-delay:.42s}
+  .menu-links a:active .nm{color:var(--or)}
+  .menu-foot{position:relative;z-index:2;display:grid;gap:10px;margin-top:auto;padding-top:30px;opacity:0;transform:translateY(16px);transition:opacity .8s var(--ease) .45s,transform .9s var(--ease) .45s}
+  .menu-open .menu-foot{opacity:1;transform:none}
+  .menu-foot .k{font:italic 400 18px var(--serif);color:var(--or)}
+  .menu-foot p{font-size:14px;line-height:1.55;color:var(--soft);margin-bottom:8px;max-width:34ch}
+  .menu-foot .pill{height:52px}
+  .menu-foot .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .menu-mark{position:relative;z-index:1;margin:26px calc(-1*var(--pad)) 0;overflow:hidden;padding-bottom:env(safe-area-inset-bottom)}
+  @media (max-height:740px){.menu{padding-top:calc(78px + env(safe-area-inset-top))}.menu-links a{padding:10px 0}.menu-links .nm{font-size:29px}.menu-foot{padding-top:18px;gap:8px}.menu-foot p{margin-bottom:2px}.menu-foot .pill{height:46px}}
+  .menu-mark img{width:100%;filter:brightness(0) invert(1);opacity:.08;transform:translateY(45%);transition:transform 1.2s var(--ease) .3s}
+  .menu-open .menu-mark img{transform:translateY(18%)}
   .menu-open{overflow:hidden}
   .dock{display:none!important}
   .cat .top{top:calc(22px + env(safe-area-inset-top))}
@@ -349,15 +359,21 @@ h1,h2,h3{font-weight:400}
   <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menu"><span>Menu</span><i aria-hidden="true"></i></button>
 </header>
 <div class="menu" id="menu" aria-hidden="true">
+  <div class="grid" data-cols="4" data-rows="0"></div>
   <nav class="menu-links" aria-label="Sections">
-    <a href="#make">What we make</a><a href="#house">Where we deliver</a><a href="#process">Process</a><a href="#visit">Visit the showroom</a>
+    <a href="#make"><span class="n">01</span><span class="nm">What we make</span></a>
+    <a href="#house"><span class="n">02</span><span class="nm">Where we deliver</span></a>
+    <a href="#story"><span class="n">03</span><span class="nm">Since 1962</span></a>
+    <a href="#process"><span class="n">04</span><span class="nm">How we work</span></a>
+    <a href="#visit"><span class="n">05</span><span class="nm">Visit the showroom</span></a>
   </nav>
-  <div class="menu-ctas">
-    <a class="pill solid" data-wa="visit"><svg aria-hidden="true"><use href="#i-wa"/></svg>Book a visit on WhatsApp</a>
-    <a class="pill call" href="tel:+919799170170"><svg aria-hidden="true"><use href="#i-call"/></svg>Call 97991 70170</a>
-    <a class="pill ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Medipulse%20Hospital%20Basni%20Jodhpur">Get directions</a>
+  <div class="menu-foot">
+    <span class="k">Visit us</span>
+    <p>E-4 A, next to Medipulse Hospital, Marudhar Industrial Area 2nd Phase, Basni, Jodhpur 342005</p>
+    <a class="pill solid" data-wa="visit"><svg aria-hidden="true"><use href="#i-wa"/></svg>Book a visit</a>
+    <div class="two"><a class="pill ghost" href="tel:+919799170170"><svg aria-hidden="true"><use href="#i-call"/></svg>Call</a><a class="pill ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Medipulse%20Hospital%20Basni%20Jodhpur">Directions</a></div>
   </div>
-  <p class="menu-addr">E-4 A, next to Medipulse Hospital, Marudhar Industrial Area 2nd Phase, Basni, Jodhpur 342005</p>
+  <div class="menu-mark" aria-hidden="true"><img src="assets/v2/img/charpai-wordmark.png" alt=""></div>
 </div>
 
 <!-- 1. HERO -->
@@ -414,7 +430,7 @@ h1,h2,h3{font-weight:400}
     <div class="mapwrap"><svg id="india" role="img" aria-label="Map of India with the cities Charpai has delivered to, all starting from Jodhpur"></svg></div>
   </div>
 </section>
-<section class="her" data-prog="view">
+<section class="her" id="story" data-prog="view">
   <div class="ph"><video data-src-p="assets/v2/media/workshop-p.mp4" data-src-l="assets/v2/media/workshop-l.mp4" muted playsinline loop preload="none" aria-hidden="true"></video></div><div class="her-shade"></div>
   <div class="card rv">
     <h3>Since 1962</h3>
@@ -615,7 +631,7 @@ fetch('assets/v2/india.json').then(r=>r.json()).then(M=>{
 
 /* phone menu */
 const menuBtn=document.getElementById('menuBtn'),menuEl=document.getElementById('menu');
-function setMenu(open){document.body.classList.toggle('menu-open',open);menuBtn.setAttribute('aria-expanded',open);menuEl.setAttribute('aria-hidden',!open);menuBtn.querySelector('span').textContent=open?'Close':'Menu';if(open)bar.classList.remove('hide')}
+function setMenu(open){document.body.classList.toggle('menu-open',open);menuEl.classList.toggle('lit',open);menuBtn.setAttribute('aria-expanded',open);menuEl.setAttribute('aria-hidden',!open);menuBtn.querySelector('span').textContent=open?'Close':'Menu';if(open)bar.classList.remove('hide')}
 menuBtn.addEventListener('click',()=>setMenu(!document.body.classList.contains('menu-open')));
 menuEl.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setMenu(false)));
 addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
