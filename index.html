@@ -244,11 +244,14 @@ h1,h2,h3{font-weight:400}
 #india text.on{opacity:1}
 #india text.hubt{font:italic 400 30px var(--serif);fill:var(--or);opacity:1}
 @media (max-width:899px){
-  .reach .pin{display:flex;flex-direction:column;justify-content:center;gap:0;padding:calc(18px + env(safe-area-inset-top)) var(--pad) calc(22px + env(safe-area-inset-bottom))}
+  .reach .pin{min-height:0;display:flex;flex-direction:column;justify-content:flex-start;gap:0;padding:calc(18px + env(safe-area-inset-top)) var(--pad) calc(22px + env(safe-area-inset-bottom))}
   .reach .side{display:contents}
   .reach .label{order:1;font-size:12px}
   .reach h2{order:2;margin-top:6px;font-size:clamp(30px,8.4vw,40px)}
-  .reach .mapwrap{order:3;flex:0 1 auto;width:calc(100% + 2*var(--pad) - 8px);margin:10px calc(-1*var(--pad) + 4px) 6px;aspect-ratio:1000/1119;max-height:62svh}
+  .reach .mapwrap{order:3;flex:1 1 0;min-height:0;width:calc(100% + 2*var(--pad) - 8px);margin:8px calc(-1*var(--pad) + 4px) 8px;display:block}
+  .reach .mapwrap #india{display:block;width:100%;height:100%}
+  .reach .nums{flex:none}
+  @media (max-height:620px){.reach h2{font-size:28px}.reach .nums div{padding:8px 0}.reach .nums b{font-size:28px}.reach .nums span{font-size:12px}}
   .reach .nums{order:4;grid-template-columns:1fr 1fr;margin-top:6px}
   .reach .nums div{padding:12px 0 12px;border-bottom:1px solid var(--line)}
   .reach .nums div:nth-child(odd){padding-right:14px;border-right:1px solid var(--line)}
@@ -494,17 +497,17 @@ h1,h2,h3{font-weight:400}
 <script>
 const CATS=[
  {id:'furniture',n:'Furniture',d:'Loose and fixed pieces: storage, tables, beds and seating, made on our own workshop floor.',v:'dining'},
- {id:'wardrobes',n:'Modular wardrobes & cabinets',d:'Wardrobes and storage planned to the wall as built, with the drawers, organisers and pull-outs fitted inside.',v:'modular'},
- {id:'kitchen',n:'Modular kitchen',d:'Kitchens planned to the wall as built: corner pull-outs, soft-close drawers and the counter you choose.',v:'kitchen',paper:1},
  {id:'mattress',n:'Mattress & pillows',d:'Sleepwell mattresses and pillows, sized to the bed you have, in the firmness you choose in the showroom.',v:'mp'},
- {id:'windows',n:'System windows & doors',d:'Slim-frame sliding and casement systems by Vitrum, measured and fitted by our team.',i:'c-windows-p',il:'c-windows-l',paper:1},
- {id:'sofa',n:'Sofa',d:'Fabric or leather, with fill and stitch chosen for how you sit.',v:'gsofa'},
- {id:'bedbath',n:'Bed & bath',d:'Sheets, quilts, cushions and towels, picked to go with the bed and the bath.',v:'bed',paper:1},
- {id:'curtain',n:'Curtain',d:'Sheers, drapes and linings in hundreds of fabrics, stitched to your window, with tracks detailed early.',v:'curtain'},
- {id:'flooring',n:'Wooden flooring',d:'Laid with skirting or beading, as the room asks.',i:'c-flooring',paper:1},
- {id:'blinds',n:'Blinds',d:'Blinds for every window, manual or motorised, with custom designs on any blind type.',i:'c-blinds'},
- {id:'rugs',n:'Carpet & rugs',d:'Rugs for under the table, carpets for the whole floor, matched to the sofa.',i:'c-rugs'},
  {id:'wallpaper',n:'Wallpaper',d:'Papers and panels, surveyed for flatness before ordering, hung by our own team.',i:'c-wallpaper',q:2},
+ {id:'bedbath',n:'Bed & bath',d:'Sheets, quilts, cushions and towels, picked to go with the bed and the bath.',v:'bed',paper:1},
+ {id:'sofa',n:'Sofa',d:'Fabric or leather, with fill and stitch chosen for how you sit.',v:'gsofa'},
+ {id:'kitchen',n:'Modular kitchen',d:'Kitchens planned to the wall as built: corner pull-outs, soft-close drawers and the counter you choose.',v:'kitchen',paper:1},
+ {id:'blinds',n:'Blinds',d:'Blinds for every window, manual or motorised, with custom designs on any blind type.',i:'c-blinds'},
+ {id:'windows',n:'System windows & doors',d:'Slim-frame sliding and casement systems by Vitrum, measured and fitted by our team.',i:'c-windows-p',il:'c-windows-l',paper:1},
+ {id:'wardrobes',n:'Modular wardrobes & cabinets',d:'Wardrobes and storage planned to the wall as built, with the drawers, organisers and pull-outs fitted inside.',v:'modular'},
+ {id:'flooring',n:'Wooden flooring',d:'Laid with skirting or beading, as the room asks.',i:'c-flooring',paper:1},
+ {id:'curtain',n:'Curtain',d:'Sheers, drapes and linings in hundreds of fabrics, stitched to your window, with tracks detailed early.',v:'curtain'},
+ {id:'rugs',n:'Carpet & rugs',d:'Rugs for under the table, carpets for the whole floor, matched to the sofa.',i:'c-rugs'},
  {id:'planters',n:'Artificial planters & grass',d:'The finishing layer: planters and grass that stay green through a Jodhpur summer.',v:'planters'},
 ];
 const HIST=[
