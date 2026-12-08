@@ -2124,6 +2124,17 @@ body.tui #v-quote.qm .qm-det{font-size:16.5px;padding:16px 18px}
 /* 8 Dec (Purvi): To Do hidden everywhere (TODO_OFF in crm.js) */
 body.notodo #tab-t,body.notodo [data-sched],body.notodo [data-cptodone],body.notodo .n-next,body.notodo .n-ups,body.notodo .n-ev:has([data-todo]),
 body.notodo .kc-next:not(.lostr),body.notodo .db-today,body.notodo [data-hometo="todo"],body.notodo [data-mtab="tab-t"]{display:none !important}
+
+/* 8 Dec (Purvi: "billing name and all other text boxes are not properly fit inside the tablet view, maybe put them under add details"):
+   tablets (laptop quotation view): the billing boxes fold under one "Billing details" row, two roomy columns when open */
+body.tui #v-quote:not(.qm) .qm-det{display:flex;width:100%;align-items:center;gap:8px;border:0;background:none;color:var(--ink);padding:16px 18px;font-size:16.5px;font-weight:600;cursor:pointer}
+body.tui #v-quote:not(.qm) .qm-det span:first-child{color:var(--ink)}
+body.tui #v-quote:not(.qm) .q-head{display:none}
+body.tui #v-quote:not(.qm) .q-open .q-head{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px;padding:4px 18px 20px;border-top:1px solid var(--line2)}
+body.tui #v-quote .q-head .fld{min-width:0}
+body.tui #v-quote .q-head label{font-size:14px;font-weight:600;color:var(--muted)}
+body.tui #v-quote .q-head input{width:100%;min-height:48px;padding:11px 12px;border-radius:10px}
+body.tui #v-quote .q-head .datewrap{display:flex;gap:8px}body.tui #v-quote .q-head .datewrap input{flex:1;min-width:0}
 </style>
 
 <header class="tape">
@@ -11192,7 +11203,7 @@ const HI = {
   'Walk-in': 'दुकान पर आए', 'Old customer': 'पुराने ग्राहक', 'Friend / family': 'दोस्त / परिवार', 'Architect / designer': 'आर्किटेक्ट / डिज़ाइनर',
   'Instagram / Facebook': 'Instagram / Facebook', 'Google': 'Google',
   'Reference': 'रेफ़रेंस', 'Reference mobile': 'रेफ़रेंस का मोबाइल', 'Architect / interior designer': 'आर्किटेक्ट / इंटीरियर डिज़ाइनर', 'Architect mobile': 'आर्किटेक्ट का मोबाइल',
-  'e.g. Kamod Tatiya': 'जैसे कमोद टाटिया', 'Remarks': 'नोट', 'More details': 'और जानकारी', 'Measure': 'नाप', 'Mark as lost': 'लॉस्ट मार्क करें', 'Delete client': 'क्लाइंट हटाएँ', 'Project type, reference, architect, remarks': 'कैसी जगह, रेफ़रेंस, आर्किटेक्ट, नोट', 'Saved as you type': 'लिखते ही सेव हो जाता है', 'Done': 'हो गया', 'Type anything to save': 'कुछ भी लिखें, सेव हो जाएगा',
+  'e.g. Kamod Tatiya': 'जैसे कमोद टाटिया', 'Remarks': 'नोट', 'More details': 'और जानकारी', 'Billing details': 'बिलिंग की जानकारी', 'Measure': 'नाप', 'Mark as lost': 'लॉस्ट मार्क करें', 'Delete client': 'क्लाइंट हटाएँ', 'Project type, reference, architect, remarks': 'कैसी जगह, रेफ़रेंस, आर्किटेक्ट, नोट', 'Saved as you type': 'लिखते ही सेव हो जाता है', 'Done': 'हो गया', 'Type anything to save': 'कुछ भी लिखें, सेव हो जाएगा',
   'Saved as you type. It is on the board under New Enquiry once you type something.': 'लिखते ही सेव होता है। कुछ लिखते ही बोर्ड पर "नई इन्क्वायरी" में दिखेगा।',
   'Saved as you type. Done takes you back to their page.': 'लिखते ही सेव होता है। "हो गया" दबाकर उनके पेज पर वापस जाएँ।',
   'Change': 'बदलें', 'Cancel': 'रहने दें',
@@ -11922,6 +11933,9 @@ if (TUI) $('#cbar').addEventListener('change', e => { if (e.target.matches('[dat
 // ---- tablets: the laptop quotation, its A4 sheet shrunk to fit the screen's width (8 Dec, Purvi). Phones keep the one-card view.
 function qFit(){
   const el = $('#q-paper'); if (!TUI || !el || current !== 'quote' || $('#v-quote').classList.contains('qm')) { if (el) el.style.zoom = ''; return; }
+  // the folded "Billing details" row: its name and a one-line summary (date · executive), as on phones
+  const det = $('#qm-det'), q = state.quote || {}; if (det) { const f = det.querySelector('span'); if (f) f.textContent = 'Billing details';
+    const d = (q.date || '').split('-'), ex = (q.exec || '').split(' - ')[0]; $('#qm-det-sum').textContent = [state.house, d.length === 3 ? `${d[2]}/${d[1]}/${d[0].slice(2)}` : '', ex].filter(Boolean).join(' · '); }
   el.style.zoom = ''; const need = el.scrollWidth, have = el.clientWidth;
   if (need > have + 1) el.style.zoom = String(Math.max(.5, have / need));
 }
@@ -11966,4 +11980,4 @@ if (startDoc) (async () => { for (let i = 0; i < 60 && !(PF && CL.state === 'rea
 </body>
 </html>
 
-<!-- build 20261208-144433 -->
+<!-- build 20261208-144945 -->
