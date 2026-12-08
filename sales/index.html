@@ -41,6 +41,11 @@ const OWNER = 'tatiyapurvi@gmail.com';
 const CO_OWNERS = ['jtatiya16@gmail.com'];   // 26 Oct (Purvi): her father has every capability she has (costs, prices, delete); matches owner() in firestore.rules
 __mark('Firebase files loaded'); firebase.initializeApp(FIREBASE_CONFIG);
 const auth = firebase.auth(), fs = firebase.firestore();
+// 8 Dec (Purvi: on the iPad, Measure / Quotation / Docs took ~30 s for every client while Home was quick): Safari holds back the
+// database's streamed answers until the stream renews itself (~30 s). On iPhone / iPad (every browser there is Safari underneath) and
+// Safari on a Mac, the database uses plain repeated requests (long polling) instead. ?longpoll=1 forces it anywhere (testing).
+const UA = navigator.userAgent, APPLE_WEB = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1) || (/Safari/.test(UA) && !/Chrome|Chromium|Edg|OPR|Firefox/.test(UA));
+if (APPLE_WEB || /[?&]longpoll=1\b/.test(location.search)) { try { fs.settings({experimentalForceLongPolling: true}); __mark('long polling on'); } catch (e) {} }
 let ready, USER = null; const whenReady = new Promise(r => ready = r);
 window.claude = {use: async name => { await whenReady; return name === 'db' ? fs : name === 'user' ? USER : null; }};
 function gateShow(which, msg){
@@ -11908,4 +11913,4 @@ if (startDoc) (async () => { for (let i = 0; i < 60 && !(PF && CL.state === 'rea
 </body>
 </html>
 
-<!-- build 20261208-142438 -->
+<!-- build 20261208-142742 -->
