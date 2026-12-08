@@ -8327,6 +8327,7 @@ const BB = {"date":"2026-10-26","brand":"Obsessions + Freelance","groups":["Bath
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;   // local date: toISOString() is a day behind in IST before 5:30 am
 const dayPlus = n => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); };
 const INTEREST = [['curtains', 'Curtains'], ['blinds', 'Blinds'], ['wallpaper', 'Wallpaper'], ['uph', 'Upholstery'], ['flooring', 'Flooring / carpet'], ['mattress', 'Mattress'], ['foam', 'Foam'], ['bedbath', 'Bed & bath'], ['furniture', 'Furniture'], ['modular', 'Modular'], ['motor', 'Motorised']];   // Furniture: 22 Oct, Modular: 8 Dec (Purvi)
+const INTEREST_PICK = INTEREST.filter(i => i[0] !== 'motor');   // Motorised no longer offered (8 Dec, Purvi); old clients that had it still show it
 // Project types from Charpai's past customers (1,306 in the 2021–2026 quotations): mostly homes, then hotels and havelis,
 // offices and exporters, builders, government (CPWD, courts), community bhawans, shops, doctors and schools.
 const PTYPES = [['home', 'Home (flat / house)'], ['villa', 'Bungalow / villa / farmhouse'], ['hotel', 'Hotel / resort / haveli'], ['office', 'Office / company'], ['shop', 'Shop / showroom'],
@@ -8832,7 +8833,7 @@ function renderEnquiryPage(){
       ${isNew ? '' : cpField('city', 'City', c.city, 'list="citylist" placeholder="e.g. Jodhpur"')}
       ${isNew ? '' : `<label class="cpf wide"><span>Address</span><input data-k="addr" id="cpf-addr" value="${esc(c.addr || '')}" autocomplete="off" placeholder="House, street, area"></label>`}
     </div>${isNew ? adrFormHTML(c) : cityList()}
-    <div class="cpf-sec"><span>Interested in</span>${tick('interest', INTEREST, c.interest || [], 'Interested in')}</div>
+    <div class="cpf-sec"><span>Interested in</span>${tick('interest', INTEREST_PICK, c.interest || [], 'Interested in')}</div>
     <div class="cpf-sec"><span>Project type</span>${tick('ptype', PTYPES, c.ptype || [], 'Project type')}
       ${(c.ptype || []).includes('other') ? `<input class="cpf-other" data-k="ptypeOther" id="cpf-ptypeOther" value="${esc(c.ptypeOther || '')}" placeholder="What kind of project?" autocomplete="off">` : ''}</div>
     <div class="cpf-sec"><span>How they found us</span>${tick('refHow', REF_HOW, c.refHow ? [c.refHow] : [], 'How they found us')}</div>
@@ -9003,7 +9004,7 @@ function cpProps(c){
     ['city', 'city', 'City', esc(c.city || ''), () => cpInp('city', c.city, 'list="citylist" placeholder="Jodhpur"') + cityList()],
     ['addr', 'home', 'Address', esc(c.addr || ''), () => cpInp('addr', c.addr, 'placeholder="House, street, area"')],
     ['owner', 'user', 'Handled by', esc(ownerName(c) || ''), null],
-    ['interest', 'tag', 'Interested in', ints.map(t => `<span class="n-chip">${esc(t)}</span>`).join(''), () => tick('interest', INTEREST, c.interest || [], 'Interested in')],
+    ['interest', 'tag', 'Interested in', ints.map(t => `<span class="n-chip">${esc(t)}</span>`).join(''), () => tick('interest', INTEREST_PICK, c.interest || [], 'Interested in')],
     ['ptype', 'ptype', 'Project type', pts.map(t => `<span class="n-chip">${esc(t)}</span>`).join(''), () => tick('ptype', PTYPES, c.ptype || [], 'Project type') + ((c.ptype || []).includes('other') ? `<input class="cpf-other" data-k="ptypeOther" id="cpf-ptypeOther" value="${esc(c.ptypeOther || '')}" placeholder="What kind of project?" autocomplete="off">` : '')],
     ['arch', 'arch', 'Architect', arch.name ? esc(arch.name) + (arch.phone ? `<small>${esc(arch.phone)}</small>` : '') : '', () => cpInp('archName', arch.name, 'list="archlist" placeholder="Name"') + cpInp('archPhone', arch.phone, 'inputmode="tel" placeholder="Their mobile"') + `<datalist id="archlist">${archList().map(a => `<option value="${esc(a.name)}">${esc(a.phone || '')}</option>`).join('')}</datalist>`],
     ['refHow', 'found', 'Found us through', esc(cpLbl(REF_HOW, c.refHow)), () => tick('refHow', REF_HOW, c.refHow ? [c.refHow] : [], 'How they found us')],
@@ -11521,4 +11522,4 @@ if (startDoc) (async () => { for (let i = 0; i < 60 && !(PF && CL.state === 'rea
 </body>
 </html>
 
-<!-- build 20261208-124108 -->
+<!-- build 20261208-124417 -->
