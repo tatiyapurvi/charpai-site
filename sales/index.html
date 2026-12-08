@@ -723,6 +723,7 @@ tr.row.dragging .idx.grip{cursor:grabbing;background:var(--tape);color:var(--tap
 .sugg .dis small{display:block;font-size:12px}
 .sugg .it.cur b::after{content:' ✓';color:var(--good)}
 .sugg .it.blank b{font-weight:500;color:var(--muted)}
+.sugg.big .it{padding:15px 16px;min-height:54px;align-items:center}.sugg.big .it b{font-size:18px}.sugg.big .it small{font-size:14px}
 .sugg .q{padding:7px 12px;font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--line)}
 .sheet select.todo{border:2px dashed var(--warn)}
 .sheet input.bad{border:2px dashed var(--warn)}
@@ -1572,6 +1573,33 @@ html.dk-noscroll,html.dk-noscroll body{overflow:hidden}
 .adr-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.6fr) minmax(0,1.1fr)}
 @media (max-width:900px){.adr-grid{grid-template-columns:1fr 1fr}}
 @media (max-width:520px){.adr-grid{grid-template-columns:1fr}}
+/* 8 Dec (Purvi): new enquiry on phones + tablets: big, calm, one column; standing next to a customer */
+.cp2.tch{max-width:640px;margin:0 auto}
+.cp2.tch .cp-id h2{font-size:30px}
+.cp2.tch .cp-meta .pill,.cp2.tch .cp-meta .stars,.cp2.tch .cp-reach{display:none}
+.cp2.tch .tch-card{display:grid;gap:22px;padding:22px 18px}
+.cp2.tch .cpf-kind{margin:0}
+.cp2.tch .seg button{padding:9px 18px;font-size:15px}
+.cp2.tch .cpf{gap:8px}
+.cp2.tch .cpf>span,.cp2.tch .cpf-sec>span{font-size:17px;font-weight:650;color:var(--ink)}
+.cp2.tch .cpf>span small{font-weight:500;color:var(--muted)}
+.cp2.tch .cpf input,.cp2.tch .cpf textarea,.cp2.tch .cpf-other{font-size:19px;padding:15px 16px;border-radius:12px;min-height:58px}
+.cp2.tch .cpf textarea{min-height:110px}
+.cp2.tch .tch-adr{display:grid;gap:22px}
+.cp2.tch .cpf-sec{margin:0;gap:12px}
+.cp2.tch .ticks{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.cp2.tch .tickb{min-height:52px;padding:10px 12px;font-size:16px;border-radius:12px;text-align:center}
+.cp2.tch .tch-more{border-top:1px solid var(--line2);padding-top:6px}
+.cp2.tch .tch-more>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:14px 0;min-height:56px}
+.cp2.tch .tch-more>summary::-webkit-details-marker{display:none}
+.cp2.tch .tch-more>summary span{font-size:18px;font-weight:650}
+.cp2.tch .tch-more>summary small{grid-column:1;color:var(--muted);font-size:14px}
+.cp2.tch .tch-more>summary::after{content:'';grid-column:2;grid-row:1/3;width:11px;height:11px;border-right:2.5px solid var(--muted);border-bottom:2.5px solid var(--muted);transform:rotate(45deg);margin:0 6px 6px 0;transition:transform .2s}
+.cp2.tch .tch-more[open]>summary::after{transform:rotate(-135deg);margin:6px 6px 0 0}
+.cp2.tch .tch-more-in{display:grid;gap:22px;padding:8px 0 6px}
+.cp2.tch .tch-done{position:sticky;bottom:0;display:grid;gap:8px;justify-items:center;background:var(--paper);padding:12px 0 calc(10px + env(safe-area-inset-bottom));margin:0 -18px -22px;padding-left:18px;padding-right:18px;border-top:1px solid var(--line2);border-radius:0 0 14px 14px}
+.cp2.tch .tch-done .btn{width:100%;min-height:58px;font-size:19px;border-radius:14px}
+.cp2.tch .tch-done .hint{font-size:14px}
 .adr-line{margin:8px 0 0;font-size:13.5px}.adr-line b{color:var(--ink);font-weight:600}
 .adr-nopin{display:flex;gap:10px;align-items:center;border:1.5px dashed var(--line);border-radius:10px;padding:9px 12px;margin-top:10px;font-size:13.5px;color:var(--muted)}.adr-nopin span{flex:1}
 .adr-nopin svg{width:16px;height:16px;flex:none}
@@ -2898,6 +2926,7 @@ function selQClose(refocus){ if (!selQ) return; const {box, find} = selQ; selQ =
 function placeSugg(input){
   // 18 Oct: inside an open dialog the list must live in the dialog too, or a tap on it counts as a tap outside and closes the dialog
   const home = input.closest('dialog[open]') || document.body; if (sugg.parentNode !== home) home.appendChild(sugg);
+  sugg.classList.toggle('big', !!input.closest('.cp2.tch'));   // 8 Dec: the simple phone/tablet enquiry form gets big, easy-to-tap suggestions
   const host = input.closest('dialog') || document.body; if (sugg.parentNode !== host) host.appendChild(sugg);   // inside a dialog: show above it
   const rc = input.getBoundingClientRect(); if (selQ && selQ.sel === input) selQPlace();
   // 21 Oct (Purvi: "typing a city in phone… not showing the bottom list"): on phones the keyboard covers the bottom of the screen
@@ -8523,7 +8552,7 @@ clb.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classLi
 const NEW = '__new';
 let creating = null, cpFresh = null, cpKindNew = 'person';   // cpKindNew: Person or Company picked on a new enquiry before anything is typed (4 Nov)   // cpFresh: the enquiry made on this visit keeps the simple form (nothing moves while typing)
 let cpEditing = null;   // 21 Oct (Purvi): "Edit client" opens the new-enquiry form for a saved client; Done goes back to their page
-function newEnquiry(){ if (!shared) { newLocalSheet(); return; } cpId = NEW; cpFresh = null; cpKindNew = 'person'; go('client'); setTimeout(() => { const n = $('#cpf-name'); if (n) n.focus(); }, 50); }
+function newEnquiry(){ if (!shared) { newLocalSheet(); return; } cpMoreOpen = false; cpId = NEW; cpFresh = null; cpKindNew = 'person'; go('client'); setTimeout(() => { const n = $('#cpf-name'); if (n) n.focus(); }, 50); }
 async function ensureClient(){
   if (cpId !== NEW) return cpId;
   if (!creating) creating = (async () => {
@@ -8632,8 +8661,19 @@ function adrFormHTML(c){
     <div id="adr-pin">${adrPinHTML()}</div>
     <p class="adr-line hint" id="adr-line">${adrLineHTML()}</p></div>`;
 }
+// 8 Dec (Purvi): phones + tablets get a simple new-enquiry form: Name, Mobile, Address (one box), City, Interested in; the rest folded.
+// Same split as WhatsApp (waOnApp). ?touch=1 shows it on a laptop for testing.
+const cpTouch = () => /[?&]touch=1\b/.test(location.search) || waOnApp();
+let cpMoreOpen = false;
+function adrTouchHTML(c){
+  const A = adrOf(c), v = [A.house, A.place].map(x => (x || '').trim()).filter(Boolean).join(', ');
+  return `<div id="adr-box" class="tch-adr">
+    <label class="cpf"><span>Address</span><input id="cpf-aplace" data-a="place" data-tch="1" value="${esc(v)}" autocomplete="off" enterkeyhint="next" placeholder="Flat no., building, area"></label>
+    <label class="cpf"><span>City</span><input data-k="city" id="cpf-city" data-adr="city" value="${esc(A.city || '')}" autocomplete="off" enterkeyhint="done" placeholder="e.g. Jodhpur"></label></div>`;
+}
 function adrInput(x){
-  const k = x.dataset.a; if (!ADR) return; ADR[k] = x.value;
+  const k = x.dataset.a; if (!ADR) return; if (x.dataset.tch) ADR.house = '';   // touch: one box holds flat + building + area
+  ADR[k] = x.value;
   if (k === 'place' && (ADR.sub || ADR.pin)) { ADR.sub = ''; ADR.pin = ''; }   // changed after a pick: the picked area and PIN may no longer fit
   adrSave(); if (k === 'place') adrPinBox();
 }
@@ -8847,7 +8887,28 @@ function renderEnquiryPage(){
     <label class="cpf wide" style="margin-top:12px"><span>Remarks</span><textarea data-k="remarks" id="cpf-remarks" rows="3" placeholder="Anything to remember: budget, timing, who decides, colours they like…">${esc(c.remarks || '')}</textarea></label>
     ${isNew ? `<div class="cp-done"><span class="hint">${cpEditing === cpId ? 'Saved as you type. Done takes you back to their page.' : `Saved as you type. It is on the board under New Enquiry${cpId === NEW ? ' once you type something' : ''}.`}</span><span class="cp-acts"><button class="btn solid" data-act="done">Done</button></span></div>` : ''}
   </div>`;
-  el.innerHTML = `<div class="cp cp2${isNew ? ' newform' : ''}">
+  const tch = isNew && cpTouch(), tchDetails = !tch ? '' : `<div class="card tch-card">
+    <div class="cpf-kind"><div class="seg" role="group" aria-label="Person or company"><button type="button" data-ctype="person" aria-pressed="${!co}">Person</button><button type="button" data-ctype="company" aria-pressed="${co}">Company</button></div></div>
+    ${co ? cpField('name', 'Company name', c.name, 'enterkeyhint="next" placeholder="e.g. Hotel Ajit Bhawan"') + cpField('contact', 'Contact person', c.contact, 'enterkeyhint="next" placeholder="e.g. Rajesh Mehta"')
+      : cpField('name', 'Name', c.name, 'enterkeyhint="next" autocapitalize="words" placeholder="e.g. Kavita Sharma"')}
+    ${cpField('phone', co ? 'Contact number' : 'Mobile', c.phone, 'type="tel" inputmode="tel" enterkeyhint="next" placeholder="98290 12345"')}
+    ${adrTouchHTML(c)}
+    <div class="cpf-sec"><span>Interested in</span>${tick('interest', INTEREST_PICK, c.interest || [], 'Interested in')}</div>
+    <details class="tch-more"${cpMoreOpen ? ' open' : ''}><summary><span>More details</span><small>Project type, how they found us, reference, architect, remarks</small></summary>
+      <div class="tch-more-in">
+      <div class="cpf-sec"><span>Project type</span>${tick('ptype', PTYPES, c.ptype || [], 'Project type')}
+        ${(c.ptype || []).includes('other') ? `<input class="cpf-other" data-k="ptypeOther" id="cpf-ptypeOther" value="${esc(c.ptypeOther || '')}" placeholder="What kind of project?" autocomplete="off">` : ''}</div>
+      <div class="cpf-sec"><span>How they found us</span>${tick('refHow', REF_HOW, c.refHow ? [c.refHow] : [], 'How they found us')}</div>
+      ${cpField('refBy', 'Reference <small>(name)</small>', c.refBy, 'list="reflist" placeholder="e.g. Kamod Tatiya"')}
+      ${cpField('refPhone', 'Reference mobile', c.refPhone, 'type="tel" inputmode="tel" placeholder="Mobile"')}
+      ${cpField('archName', 'Architect / interior designer', arch.name, 'list="archlist" placeholder="Name"')}
+      ${cpField('archPhone', 'Architect mobile', arch.phone, 'type="tel" inputmode="tel" placeholder="Mobile"')}
+      <datalist id="archlist">${archList().map(a => `<option value="${esc(a.name)}">${esc(a.phone || '')}</option>`).join('')}</datalist>${refListHTML()}
+      <label class="cpf"><span>Remarks</span><textarea data-k="remarks" id="cpf-remarks" rows="3" placeholder="Budget, timing, who decides, colours they like…">${esc(c.remarks || '')}</textarea></label></div>
+    </details>
+    <div class="tch-done"><button class="btn solid" data-act="done">Done</button><span class="hint">Saved as you type</span></div>
+  </div>`;
+  el.innerHTML = `<div class="cp cp2${isNew ? ' newform' : ''}${tch ? ' tch' : ''}">
     <div class="cp-top">
       <div class="cp-id"><h2>${esc(c.name || (isNew ? 'New enquiry' : mobile(c.phone) || 'No name yet'))}</h2>
         <div class="cp-meta">${stage}${changeAsked(c) ? '<span class="kc-tag">Changes asked</span>' : ''}${starsHTML(c.stars || 0, true)}${ownerName(c) ? `<span class="hint">Handled by <b>${esc(ownerName(c))}</b></span>` : ''}<span id="cp-saved" class="cbar-save">${cpId === NEW ? 'Type anything to save' : 'Saved ✓'}</span></div>
@@ -8859,12 +8920,13 @@ function renderEnquiryPage(){
       <button class="bigb" data-act="quote"><b>Quotations</b><span>${c.latest ? `${c.latest} sent · v${c.latest}${Array.isArray(V) && V[0] && V[0].n === c.latest ? ' ' + rs(V[0].total) : ''}${c.dsig && c.dsig !== c.sig ? ' · sheet changed since' : ''}` : 'None sent yet. Tap to make one.'}</span></button>
     </div>`}
     ${asked}${outcome}
-    <div class="cp-cols${isNew ? ' one' : ''}"><div class="cp-main">${details}</div><div class="cp-aside">${todos}
+    <div class="cp-cols${isNew ? ' one' : ''}"><div class="cp-main">${tch ? tchDetails : details}</div><div class="cp-aside">${todos}
       ${isNew ? '' : `<div class="card"><h3>Quotations sent</h3>${vlist}</div>`}
       ${!isNew && canDelete() ? `<div class="card outc"><div><b>Delete this client</b><p>Removes ${esc(c.name || 'them')}, their measurements and every quotation sent. Only you see this.</p></div><button class="btn danger" data-act="delete">Delete client</button></div>` : ''}</div></div>
   </div>`;
   if (keepFocus) { const f = document.getElementById(keepFocus); if (f) { f.focus(); try { const n = f.value.length; f.setSelectionRange(n, n); } catch(_){} } }
   if (isNew) adrMini();
+  const md = el.querySelector('.tch-more'); if (md) md.addEventListener('toggle', () => { cpMoreOpen = md.open; });
 }
 const cpb = $('#cp-body');
 cpb.addEventListener('click', async e => {   // 4 Nov: Person / Company; what is typed so far is saved first, so nothing is lost when the boxes change
@@ -10918,7 +10980,7 @@ const HI = {
   'Walk-in': 'दुकान पर आए', 'Old customer': 'पुराने ग्राहक', 'Friend / family': 'दोस्त / परिवार', 'Architect / designer': 'आर्किटेक्ट / डिज़ाइनर',
   'Instagram / Facebook': 'Instagram / Facebook', 'Google': 'Google',
   'Reference': 'रेफ़रेंस', 'Reference mobile': 'रेफ़रेंस का मोबाइल', 'Architect / interior designer': 'आर्किटेक्ट / इंटीरियर डिज़ाइनर', 'Architect mobile': 'आर्किटेक्ट का मोबाइल',
-  'e.g. Kamod Tatiya': 'जैसे कमोद टाटिया', 'Remarks': 'नोट', 'Done': 'हो गया', 'Type anything to save': 'कुछ भी लिखें, सेव हो जाएगा',
+  'e.g. Kamod Tatiya': 'जैसे कमोद टाटिया', 'Remarks': 'नोट', 'More details': 'और जानकारी', 'Project type, how they found us, reference, architect, remarks': 'कैसी जगह, कैसे जाना, रेफ़रेंस, आर्किटेक्ट, नोट', 'Saved as you type': 'लिखते ही सेव हो जाता है', 'Done': 'हो गया', 'Type anything to save': 'कुछ भी लिखें, सेव हो जाएगा',
   'Saved as you type. It is on the board under New Enquiry once you type something.': 'लिखते ही सेव होता है। कुछ लिखते ही बोर्ड पर "नई इन्क्वायरी" में दिखेगा।',
   'Saved as you type. Done takes you back to their page.': 'लिखते ही सेव होता है। "हो गया" दबाकर उनके पेज पर वापस जाएँ।',
   'Change': 'बदलें', 'Cancel': 'रहने दें',
@@ -11522,4 +11584,4 @@ if (startDoc) (async () => { for (let i = 0; i < 60 && !(PF && CL.state === 'rea
 </body>
 </html>
 
-<!-- build 20261208-124417 -->
+<!-- build 20261208-125733 -->
