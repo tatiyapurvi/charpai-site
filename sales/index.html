@@ -1033,7 +1033,6 @@ tr.dash-r:hover td{background:var(--sel)}
 .db-arr{font-weight:700}
 /* the four small numbers */
 .db-tiles{grid-column:span 7;display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.db-tiles>.db-tile:last-child:nth-child(odd){grid-column:1/-1}   /* 8 Dec: 3 tiles since Win rate went; the last one spans */
 .db-tile{padding:18px 20px}
 .db-tile .db-q{font-size:14.5px;font-weight:500;color:var(--muted)}
 .db-num{margin:8px 0 0;font:600 30px/1.05 var(--body);letter-spacing:-.02em}
@@ -2148,6 +2147,19 @@ body.tui #qm-det .qm-chev{display:none}
 body.tui #qm-det .qd-pill{grid-column:3;grid-row:1/3;background:var(--ink);color:var(--paper);font-weight:600;font-size:15px;padding:11px 18px;border-radius:999px;white-space:nowrap}
 body.tui .q-open #qm-det .qd-pill{background:var(--line2);color:var(--ink)}
 body.tui #v-quote #q-left:not(.q-open) #qm-det{border-radius:16px}
+
+/* 8 Dec (Purvi): the "Each week" tile (dash.js weekTile) where Win rate was */
+.wk{--wk-n:#F2C12E;--wk-q:var(--acc);--wk-w:#1baf7a}
+.wk-chart{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;height:72px;margin:8px 0 8px;align-items:end}
+.wk-c{height:100%;display:flex;align-items:flex-end;border-radius:4px;cursor:default}
+.wk-b{width:100%;height:100%;display:flex;flex-direction:column-reverse;justify-content:flex-start;gap:1px;border-radius:4px;overflow:hidden;opacity:.5}
+.wk-c.now .wk-b{opacity:1}
+.wk-c:not(:has(i)) .wk-b{border-bottom:2px solid var(--line)}
+.wk-b i{display:block;width:100%;flex:none}
+i.wk-n{background:var(--wk-n)}i.wk-q{background:var(--wk-q)}i.wk-w{background:var(--wk-w)}
+.wk-leg{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0;font-size:13px;color:var(--muted)}
+.wk-leg span{display:inline-flex;align-items:center;gap:5px}.wk-leg i{width:9px;height:9px;border-radius:3px;display:inline-block}.wk-leg b{color:var(--ink);font-weight:700}
+.wk-good{color:#138a5f}
 </style>
 
 <header class="tape">
@@ -10694,7 +10706,7 @@ function renderAdminDash(el){
   const tiles = `<div class="db-tiles">
     ${tile('Quotations sent', rs(QV), `<b>${Q}</b> <span>${Q === 1 ? 'client' : 'clients'}</span>`)}
     ${tile('Waiting for an answer', rs(OV), `<b>${O}</b> <span>${O === 1 ? 'client · any date' : 'clients · any date'}</span>`)}
-    ${tile('New enquiries', String(N), `<span>${esc(when)}</span>`)}</div>`;
+    ${tile('New enquiries', String(N), `<span>${esc(when)}</span>`)}${weekTile(me, mineC)}</div>`;
   // 8 Dec (Purvi): no Win rate anywhere: salespeople skipped casual walk-ins so a Lost wouldn't lower their score. Every walk-in should
   // go in; Lost (with its reason) stays, and "Why did we lose clients?" still shows the reasons.
 
@@ -10889,6 +10901,27 @@ function greeting(){
   const en = bang(fill(line[0], false)), hi = bang(fill(line[1], true));
   try { HI[en] = hi; if (sub) HI[sub] = `आज ${others.join(' और ')} का जन्मदिन है 🎉`; } catch(_){}   // the हिंदी switch swaps it like any other text
   return `<span class="db-gi" aria-hidden="true">${GICON[icon] || GICON[slot]}</span><span class="db-gt">${esc(en)}</span>${sub ? `<span class="db-gs">· ${esc(sub)}</span>` : ''}`;
+}
+
+// 8 Dec (Purvi): in the Win rate tile's place, "Each week": the last 8 weeks (Monday to Sunday), each bar split into new enquiries added,
+// quotations sent and quotations confirmed (won). Only the person's own numbers (or the team's), compared only with their own past, and
+// only good news is said out loud (progress principle: seeing your own progress motivates; ranking people against each other doesn't).
+function weekTile(me, mineC){
+  const mon = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; };
+  const W0 = mon(new Date()), weeks = [];
+  for (let i = 7; i >= 0; i--) { const s = new Date(W0); s.setDate(s.getDate() - 7 * i); const e = new Date(s); e.setDate(e.getDate() + 7); weeks.push({s, e, n: 0, q: 0, w: 0}); }
+  const put = (iso, k) => { if (!iso) return; const t = new Date(iso); for (const w of weeks) if (t >= w.s && t < w.e) { w[k]++; return; } };
+  for (const c of CL.list) { if (!mineC(c)) continue; put(c.created, 'n'); if (c.latest) put(c.at, 'q'); if (statusOf(c) === 'won') put((c.outcome || {}).at, 'w'); }
+  const tot = w => w.n + w.q + w.w, now = weeks[7], past = weeks.slice(0, 7).map(tot), top = Math.max(1, ...weeks.map(tot));
+  const avg = past.reduce((a, b) => a + b, 0) / 7, best = Math.max(...past);
+  const note = tot(now) && tot(now) >= best ? (me ? 'Your best week in 2 months' : 'Best week in 2 months') : tot(now) > avg && avg ? (me ? 'More than your usual' : 'More than usual') : '';
+  const fmt = d => d.getDate() + ' ' + d.toLocaleString('en-IN', {month: 'short'});
+  const bar = (w, i) => { const e = new Date(w.e - 864e5), h = v => (v / top * 100).toFixed(1) + '%';
+    return `<div class="wk-c${i === 7 ? ' now' : ''}" data-tip="${i === 7 ? 'This week' : fmt(w.s) + ' – ' + fmt(e)}\n${w.n} new · ${w.q} quotation${w.q === 1 ? '' : 's'} · ${w.w} confirmed"><div class="wk-b">${w.n ? `<i class="wk-n" style="height:${h(w.n)}"></i>` : ''}${w.q ? `<i class="wk-q" style="height:${h(w.q)}"></i>` : ''}${w.w ? `<i class="wk-w" style="height:${h(w.w)}"></i>` : ''}</div></div>`; };
+  return `<div class="db-card db-tile wk"><p class="db-q">Each week</p>
+    <div class="wk-chart" role="img" aria-label="Last 8 weeks: new enquiries, quotations sent and confirmed">${weeks.map(bar).join('')}</div>
+    <p class="wk-leg"><span><i class="wk-n"></i><b>${now.n}</b> new</span><span><i class="wk-q"></i><b>${now.q}</b> quoted</span><span><i class="wk-w"></i><b>${now.w}</b> confirmed</span></p>
+    <p class="db-sub">${note ? `<b class="wk-good">${note}</b>` : '<span>This week so far</span>'}</p></div>`;
 }
 
 // ================= Purchase (Purvi, 29 Oct 2026: "add a purchase tab at the top before settings. show it to everyone. just like we did
@@ -11216,7 +11249,7 @@ const HI = {
   'Walk-in': 'दुकान पर आए', 'Old customer': 'पुराने ग्राहक', 'Friend / family': 'दोस्त / परिवार', 'Architect / designer': 'आर्किटेक्ट / डिज़ाइनर',
   'Instagram / Facebook': 'Instagram / Facebook', 'Google': 'Google',
   'Reference': 'रेफ़रेंस', 'Reference mobile': 'रेफ़रेंस का मोबाइल', 'Architect / interior designer': 'आर्किटेक्ट / इंटीरियर डिज़ाइनर', 'Architect mobile': 'आर्किटेक्ट का मोबाइल',
-  'e.g. Kamod Tatiya': 'जैसे कमोद टाटिया', 'Remarks': 'नोट', 'More details': 'और जानकारी', 'Billing details': 'बिलिंग की जानकारी', 'Edit details': 'जानकारी भरें', 'Name, phone, address, GST, date': 'नाम, फ़ोन, पता, GST, तारीख', 'Measure': 'नाप', 'Mark as lost': 'लॉस्ट मार्क करें', 'Delete client': 'क्लाइंट हटाएँ', 'Project type, reference, architect, remarks': 'कैसी जगह, रेफ़रेंस, आर्किटेक्ट, नोट', 'Saved as you type': 'लिखते ही सेव हो जाता है', 'Done': 'हो गया', 'Type anything to save': 'कुछ भी लिखें, सेव हो जाएगा',
+  'e.g. Kamod Tatiya': 'जैसे कमोद टाटिया', 'Remarks': 'नोट', 'More details': 'और जानकारी', 'Each week': 'हर हफ़्ता', 'new': 'नए', 'quoted': 'कोटेशन', 'confirmed': 'पक्के', 'This week so far': 'इस हफ़्ते अब तक', 'Your best week in 2 months': '2 महीनों में आपका सबसे अच्छा हफ़्ता', 'More than your usual': 'आपके आम हफ़्तों से ज़्यादा', 'Best week in 2 months': '2 महीनों का सबसे अच्छा हफ़्ता', 'More than usual': 'आम हफ़्तों से ज़्यादा', 'Billing details': 'बिलिंग की जानकारी', 'Edit details': 'जानकारी भरें', 'Name, phone, address, GST, date': 'नाम, फ़ोन, पता, GST, तारीख', 'Measure': 'नाप', 'Mark as lost': 'लॉस्ट मार्क करें', 'Delete client': 'क्लाइंट हटाएँ', 'Project type, reference, architect, remarks': 'कैसी जगह, रेफ़रेंस, आर्किटेक्ट, नोट', 'Saved as you type': 'लिखते ही सेव हो जाता है', 'Done': 'हो गया', 'Type anything to save': 'कुछ भी लिखें, सेव हो जाएगा',
   'Saved as you type. It is on the board under New Enquiry once you type something.': 'लिखते ही सेव होता है। कुछ लिखते ही बोर्ड पर "नई इन्क्वायरी" में दिखेगा।',
   'Saved as you type. Done takes you back to their page.': 'लिखते ही सेव होता है। "हो गया" दबाकर उनके पेज पर वापस जाएँ।',
   'Change': 'बदलें', 'Cancel': 'रहने दें',
@@ -12014,4 +12047,4 @@ if (startDoc) (async () => { for (let i = 0; i < 60 && !(PF && CL.state === 'rea
 </body>
 </html>
 
-<!-- build 20261208-150731 -->
+<!-- build 20261208-151757 -->
