@@ -2036,6 +2036,7 @@ body.tui .fab{display:grid;place-items:center;position:fixed;right:18px;bottom:c
   border:0;background:var(--ink);color:var(--paper);box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
 body.tui .fab span{font:400 36px/1 var(--body);margin-top:-3px}
 body.tui .fab:active{transform:scale(.96)}
+body.tui .fab[hidden]{display:none}
 body.tui .kadd{display:none}
 /* inside a client: the breadcrumb and page name are in the bar; Overview · Measure · Quotation · Docs */
 body.tui .cbar-top{display:none}
@@ -11837,6 +11838,9 @@ const MI = {   // small line icons, one style
 };
 const mIcon = (k, s = 22) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" style="width:${s}px;height:${s}px;flex:none" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MI[k]}</svg>`;
 
+// the round + on Home (8 Dec, Purvi: "add the plus button on home as well (for new enquiry)"); My Clients draws its own
+const HOME_FAB = TUI ? (() => { const b = document.createElement('button'); b.className = 'fab'; b.hidden = true; b.setAttribute('aria-label', 'New enquiry');
+  b.innerHTML = '<span aria-hidden="true">+</span>'; b.onclick = () => newEnquiry(); document.body.appendChild(b); return b; })() : null;
 // ---- the top bar: ☰ or ← · the page's title · saved / ⋯
 const MB = TUI ? (() => { const b = document.createElement('div'); b.id = 'mbar'; b.className = 'mbar'; document.querySelector('header.tape').after(b); return b; })() : null;
 const MB_TITLES = {dash: 'Charpai', todo: 'To Do', purchase: 'Purchase', settings: 'Settings', people: 'People'};
@@ -11861,6 +11865,7 @@ function mbarRender(){
   const save = inClient && current !== 'client' ? ($('#cbar .cbar-save') || {}).outerHTML || '' : '';
   const more = mbMoreItems().length ? `<button class="mb-i" data-mb="more" aria-label="More">${mIcon('more')}</button>` : '';
   MB.classList.toggle('home', current === 'dash');
+  if (HOME_FAB) HOME_FAB.hidden = current !== 'dash' || !shared;   // 8 Dec (Purvi): the round + on Home too
   // 8 Dec (Purvi): "make sure the hamburger menu is visible on all screens": ☰ always; ← next to it inside a client / Settings pages
   MB.innerHTML = `<div class="mb-l"><button class="mb-i" data-mb="menu" aria-label="Menu" aria-expanded="false">${mIcon('menu')}</button>${inClient || sub ? `<button class="mb-i" data-mb="back" aria-label="Back">${mIcon('back')}</button>` : ''}</div>
     <div class="mb-t"><b>${esc(t)}</b>${t2 ? `<small>${esc(t2)}</small>` : ''}</div><div class="mb-r">${save}${more}</div>`;
@@ -12007,4 +12012,4 @@ if (startDoc) (async () => { for (let i = 0; i < 60 && !(PF && CL.state === 'rea
 </body>
 </html>
 
-<!-- build 20261208-145441 -->
+<!-- build 20261208-150030 -->
