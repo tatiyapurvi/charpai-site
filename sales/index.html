@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>window.__T = [[Math.round(performance.now()), "page started"]]; window.__mark = n => { if (window.__T.length < 60) window.__T.push([Math.round(performance.now()), n]); };</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#F2C12E">
@@ -38,7 +39,7 @@ body{margin:0}
 const FIREBASE_CONFIG = {"apiKey": "AIzaSyCI2oZoqbYmVuWhDoXeT_HgJEJsvG7rEko", "authDomain": "charpai-sales.firebaseapp.com", "projectId": "charpai-sales", "storageBucket": "charpai-sales.firebasestorage.app", "messagingSenderId": "116272251297", "appId": "1:116272251297:web:753e336452c64b78b2cbe0"};
 const OWNER = 'tatiyapurvi@gmail.com';
 const CO_OWNERS = ['jtatiya16@gmail.com'];   // 26 Oct (Purvi): her father has every capability she has (costs, prices, delete); matches owner() in firestore.rules
-firebase.initializeApp(FIREBASE_CONFIG);
+__mark('Firebase files loaded'); firebase.initializeApp(FIREBASE_CONFIG);
 const auth = firebase.auth(), fs = firebase.firestore();
 let ready, USER = null; const whenReady = new Promise(r => ready = r);
 window.claude = {use: async name => { await whenReady; return name === 'db' ? fs : name === 'user' ? USER : null; }};
@@ -48,11 +49,13 @@ function gateShow(which, msg){
   if (msg != null) document.getElementById(which === 'g-denied' ? 'g-dmsg' : 'g-msg').textContent = msg;
 }
 auth.onAuthStateChanged(async u => {
+  __mark(u ? 'sign-in known' : 'not signed in');
   if (!u) { gateShow('g-login'); return; }
   gateShow('g-wait');
   const email = (u.email || '').toLowerCase(), viaGoogle = u.providerData.some(p => p.providerId === 'google.com');
   let p = null;
   try { const d = await fs.doc('users/' + email).get(); p = d.exists ? d.data() : null; } catch (e) {}
+  __mark('team list read');
   if (email === OWNER && viaGoogle) {
     if (!p || p.active === false || p.role !== 'admin') { p = Object.assign({name: u.displayName || 'Purvi Tatiya', pw: false, added: new Date().toISOString()}, p || {}, {role: 'admin', active: true});
       try { await fs.doc('users/' + email).set(p); } catch (e) {} }
@@ -81,7 +84,7 @@ auth.onAuthStateChanged(async u => {
       try { await sec.auth().signOut(); } catch (_) {} return out; }};
   USER = {isOwner: async () => owner, canEdit: async () => admin, id: async () => u.uid, can: async () => true};
   document.getElementById('gate').hidden = true;
-  ready();
+  __mark('app handed the database'); ready();
 });
 document.addEventListener('click', async e => {
   const t = e.target.closest('button'); if (!t) return;
@@ -6146,7 +6149,7 @@ async function savePrices(){
   dirty = false;
 }
 const busyHere = () => dirty || saving || !!saveTimer;
-async function connectPrices(){
+async function connectPrices(){ if (window.__mark) __mark('app started');
   if (!window.claude || !window.claude.use) return;
   let d = null, user = null;
   try { d = await window.claude.use('db'); } catch(_){}
@@ -6202,7 +6205,7 @@ async function cachedDocs(name, ver){
 // clients, to-dos and Home first; the supplier lists + cost sheets start once the clients are in and Home has been drawn (or after
 // 6 s at most). Opening a sheet, a quotation or Won before that starts them at once. The browser is asked to keep the saved lists.
 var catStarted = false;   // var: go() may run before this line
-function catGo(){ if (catStarted || !shared) return; catStarted = true; loadCatalog(); }
+function catGo(){ if (catStarted || !shared) return; catStarted = true; if (window.__mark) __mark('price lists started'); loadCatalog(); }
 function catSoon(){
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch(_){}
   if (GATED.includes(current)) { catGo(); return; }
@@ -6232,7 +6235,7 @@ async function loadCatalog(){
     }
     CAT.rows = rows; CAT.byKey = new Map(); fillWPLists(); fillFLLists();
     for (const [sup, list] of Object.entries(rows)) for (const x of list) CAT.byKey.set(sup + '|' + x.k, x);
-    CAT.state = 'ready';
+    CAT.state = 'ready'; if (window.__mark) __mark('fabric lists ready');
     if (canSeeCost) {
       const cs = await db.collection('catcost').get();
       const wpName = Object.fromEntries(Object.entries(WPL).flatMap(([n, L]) => L.ids.map(i => [i, n])));
@@ -6257,7 +6260,7 @@ async function loadCatalog(){
     rows.push({id: 'LOC-1', sup: 'LOC', fam: 'Roman (making)', sys: 'Our stitching', coll: 'With blackout lining', design: '', extra: 'fabric extra', sqm: toSqm(RL.stitch + RL.lining), min: 0, gst: 18},
       {id: 'LOC-2', sup: 'LOC', fam: 'Roman (making)', sys: 'Our stitching', coll: 'Without lining', design: '', extra: 'fabric extra', sqm: toSqm(RL.stitch), min: 0, gst: 18});
     BL.info.LOC = {count: 2, source: 'Our own rates (22 Oct 2026)', year: '', shades: 0};
-    BL.rows = rows; BL.byId = new Map(rows.map(r => [r.id, r])); BL.addons = addons; BL.state = 'ready'; fillShadeLists();
+    BL.rows = rows; BL.byId = new Map(rows.map(r => [r.id, r])); BL.addons = addons; BL.state = 'ready'; if (window.__mark) __mark('blind lists ready'); fillShadeLists();
     for (const b of BL.costDocs) {   // what we pay for blinds: catcost/blinds-<company>, owner only like fabric dealer prices
       for (const [id, c] of b.rows || []) BL.cost.set(id, c);
       for (const [g, n, c] of b.addons || []) BL.cost.set(b.sup + '|' + g + '|' + n, c); }
@@ -6369,7 +6372,7 @@ function watchClients(){
   CL.state = 'loading';
   Store.watchClients(list => {
     CL.all = list; CL.list = list.filter(c => !isPractice(c) && !hiddenC(c)); CL.practice = list.filter(isPractice); CL.trial = PF && IS_ADMIN ? list.filter(trialC) : [];
-    CL.byId = new Map(list.map(c => [c.id, c])); CL.state = 'ready'; backfillCats();
+    CL.byId = new Map(list.map(c => [c.id, c])); if (CL.state !== 'ready' && window.__mark) __mark('clients arrived (' + list.length + ')'); CL.state = 'ready'; backfillCats();
     // 2 Nov: a remembered version list that no longer ends at the client's latest (Ctrl Z took a version back, another device saved one) is fetched again
     for (const c of list) { const V = CL.vers[c.id]; if (Array.isArray(V) && ((V[0] || {}).n || 0) !== (c.latest || 0)) delete CL.vers[c.id]; }
     const typing = document.activeElement && document.activeElement.id === 'cl-q';
@@ -7095,6 +7098,7 @@ function inPeriod(iso){
 }
 function renderDash(){
   const el = $('#dash-body'); if (!el) return;
+  if (CL.state === 'ready' && window.__mark && !renderDash.m) { renderDash.m = 1; setTimeout(() => __mark('Home on screen'), 0); }
   if (CL.state !== 'ready') { el.innerHTML = '<div class="cl-wrap"><div class="clist cl-empty">Loading…</div></div>'; return; }
   const mine = PF && !IS_ADMIN;
   if (true) return renderAdminDash(el);   // 3 Nov: everyone gets the dashboard page (dash.js); a sales login sees it about their own clients. The old sales Home below is kept, unused, for undo.   // 25 Oct: the admin's dashboard is its own page (dash.js); the sales executive's Home below is unchanged
@@ -11868,6 +11872,25 @@ function ctabsTUI(n, inSheet, first, fresh){
 }
 if (TUI) $('#cbar').addEventListener('change', e => { if (e.target.matches('[data-tprod]')) ctGo(e.target.value); });
 
+// 8 Dec (Purvi: "still slow, almost 30 seconds to load the home page" on her iPad): charpai.co.in/sales?timing=1 shows when each
+// step of the start happened (seconds from opening) and the slowest downloads, to screenshot from the device itself. Nothing else changes.
+if (/[?&]timing=1\b/.test(location.search)) (function(){
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;max-width:520px;max-height:70vh;overflow:auto;background:rgba(20,20,20,.92);color:#fff;font:12.5px/1.45 ui-monospace,Menlo,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap';
+  document.body.appendChild(box);
+  const s = ms => (ms / 1000).toFixed(1).padStart(5) + ' s';
+  const draw = () => {
+    const T = window.__T || [], R = performance.getEntriesByType('resource').filter(r => r.duration > 150).sort((a, b) => b.duration - a.duration).slice(0, 6);
+    const nav = performance.getEntriesByType('navigation')[0] || {};
+    box.textContent = 'Charpai start timing (tap to hide)\n' + navigator.userAgent.replace(/^Mozilla\/5.0 /, '').slice(0, 120) + '\n'
+      + (navigator.connection ? 'network: ' + (navigator.connection.effectiveType || '') + ' ' + (navigator.connection.downlink || '') + ' Mbps\n' : '')
+      + 'page file: ' + s(nav.responseEnd || 0) + ' downloaded, ' + s(nav.domContentLoadedEventEnd || 0) + ' read\n\n'
+      + T.map(([t, n]) => s(t) + '  ' + n).join('\n')
+      + '\n\nslowest downloads:\n' + R.map(r => s(r.startTime) + ' +' + (r.duration / 1000).toFixed(1) + ' s  ' + r.name.replace(/^https?:\/\//, '').replace(/\?.*/, '').slice(0, 60)).join('\n');
+  };
+  box.onclick = () => box.remove();
+  draw(); const iv = setInterval(() => { if (!box.isConnected) clearInterval(iv); else draw(); }, 500); setTimeout(() => clearInterval(iv), 120000);
+})();
 fillLists(); renderNote(); renderTable(); renderTotals(); renderSide();
 // 26 Oct (Purvi): "anytime the link is opened, first dashboard, similar to how other software open home pages first". The plain link
 // (or one this page doesn't know) opens Home; a link to a page (#clients, #client/…, a reload) still opens that page. Without a login Home falls back to Clients (go).
@@ -11883,4 +11906,4 @@ if (startDoc) (async () => { for (let i = 0; i < 60 && !(PF && CL.state === 'rea
 </body>
 </html>
 
-<!-- build 20261208-141607 -->
+<!-- build 20261208-142021 -->
