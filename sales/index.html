@@ -2037,6 +2037,7 @@ body.tui .fab{display:grid;place-items:center;position:fixed;right:18px;bottom:c
 body.tui .fab span{font:400 36px/1 var(--body);margin-top:-3px}
 body.tui .fab:active{transform:scale(.96)}
 body.tui .fab[hidden]{display:none}
+body.tui .db-new{display:none}   /* phones/tablets: the round + does it */
 body.tui .kadd{display:none}
 /* inside a client: the breadcrumb and page name are in the bar; Overview · Measure · Quotation · Docs */
 body.tui .cbar-top{display:none}
@@ -9807,7 +9808,7 @@ function todayCard(){
 document.addEventListener('click', e => {
   if (!e.target.closest('#dash-body')) return;
   const t = e.target.closest('[data-hometodo]'); if (t) { const x = TD.list.find(y => y.id === t.dataset.hometodo); if (x) showTodo(x); return; }
-  const h = e.target.closest('[data-hometo]'); if (h) if (h.dataset.hometo === 'clients') { CF = Object.assign({}, CF0, {when: dashP}); go('clients'); } else go('todo');
+  const h = e.target.closest('[data-hometo]'); if (h) if (h.dataset.hometo === 'new') newEnquiry(); else if (h.dataset.hometo === 'clients') { CF = Object.assign({}, CF0, {when: dashP}); go('clients'); } else go('todo');
 });
 
 // ================= Projects (Purvi, 6 Nov 2026: "a single customer can have multiple projects, each project has a separate document tab,
@@ -10754,7 +10755,7 @@ function renderAdminDash(el){
 
   const names = [...sellers].filter(Boolean).sort((a, b) => personName(a).localeCompare(personName(b)));
   el.innerHTML = `<div class="dbx">
-    <div class="db-topbar"><div class="cl-head"><h2${dashWho ? '' : ' class="db-greet"'}>${dashWho ? esc(whoName) : greeting()}</h2><div class="cl-hr">${me ? '<button class="btn big" data-hometo="clients">See my clients</button>' : dashWho ? `<button class="btn big" data-clients="${esc(dashWho)}">See their clients</button>` : ''}</div></div>
+    <div class="db-topbar"><div class="cl-head"><h2${dashWho ? '' : ' class="db-greet"'}>${dashWho ? esc(whoName) : greeting()}</h2><div class="cl-hr">${me ? '<button class="btn big" data-hometo="clients">See my clients</button>' : dashWho ? `<button class="btn big" data-clients="${esc(dashWho)}">See their clients</button>` : ''}<button class="btn solid big db-new" data-hometo="new">+ New enquiry</button></div></div>
     <div class="cl-tools"><input id="db-q" class="search" placeholder="Search name, phone, area, city, quotation no." aria-label="Search clients" autocomplete="off"></div>
     <div class="db-ctl cl-ctl">
       ${me ? '<span></span>' : `<div class="db-seg db-people" role="group" aria-label="Whose numbers"><button data-who="" aria-pressed="${!dashWho}">Whole team</button>${names.map(e => `<button data-who="${esc(e)}" aria-pressed="${dashWho === e}">${esc(firstName(e))}</button>`).join('')}</div>`}
@@ -12012,4 +12013,4 @@ if (startDoc) (async () => { for (let i = 0; i < 60 && !(PF && CL.state === 'rea
 </body>
 </html>
 
-<!-- build 20261208-150030 -->
+<!-- build 20261208-150221 -->
