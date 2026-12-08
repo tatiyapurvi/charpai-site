@@ -5536,7 +5536,8 @@ function renderQuoteSum(t = quoteTotals()){
       ${showCost ? `<div class="margin"><div class="srow"><span>Our cost, before GST</span><b>${rs(t.cost)}</b></div><div class="srow"><span>Margin before GST, after discount</span><b>${rs(marginNet)}${t.netAfter ? ` · ${Math.round(marginNet / t.netAfter * 100)}%` : ''}</b></div>${t.costMissing ? `<div class="hint">${t.costMissing} line${t.costMissing > 1 ? 's' : ''} without a cost price (blinds have no dealer price yet).</div>` : ''}${marginHowHTML(t)}</div>` : ''}` : ''}
 `;
 }
-function renderQuote(){ renderQuoteHead(); renderPaper(); }
+function renderQuote(){ const t0 = performance.now(); renderQuoteHead(); renderPaper();
+  if (window.__mark && current === 'quote') { const k = CAT.state === 'ready' && BL.state === 'ready' ? 2 : 1; if ((renderQuote.m || 0) < k) { renderQuote.m = k; __mark('quotation drawn' + (k === 2 ? ' with prices' : ' (lists still loading)') + ', took ' + Math.round(performance.now() - t0) + ' ms'); } } }
 // Top of the quotation's side panel: Edit quotation; while editing, what to do + Done; when something is hidden, a yellow line saying what.
 function qeTopHTML(t){
   const typed = SECTIONS.reduce((a, [k]) => a + (t.S[k] || []).filter(l => (l.man || []).length).length, 0);
@@ -6196,9 +6197,10 @@ const LISTDB = {
 async function listVer(){ const v = ix => ix && ix.exists && (ix.data() || {}).ver || null;
   try { return v(await db.doc('catalog/index').get({source: 'server'})); } catch (_) { try { return v(await db.doc('catalog/index').get()); } catch (__) { return null; } } }
 async function cachedDocs(name, ver){
-  if (ver) try { const c = await LISTDB.get(name); if (c && c.ver === ver && Array.isArray(c.docs) && c.docs.length) return c.docs.map(x => ({id: x.id, data: () => x.d})); } catch (_) {}
+  if (ver) try { const c = await LISTDB.get(name); if (c && c.ver === ver && Array.isArray(c.docs) && c.docs.length) { if (window.__mark) __mark(name + ': saved copy on this device'); return c.docs.map(x => ({id: x.id, data: () => x.d})); } if (window.__mark) __mark(name + ': no saved copy' + (c ? ' (old version)' : '')); } catch (e) { if (window.__mark) __mark(name + ': saved copy unreadable ' + (e && e.name || '')); }
   const snap = await db.collection(name).get();
-  if (ver) try { await LISTDB.put(name, {ver, docs: snap.docs.map(d => ({id: d.id, d: d.data()}))}); } catch (_) {}
+  if (window.__mark) __mark(name + ': downloaded');
+  if (ver) try { await LISTDB.put(name, {ver, docs: snap.docs.map(d => ({id: d.id, d: d.data()}))}); if (window.__mark) __mark(name + ': saved on this device'); } catch (e) { if (window.__mark) __mark(name + ': could NOT save ' + (e && e.name || '')); }
   return snap.docs;
 }
 // 8 Dec (Purvi: "home is slow to show … while the home loads and is shown, then start downloading the cost sheets … in the back"):
@@ -6237,7 +6239,7 @@ async function loadCatalog(){
     for (const [sup, list] of Object.entries(rows)) for (const x of list) CAT.byKey.set(sup + '|' + x.k, x);
     CAT.state = 'ready'; if (window.__mark) __mark('fabric lists ready');
     if (canSeeCost) {
-      const cs = await db.collection('catcost').get();
+      const cs = await db.collection('catcost').get(); if (window.__mark) __mark('cost sheets downloaded');
       const wpName = Object.fromEntries(Object.entries(WPL).flatMap(([n, L]) => L.ids.map(i => [i, n])));
       for (const d of cs.docs) { const b = unpack(d); if (d.id.startsWith('blinds-')) { BL.costDocs.push(b); continue; }
         if (d.id.startsWith('wp-')) { for (const [k, c] of b.wp || []) WPC.set(wpName[d.id] + '|' + String(k).toUpperCase(), c); continue; }
@@ -8412,7 +8414,7 @@ function go(v){
   if ((v === 'people' && !(PF && IS_ADMIN)) || ((v === 'dash' || v === 'purchase') && !PF) || (v === 'purchase' && !canPurchase())) v = 'clients';
   if (/prices$/.test(v) && PF && !IS_ADMIN) v = 'clients';
   if (v === 'docs' && !canDocs()) v = cpId ? 'client' : 'clients';   // 4 Nov: Documents not for trial logins (Jaydurga) or Rudresh   // Purvi, 1 Oct: sales don't see the Prices page
-  current = v;
+  current = v; if (v === 'quote' && window.__mark) { __mark('quotation opened'); renderQuote.m = 0; }
   if (GATED.includes(v) && typeof catGo === 'function') catGo();   // 8 Dec: a sheet / quotation needs the supplier lists now
   navWrite(v);   // the address remembers where you are (reload opens the same page, Purvi 2 Oct); a new page = a new history step (18 Oct)
   const noClient = shared && !state.clientId && GATED.includes(v);   // every sheet belongs to a client
@@ -11889,7 +11891,7 @@ if (/[?&]timing=1\b/.test(location.search)) (function(){
       + '\n\nslowest downloads:\n' + R.map(r => s(r.startTime) + ' +' + (r.duration / 1000).toFixed(1) + ' s  ' + r.name.replace(/^https?:\/\//, '').replace(/\?.*/, '').slice(0, 60)).join('\n');
   };
   box.onclick = () => box.remove();
-  draw(); const iv = setInterval(() => { if (!box.isConnected) clearInterval(iv); else draw(); }, 500); setTimeout(() => clearInterval(iv), 120000);
+  draw(); const iv = setInterval(() => { if (!box.isConnected) clearInterval(iv); else draw(); }, 500); setTimeout(() => clearInterval(iv), 300000);
 })();
 fillLists(); renderNote(); renderTable(); renderTotals(); renderSide();
 // 26 Oct (Purvi): "anytime the link is opened, first dashboard, similar to how other software open home pages first". The plain link
@@ -11906,4 +11908,4 @@ if (startDoc) (async () => { for (let i = 0; i < 60 && !(PF && CL.state === 'rea
 </body>
 </html>
 
-<!-- build 20261208-142021 -->
+<!-- build 20261208-142438 -->
