@@ -27,6 +27,33 @@ body{margin:0}
 .gate input{width:100%;box-sizing:border-box;border:1.5px solid #D6DBD5;border-radius:10px;padding:11px 12px;font-size:16px;font-family:inherit;background:#fff}
 .g-link{border:0;background:none;color:#2A5E8C;font-weight:600;cursor:pointer;padding:8px 0;font-family:inherit;font-size:14px}
 .g-msg{min-height:20px;margin:10px 0 0;color:#B25E00;font-weight:600;font-size:14px}
+/* 8 Dec: showroom login (app/showroom.js) */
+.g-sr{width:100%;margin-top:18px;border:1.5px dashed #C9CFC8;background:transparent;color:#1B211E;border-radius:10px;padding:12px;font:600 15px inherit;font-family:inherit;cursor:pointer}
+.g-sr small{display:block;font-weight:500;color:#5F6964;font-size:12.5px;margin-top:2px}
+.sr{position:fixed;inset:0;z-index:1001;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#EEF0EC;font:16px/1.45 "Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;color:#1B211E}
+.sr-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:10px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));padding-top:max(10px,env(safe-area-inset-top));background:#F2C12E}
+.sr-top .gate-mark{background:#1B211E;color:#F2C12E}.sr-top b{font-size:17px}
+.sr-out{margin-left:auto;border:0;background:rgba(255,255,255,.55);color:#2B230A;border-radius:999px;padding:7px 14px;font:600 14px inherit;font-family:inherit;cursor:pointer}
+.sr-in{max-width:720px;margin:0 auto;padding:18px 16px calc(40px + env(safe-area-inset-bottom))}
+.sr h1{margin:6px 0 14px;font:700 30px/1.1 "Barlow",system-ui,sans-serif}
+.sr-sec{margin:0 0 16px}.sr-sec>span,.sr-f>span{display:block;font-weight:600;font-size:14px;color:#5F6964;margin:0 0 6px}
+.sr-sec em{color:#B3261E;font-style:normal}.sr small{font-weight:500;color:#8A938E}
+.sr-chips{display:flex;flex-wrap:wrap;gap:8px}
+.sr-chip{border:1.5px solid #D6DBD5;background:#fff;color:#1B211E;border-radius:999px;padding:10px 16px;min-height:44px;font:500 15.5px inherit;font-family:inherit;cursor:pointer}
+.sr-chip[aria-pressed=true]{background:#1B211E;border-color:#1B211E;color:#fff}
+.need .sr-chip{font-weight:600;padding:12px 18px}
+.sr-seg{display:inline-flex;background:#E2E6E1;border-radius:10px;padding:3px}
+.sr-seg button{border:0;background:transparent;border-radius:8px;padding:9px 22px;min-height:40px;font:600 15px inherit;font-family:inherit;color:#5F6964;cursor:pointer}
+.sr-seg button[aria-pressed=true]{background:#fff;color:#1B211E;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.sr-f{display:block;margin:0 0 14px}
+.sr-f input,.sr-f textarea{width:100%;box-sizing:border-box;border:1.5px solid #D6DBD5;border-radius:10px;padding:12px;font-size:16px;font-family:inherit;background:#fff;color:inherit}
+.sr-f input:focus,.sr-f textarea:focus,.gate input:focus{outline:none;border-color:#1B211E}
+.sr-two{display:grid;grid-template-columns:1fr 2fr;gap:0 12px}@media (max-width:520px){.sr-two{grid-template-columns:1fr}}
+.sr-save{font-size:17px;padding:15px}.sr-save:disabled{opacity:.6}
+.sr-ok{background:#E3F1E6;border:1px solid #9CCBA6;color:#1D5A2C;border-radius:12px;padding:12px 14px;margin:0 0 6px}
+.sr-msg{min-height:22px;margin:4px 0 8px;color:#B3261E;font-weight:600}.sr-err{color:#B3261E;font-weight:600}
+.sr-hint{color:#5F6964;font-size:13.5px;margin:12px 0 0}
+@media (prefers-color-scheme:dark){.sr{background:#121614;color:#E6EAE6}.sr-chip,.sr-f input,.sr-f textarea{background:#1A1F1C;color:#E6EAE6;border-color:#323A35}.sr-chip[aria-pressed=true]{background:#E6EAE6;color:#121614}.sr-seg{background:#1A1F1C}.sr-seg button[aria-pressed=true]{background:#323A35;color:#E6EAE6}.g-sr{color:#E6EAE6;border-color:#4A534E}}
 .g-wait{text-align:center;color:#5F6964}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
@@ -38,7 +65,103 @@ body{margin:0}
 // The Firebase settings below are public by design; the security is in firestore.rules.
 const FIREBASE_CONFIG = {"apiKey": "AIzaSyCI2oZoqbYmVuWhDoXeT_HgJEJsvG7rEko", "authDomain": "charpai-sales.firebaseapp.com", "projectId": "charpai-sales", "storageBucket": "charpai-sales.firebasestorage.app", "messagingSenderId": "116272251297", "appId": "1:116272251297:web:753e336452c64b78b2cbe0"};
 const OWNER = 'tatiyapurvi@gmail.com';
-const CO_OWNERS = ['jtatiya16@gmail.com'];   // 26 Oct (Purvi): her father has every capability she has (costs, prices, delete); matches owner() in firestore.rules
+const CO_OWNERS = ['jtatiya16@gmail.com'];
+// 8 Dec (Purvi: "a showroom login button … logged in on the iPad at the showroom … they can only add new enquiries from any of the
+// device types and save them, also let them select who attended the customer").
+// The showroom login (SHOWROOM_EMAIL) never opens the app: the shell shows this one screen instead and the app is never handed the
+// database. It can only ADD an enquiry; it cannot read any client (firestore.rules: showroom()). Each enquiry is owned by the person
+// who attended (ownerEmail), so it lands on their board under New Enquiry exactly like one they typed, with its empty sheet, the
+// usual "Measure and send the quotation" to-do and a timeline line "Added at the showroom".
+// showroomOpen(fs, me): fs = a Firestore (or the test stand-in), me = {email, name, uid, signOut}.
+const SHOWROOM_EMAIL = 'showroom@charpai.co.in';
+function showroomOpen(fs, me){
+  const INTEREST = [['curtains', 'Curtains'], ['blinds', 'Blinds'], ['wallpaper', 'Wallpaper'], ['uph', 'Upholstery'], ['flooring', 'Flooring / carpet'], ['mattress', 'Mattress'], ['foam', 'Foam'], ['bedbath', 'Bed & bath'], ['furniture', 'Furniture'], ['modular', 'Modular']];   // = INTEREST_PICK in crm.js
+  const REF_HOW = [['walkin', 'Walk-in'], ['old', 'Old customer'], ['friend', 'Friend / family'], ['arch', 'Architect / designer'], ['social', 'Instagram / Facebook'], ['google', 'Google'], ['other', 'Other']];   // = REF_HOW in crm.js
+  const HIDE = ['rhv4748@gmail.com', SHOWROOM_EMAIL];   // Rudresh (HIDDEN in the page) and this login
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
+  const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const CITYKEY = 'charpai-showroom-city', lastCity = () => { try { return localStorage.getItem(CITYKEY) || 'Jodhpur'; } catch (_) { return 'Jodhpur'; } };
+  let team = [], f = null, busy = false, saved = null;
+  const fresh = () => ({who: '', kind: 'person', name: '', contact: '', phone: '', city: lastCity(), addr: '', interest: [], refHow: 'walkin', remarks: ''});
+  f = fresh();
+  document.body.style.overflow = 'hidden';
+  const root = document.createElement('div'); root.className = 'sr'; root.id = 'showroom'; document.body.appendChild(root);
+  // who can attend: the sales executives on People, as the page's own "Executive" list (sells(): job Sales executive, active)
+  const sells = p => p && p.active !== false && (p.job || (p.role === 'admin' ? 'Manager' : 'Sales executive')) === 'Sales executive';
+  fs.collection('users').onSnapshot(s => {
+    team = s.docs.map(d => Object.assign({id: d.id}, d.data())).filter(p => sells(p) && !p.trial && !HIDE.includes(d0(p.id)))
+      .sort((a, b) => String(a.name || a.id).localeCompare(String(b.name || b.id)));
+    paint();
+  }, () => { team = null; paint(); });
+  function d0(x){ return String(x || '').toLowerCase(); }
+  const chips = (k, list, on, one) => `<div class="sr-chips" role="group">${list.map(([v, n]) => `<button type="button" class="sr-chip" data-k="${k}" data-v="${esc(v)}" aria-pressed="${one ? on === v : on.includes(v)}">${esc(n)}</button>`).join('')}</div>`;
+  const box = (k, label, more = '') => `<label class="sr-f"><span>${label}</span><input data-f="${k}" value="${esc(f[k])}" autocomplete="off" ${more}></label>`;
+  function paint(){
+    const co = f.kind === 'company';
+    const people = team === null ? '<p class="sr-err">Could not load the team. Check the internet and reload.</p>'
+      : !team.length ? '<p class="sr-hint">Loading the team…</p>'
+      : chips('who', team.map(p => [p.id, p.name || p.id]), f.who, true);
+    root.innerHTML = `<div class="sr-top"><span class="gate-mark">CHARPAI</span><b>Showroom</b><button type="button" class="sr-out" data-act="out">Sign out</button></div>
+    <div class="sr-in">
+      ${saved ? `<div class="sr-ok" role="status"><b>Saved ✓</b> ${esc(saved.name)} is on ${esc(saved.who)}’s board under New Enquiry.</div>` : ''}
+      <h1>New enquiry</h1>
+      <div class="sr-sec need"><span>Who attended the customer? <em>*</em></span>${people}</div>
+      <div class="sr-sec"><div class="sr-seg" role="group"><button type="button" data-kind="person" aria-pressed="${!co}">Person</button><button type="button" data-kind="company" aria-pressed="${co}">Company</button></div></div>
+      ${co ? box('name', 'Company name', 'placeholder="e.g. Hotel Ajit Bhawan"') + box('contact', 'Contact person', 'placeholder="e.g. Rajesh Mehta" autocapitalize="words"')
+        : box('name', 'Name', 'placeholder="e.g. Kavita Sharma" autocapitalize="words"')}
+      ${box('phone', co ? 'Contact number' : 'Mobile', 'type="tel" inputmode="tel" placeholder="98290 12345"')}
+      <div class="sr-two">${box('city', 'City', 'placeholder="e.g. Jodhpur"')}${box('addr', 'Address <small>(optional)</small>', 'placeholder="House no., building or area"')}</div>
+      <div class="sr-sec"><span>Interested in</span>${chips('interest', INTEREST, f.interest)}</div>
+      <div class="sr-sec"><span>How they found us</span>${chips('refHow', REF_HOW, f.refHow, true)}</div>
+      <label class="sr-f"><span>Remarks <small>(optional)</small></span><textarea data-f="remarks" rows="3" placeholder="Budget, timing, what they liked…">${esc(f.remarks)}</textarea></label>
+      <p class="sr-msg" id="sr-msg"></p>
+      <button type="button" class="g-btn solid sr-save" data-act="save"${busy ? ' disabled' : ''}>${busy ? 'Saving…' : 'Save enquiry'}</button>
+      <p class="sr-hint">This login can only add enquiries. To see clients, sign out and sign in with your own account.</p>
+    </div>`;
+  }
+  const msg = m => { const x = root.querySelector('#sr-msg'); if (x) x.textContent = m; };
+  root.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.f; if (k) f[k] = e.target.value; });
+  root.addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.kind) { f.kind = b.dataset.kind; paint(); return; }
+    if (b.dataset.k) { const k = b.dataset.k, v = b.dataset.v;
+      if (k === 'who' || k === 'refHow') f[k] = f[k] === v && k === 'refHow' ? '' : v;
+      else f[k] = f[k].includes(v) ? f[k].filter(x => x !== v) : f[k].concat(v);
+      const grp = b.parentElement; grp.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', k === 'interest' ? String(f[k].includes(x.dataset.v)) : String(f[k] === x.dataset.v)));
+      if (k === 'who') msg(''); return; }
+    if (b.dataset.act === 'out') { me.signOut(); return; }
+    if (b.dataset.act === 'save' && !busy) {
+      if (!f.who) { msg('Tap who attended the customer.'); root.querySelector('.need').scrollIntoView({behavior: 'smooth', block: 'center'}); return; }
+      if (!f.name.trim() && !f.phone.trim()) { msg('Type at least a name or a mobile number.'); return; }
+      busy = true; paint();
+      try { const r = await save(); saved = r; try { localStorage.setItem(CITYKEY, f.city.trim() || 'Jodhpur'); } catch (_) {} f = fresh(); busy = false; paint(); root.scrollTop = 0; }
+      catch (er) { busy = false; paint(); msg(er && er.code === 'permission-denied' ? 'Not allowed yet: Purvi has to publish the showroom rule.' : 'Not saved. Check the internet and tap Save again.'); }
+    }
+  });
+  // one enquiry = the same documents a sales executive's new enquiry makes, written together (all or nothing)
+  async function save(){
+    const p = team.find(x => x.id === f.who) || {id: f.who}, who = p.id, whoName = p.name || who;
+    const now = new Date(), at = now.toISOString(), rnd = () => Math.random().toString(36).slice(2, 6);
+    const cid = 'c' + Date.now().toString(36) + rnd(), tid = 't' + Date.now().toString(36) + rnd(), nid = 'n' + Date.now().toString(36) + rnd();
+    const co = f.kind === 'company', name = f.name.trim(), phone = f.phone.trim(), city = f.city.trim(), place = f.addr.trim();
+    const addr = [place, city].filter(Boolean).join(', '), exec = whoName + (p.phone ? ' - ' + p.phone : '');
+    const stamp = {lastBy: me.email, lastByName: me.name, lastAt: at};
+    const card = Object.assign({latest: 0, sig: '', at: '', created: at, by: me.uid, ownerEmail: who, name, no: '', exec, phone, addr, edited: at, dsig: '', total: 0, cats: [],
+      interest: f.interest.slice(), refHow: f.refHow || '', src: 'showroom'}, city ? {city} : {}, place ? {adr: {place}} : {}, co ? {ctype: 'company', contact: f.contact.trim()} : {},
+      f.remarks.trim() ? {remarks: f.remarks.trim()} : {}, stamp);
+    const row = {id: 1, room: '', layer: 'Main', sup: '', key: '', fabric: '', lining: '', roll: 140, rollOwn: '', repeat: '', turn: 'Yes', style: 'American Pleat', W: '', H: '', track: '', remote: '', motor: '', extras: [], fixing: '', stitchBy: 'Local', parts: '', remarks: '', panelTxt: '', allowTxt: '', hand: '', turn300: ''};   // = blank() in the page
+    const draft = Object.assign({cid, at, dev: 'showroom', by: me.uid, ownerEmail: who, sheet: {house: name, rows: [row], blinds: [], quote: Object.assign({phone, addr, city, exec}, co ? {contact: f.contact.trim()} : {})}}, stamp);
+    const due = new Date(now); due.setDate(due.getDate() + 2);
+    const todo = {cid, cname: name, type: 'make', due: ymd(due), time: '', dueTo: '', timeTo: '', note: 'Measure and send the quotation', ownerEmail: who, by: me.email, byName: me.name, at, state: 'todo', doneAt: '', auto: 'new', cphone: '', caddr: ''};
+    const note = {cid, ownerEmail: who, by: me.email, who: me.name, at, text: `Added at the showroom · attended by ${whoName}`, kind: 'log'};
+    const b = fs.batch();
+    b.set(fs.doc('clients/' + cid), card); b.set(fs.doc('drafts/' + cid), draft); b.set(fs.doc('todos/' + tid), todo); b.set(fs.doc('notes/' + nid), note);
+    await b.commit();
+    return {name: name || phone, who: whoName.split(' ')[0]};
+  }
+  paint();
+}
+   // 26 Oct (Purvi): her father has every capability she has (costs, prices, delete); matches owner() in firestore.rules
 __mark('Firebase files loaded'); firebase.initializeApp(FIREBASE_CONFIG);
 const auth = firebase.auth(), fs = firebase.firestore();
 // 8 Dec (Purvi: on the iPad, Measure / Quotation / Docs took ~30 s for every client while Home was quick): Safari holds back the
@@ -50,7 +173,7 @@ let ready, USER = null; const whenReady = new Promise(r => ready = r);
 window.claude = {use: async name => { await whenReady; return name === 'db' ? fs : name === 'user' ? USER : null; }};
 function gateShow(which, msg){
   const g = document.getElementById('gate'); g.hidden = false;
-  for (const id of ['g-login', 'g-wait', 'g-denied']) document.getElementById(id).hidden = id !== which;
+  for (const id of ['g-login', 'g-wait', 'g-denied', 'g-srlogin']) document.getElementById(id).hidden = id !== which;
   if (msg != null) document.getElementById(which === 'g-denied' ? 'g-dmsg' : 'g-msg').textContent = msg;
 }
 auth.onAuthStateChanged(async u => {
@@ -67,6 +190,8 @@ auth.onAuthStateChanged(async u => {
   } else if (email === OWNER) { p = null; }
   const ok = p && p.active !== false && (viaGoogle ? u.emailVerified : p.pw === true);
   if (!ok) { gateShow('g-denied', email === OWNER ? 'Purvi, please sign in with the Google button.' : `${email} is not on Charpai’s team list${p && p.active === false ? ' any more' : ''}. Ask Purvi to add you.`); return; }
+  // 8 Dec (Purvi): the showroom login only adds enquiries; the app is never handed the database (app/showroom.js)
+  if (email === SHOWROOM_EMAIL) { document.getElementById('gate').hidden = true; __mark('showroom'); showroomOpen(fs, {email, name: p.name || 'Showroom', uid: u.uid, signOut: () => auth.signOut().then(() => location.reload())}); return; }
   const owner = email === OWNER || CO_OWNERS.includes(email), admin = owner || p.role === 'admin';
   window.CHARPAI_PLATFORM = {email, name: p.name || u.displayName || email, role: p.role, trial: !!p.trial, job: p.job || '', phone: p.phone || '', admin, owner,
     signOut: () => auth.signOut().then(() => location.reload()),
@@ -99,9 +224,14 @@ document.addEventListener('click', async e => {
   if (t.id === 'g-google') { msg(''); try { await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()); } catch (er) { if (er && er.code === 'auth/popup-blocked') auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider()); else msg(nice(er)); } }
   if (t.id === 'g-signin') { msg(''); if (!em() || !pw()) return msg('Type your email and password.'); try { await auth.signInWithEmailAndPassword(em(), pw()); } catch (er) { msg(nice(er)); } }
   if (t.id === 'g-forgot') { if (!em()) return msg('Type your email first, then tap “Forgot password?”.'); try { await auth.sendPasswordResetEmail(em()); msg('Check your email for a link to set a new password.'); } catch (er) { msg(nice(er)); } }
+  if (t.id === 'g-srbtn') { gateShow('g-srlogin', ''); document.getElementById('g-srmsg').textContent = ''; setTimeout(() => document.getElementById('g-srpass').focus(), 30); }
+  if (t.id === 'g-srback') gateShow('g-login', '');
+  if (t.id === 'g-srgo') { const m = x => { document.getElementById('g-srmsg').textContent = x; }, sp = document.getElementById('g-srpass').value; m('');
+    if (!sp) return m('Type the showroom password.');
+    try { await auth.signInWithEmailAndPassword(SHOWROOM_EMAIL, sp); } catch (er) { m(er && /credential|password|not-found/.test(er.code || '') ? 'That is not the showroom password.' : nice(er)); } }
   if (t.id === 'g-out') { await auth.signOut(); gateShow('g-login', ''); }
 });
-document.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target.id === 'g-email' || e.target.id === 'g-pass')) document.getElementById('g-signin').click(); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target.id === 'g-email' || e.target.id === 'g-pass')) document.getElementById('g-signin').click(); if (e.key === 'Enter' && e.target.id === 'g-srpass') document.getElementById('g-srgo').click(); });
 </script>
 </head>
 <body>
@@ -119,6 +249,15 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target.i
       <button class="g-btn solid" id="g-signin">Sign in</button>
       <button class="g-link" id="g-forgot">Forgot password?</button>
       <p class="g-msg" id="g-msg"></p>
+      <button class="g-sr" id="g-srbtn">Showroom login<small>Only for adding new enquiries</small></button>
+    </div>
+    <div id="g-srlogin" hidden>
+      <h1>Showroom</h1><p>For the showroom iPad: add new enquiries only. Type the password once; this device stays signed in.</p>
+      <label for="g-srpass">Showroom password</label><input id="g-srpass" type="password" autocomplete="current-password">
+      <div style="height:12px"></div>
+      <button class="g-btn solid" id="g-srgo">Open showroom</button>
+      <button class="g-link" id="g-srback">← Back to sign in</button>
+      <p class="g-msg" id="g-srmsg"></p>
     </div>
     <div id="g-denied" hidden><h1>Not on the list</h1><p id="g-dmsg"></p><button class="g-btn" id="g-out">Use another account</button></div>
   </div>
@@ -12073,4 +12212,4 @@ if (startDoc) (async () => { for (let i = 0; i < 60 && !(PF && CL.state === 'rea
 </body>
 </html>
 
-<!-- build 20261208-155353 -->
+<!-- build 20261208-163044 -->
