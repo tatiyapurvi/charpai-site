@@ -49,6 +49,11 @@ body{margin:0}
 .sr-f input,.sr-f textarea{width:100%;box-sizing:border-box;border:1.5px solid #D6DBD5;border-radius:10px;padding:12px;font-size:16px;font-family:inherit;background:#fff;color:inherit}
 .sr-f input:focus,.sr-f textarea:focus,.gate input:focus{outline:none;border-color:#1B211E}
 .sr-two{display:grid;grid-template-columns:1fr 2fr;gap:0 12px}@media (max-width:520px){.sr-two{grid-template-columns:1fr}}
+.sr-refbox{position:relative}.sr-two.sr-ref{grid-template-columns:1fr 1fr}@media (max-width:520px){.sr-two.sr-ref{grid-template-columns:1fr}}
+.sr-sug{position:absolute;left:0;right:0;top:calc(100% + 2px);z-index:5;background:#fff;border:1.5px solid #D6DBD5;border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.14);max-height:300px;overflow-y:auto;padding:4px}
+.sr-opt{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;border:0;background:transparent;text-align:left;padding:12px;min-height:46px;border-radius:8px;font:500 15.5px inherit;font-family:inherit;color:#1B211E;cursor:pointer}
+.sr-opt:hover,.sr-opt:focus{background:#F2F4F1;outline:none}.sr-opt small{color:#5F6964;font-size:14px;white-space:nowrap}
+@media (prefers-color-scheme:dark){.sr-sug{background:#1A1F1C;border-color:#323A35}.sr-opt{color:#E6EAE6}.sr-opt:hover{background:#232925}}
 .sr-save{font-size:17px;padding:15px}.sr-save:disabled{opacity:.6}
 .sr-ok{background:#E3F1E6;border:1px solid #9CCBA6;color:#1D5A2C;border-radius:12px;padding:12px 14px;margin:0 0 6px}
 .sr-msg{min-height:22px;margin:4px 0 8px;color:#B3261E;font-weight:600}.sr-err{color:#B3261E;font-weight:600}
@@ -81,8 +86,8 @@ function showroomOpen(fs, me){
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
   const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const CITYKEY = 'charpai-showroom-city', lastCity = () => { try { return localStorage.getItem(CITYKEY) || 'Jodhpur'; } catch (_) { return 'Jodhpur'; } };
-  let team = [], f = null, busy = false, saved = null;
-  const fresh = () => ({who: '', kind: 'person', name: '', contact: '', phone: '', city: lastCity(), addr: '', interest: [], refHow: 'walkin', remarks: ''});
+  let team = [], f = null, busy = false, saved = null, refs = [];
+  const fresh = () => ({who: '', kind: 'person', name: '', contact: '', phone: '', city: lastCity(), addr: '', interest: [], refHow: 'walkin', remarks: '', refBy: '', refPhone: ''});
   f = fresh();
   document.body.style.overflow = 'hidden';
   const root = document.createElement('div'); root.className = 'sr'; root.id = 'showroom'; document.body.appendChild(root);
@@ -93,6 +98,9 @@ function showroomOpen(fs, me){
       .sort((a, b) => String(a.name || a.id).localeCompare(String(b.name || b.id)));
     paint();
   }, () => { team = null; paint(); });
+  // 8 Dec: the reference list (names + mobiles), kept up to date in prices/refs by Purvi's / her father's app (refShare in crm.js)
+  fs.doc('prices/refs').onSnapshot(s => { const L = s.exists ? s.data().list || [] : [], k = new Set(L.map(r => d0(r.name)));
+    refs = L.concat(refs.filter(r => !k.has(d0(r.name)))); }, () => {});
   function d0(x){ return String(x || '').toLowerCase(); }
   const chips = (k, list, on, one) => `<div class="sr-chips" role="group">${list.map(([v, n]) => `<button type="button" class="sr-chip" data-k="${k}" data-v="${esc(v)}" aria-pressed="${one ? on === v : on.includes(v)}">${esc(n)}</button>`).join('')}</div>`;
   const box = (k, label, more = '') => `<label class="sr-f"><span>${label}</span><input data-f="${k}" value="${esc(f[k])}" autocomplete="off" ${more}></label>`;
@@ -114,15 +122,36 @@ function showroomOpen(fs, me){
       <div class="sr-sec"><span>Interested in</span>${chips('interest', INTEREST, f.interest)}</div>
       <div class="sr-sec"><span>How they found us</span>${chips('refHow', REF_HOW, f.refHow, true)}</div>
       <label class="sr-f"><span>Remarks <small>(optional)</small></span><textarea data-f="remarks" rows="3" placeholder="Budget, timing, what they liked…">${esc(f.remarks)}</textarea></label>
+      <div class="sr-two sr-ref"><div class="sr-refbox">${box('refBy', 'Reference <small>(name)</small>', 'placeholder="e.g. Kamod Tatiya" autocapitalize="words" role="combobox" aria-autocomplete="list" aria-expanded="false"')}<div class="sr-sug" id="sr-sug" role="listbox" hidden></div></div>${box('refPhone', 'Reference mobile', 'type="tel" inputmode="tel" placeholder="Mobile"')}</div>
       <p class="sr-msg" id="sr-msg"></p>
       <button type="button" class="g-btn solid sr-save" data-act="save"${busy ? ' disabled' : ''}>${busy ? 'Saving…' : 'Save enquiry'}</button>
       <p class="sr-hint">This login can only add enquiries. To see clients, sign out and sign in with your own account.</p>
     </div>`;
   }
   const msg = m => { const x = root.querySelector('#sr-msg'); if (x) x.textContent = m; };
-  root.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.f; if (k) f[k] = e.target.value; });
+  // reference suggestions: our own list (not the browser's); opens on every tap of the box, filters as you type, picking fills the mobile
+  const refBox = () => root.querySelector('[data-f="refBy"]'), sug = () => root.querySelector('#sr-sug');
+  function sugShow(){
+    const L = sug(), b = refBox(); if (!L || !b) return; const q = d0(b.value.trim());
+    const hits = refs.filter(r => !q || d0(r.name).includes(q) || String(r.phone || '').replace(/\D/g, '').includes(q.replace(/\D/g, '') || '~')).slice(0, 8);
+    if (!hits.length || (hits.length === 1 && d0(hits[0].name) === q)) return sugHide();
+    L.innerHTML = hits.map((r, i) => `<button type="button" role="option" class="sr-opt" data-ref="${i}"><b>${esc(r.name)}</b>${r.phone ? `<small>${esc(r.phone)}</small>` : ''}</button>`).join('');
+    L._hits = hits; L.hidden = false; b.setAttribute('aria-expanded', 'true');
+  }
+  function sugHide(){ const L = sug(), b = refBox(); if (L) L.hidden = true; if (b) b.setAttribute('aria-expanded', 'false'); }
+  function sugPick(r){ f.refBy = r.name; const b = refBox(), ph = root.querySelector('[data-f="refPhone"]'); if (b) b.value = r.name;
+    if (r.phone) { f.refPhone = r.phone; if (ph) ph.value = r.phone; } sugHide(); }
+  root.addEventListener('focusin', e => { if (e.target.dataset && e.target.dataset.f === 'refBy') sugShow(); else if (!e.target.closest('.sr-sug')) sugHide(); });
+  root.addEventListener('pointerdown', e => { if (e.target.closest('.sr-opt')) e.preventDefault(); });   // a tap on a name keeps the box focused
+  root.addEventListener('keydown', e => { if (e.target.dataset && e.target.dataset.f === 'refBy' && (e.key === 'Escape' || e.key === 'Tab')) sugHide(); });
+  document.addEventListener('pointerdown', e => { if (!e.target.closest || !e.target.closest('.sr-refbox')) sugHide(); }, true);
+  root.addEventListener('scroll', () => sugHide(), {passive: true});
+  root.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.f; if (k) f[k] = e.target.value;
+    if (k === 'refBy') { sugShow(); const m = refs.find(r => d0(r.name) === d0(e.target.value.trim())); const ph = root.querySelector('[data-f="refPhone"]');
+      if (m && m.phone && ph && !ph.value.trim()) { ph.value = m.phone; f.refPhone = m.phone; } } });
   root.addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.ref != null) { const L = sug(); if (L && L._hits) sugPick(L._hits[+b.dataset.ref]); return; }
     if (b.dataset.kind) { f.kind = b.dataset.kind; paint(); return; }
     if (b.dataset.k) { const k = b.dataset.k, v = b.dataset.v;
       if (k === 'who' || k === 'refHow') f[k] = f[k] === v && k === 'refHow' ? '' : v;
@@ -134,7 +163,7 @@ function showroomOpen(fs, me){
       if (!f.who) { msg('Tap who attended the customer.'); root.querySelector('.need').scrollIntoView({behavior: 'smooth', block: 'center'}); return; }
       if (!f.name.trim() && !f.phone.trim()) { msg('Type at least a name or a mobile number.'); return; }
       busy = true; paint();
-      try { const r = await save(); saved = r; try { localStorage.setItem(CITYKEY, f.city.trim() || 'Jodhpur'); } catch (_) {} f = fresh(); busy = false; paint(); root.scrollTop = 0; }
+      try { const r = await save(); saved = r; const rb = f.refBy.trim(); if (rb && !refs.some(x => d0(x.name) === d0(rb))) refs = refs.concat({name: rb, phone: f.refPhone.trim()}).sort((a, b) => a.name.localeCompare(b.name)); try { localStorage.setItem(CITYKEY, f.city.trim() || 'Jodhpur'); } catch (_) {} f = fresh(); busy = false; paint(); root.scrollTop = 0; }
       catch (er) { busy = false; paint(); msg(er && er.code === 'permission-denied' ? 'Not allowed yet: Purvi has to publish the showroom rule.' : 'Not saved. Check the internet and tap Save again.'); }
     }
   });
@@ -148,7 +177,7 @@ function showroomOpen(fs, me){
     const stamp = {lastBy: me.email, lastByName: me.name, lastAt: at};
     const card = Object.assign({latest: 0, sig: '', at: '', created: at, by: me.uid, ownerEmail: who, name, no: '', exec, phone, addr, edited: at, dsig: '', total: 0, cats: [],
       interest: f.interest.slice(), refHow: f.refHow || '', src: 'showroom'}, city ? {city} : {}, place ? {adr: {place}} : {}, co ? {ctype: 'company', contact: f.contact.trim()} : {},
-      f.remarks.trim() ? {remarks: f.remarks.trim()} : {}, stamp);
+      f.remarks.trim() ? {remarks: f.remarks.trim()} : {}, f.refBy.trim() ? {refBy: f.refBy.trim()} : {}, f.refPhone.trim() ? {refPhone: f.refPhone.trim()} : {}, stamp);
     const row = {id: 1, room: '', layer: 'Main', sup: '', key: '', fabric: '', lining: '', roll: 140, rollOwn: '', repeat: '', turn: 'Yes', style: 'American Pleat', W: '', H: '', track: '', remote: '', motor: '', extras: [], fixing: '', stitchBy: 'Local', parts: '', remarks: '', panelTxt: '', allowTxt: '', hand: '', turn300: ''};   // = blank() in the page
     const draft = Object.assign({cid, at, dev: 'showroom', by: me.uid, ownerEmail: who, sheet: {house: name, rows: [row], blinds: [], quote: Object.assign({phone, addr, city, exec}, co ? {contact: f.contact.trim()} : {})}}, stamp);
     const due = new Date(now); due.setDate(due.getDate() + 2);
@@ -6592,7 +6621,7 @@ function watchClients(){
   CL.state = 'loading';
   Store.watchClients(list => {
     CL.all = list; CL.list = list.filter(c => !isPractice(c) && !hiddenC(c)); CL.practice = list.filter(isPractice); CL.trial = PF && IS_ADMIN ? list.filter(trialC) : [];
-    CL.byId = new Map(list.map(c => [c.id, c])); if (CL.state !== 'ready' && window.__mark) __mark('clients arrived (' + list.length + ')'); CL.state = 'ready'; backfillCats();
+    CL.byId = new Map(list.map(c => [c.id, c])); if (CL.state !== 'ready' && window.__mark) __mark('clients arrived (' + list.length + ')'); CL.state = 'ready'; backfillCats(); if (typeof refShare === 'function') refShare();   // 8 Dec: the showroom's reference list
     // 2 Nov: a remembered version list that no longer ends at the client's latest (Ctrl Z took a version back, another device saved one) is fetched again
     for (const c of list) { const V = CL.vers[c.id]; if (Array.isArray(V) && ((V[0] || {}).n || 0) !== (c.latest || 0)) delete CL.vers[c.id]; }
     const typing = document.activeElement && document.activeElement.id === 'cl-q';
@@ -9220,6 +9249,21 @@ const tick = (k, list, on, name) => `<div class="ticks" role="group" aria-label=
 const cpField = (k, label, val, attrs = '') => `<label class="cpf"><span>${label}</span><input data-k="${k}" id="cpf-${k}" value="${esc(val || '')}" autocomplete="off" ${attrs}></label>`;
 // 19 Oct (Purvi): references build up into a list like architects do; picking a known one fills in their mobile
 function refList(){ const m = new Map(); for (const c of CL.list) if (c.refBy && c.refBy.trim()) { const k = c.refBy.trim().toLowerCase(); if (!m.get(k) || (!m.get(k).phone && c.refPhone)) m.set(k, {name: c.refBy.trim(), phone: c.refPhone || ''}); } return [...m.values()]; }
+// 8 Dec (Purvi: the showroom login needs the same reference list). The showroom can't read clients, so an owner's device keeps a copy of
+// just the reference names + mobiles in prices/refs (every login may read prices/, only owners write it: no rule change). Written only
+// when the list really changed, a few seconds after the clients arrive; never an undo step.
+let refShared = null, refTimer = null;
+function refShare(){
+  if (!PF || !PF.owner || !db) return;
+  clearTimeout(refTimer); refTimer = setTimeout(async () => {
+    try {
+      const list = refList().sort((a, b) => a.name.localeCompare(b.name)), body = JSON.stringify(list);
+      if (refShared === null) { const d = await db.doc('prices/refs').get(); refShared = d.exists ? JSON.stringify(d.data().list || []) : ''; }
+      if (body === refShared) return;
+      await UNDO.raw().doc('prices/refs').set({list, at: new Date().toISOString(), by: ME_EMAIL}); refShared = body;
+    } catch (_) {}
+  }, 4000);
+}
 const refListHTML = () => `<datalist id="reflist">${refList().map(a => `<option value="${esc(a.name)}">${esc(a.phone || '')}</option>`).join('')}</datalist>`;
 function archList(){ const m = new Map(); for (const c of CL.list) if (c.arch && c.arch.name) m.set(c.arch.name.trim().toLowerCase(), c.arch); return [...m.values()]; }
 // The new-enquiry form (also the fallback while a client loads). Saved clients get renderClientPage below.
@@ -12212,4 +12256,4 @@ if (startDoc) (async () => { for (let i = 0; i < 60 && !(PF && CL.state === 'rea
 </body>
 </html>
 
-<!-- build 20261208-163044 -->
+<!-- build 20261208-182748 -->
