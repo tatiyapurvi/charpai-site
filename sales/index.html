@@ -1251,6 +1251,14 @@ th .qh{display:block;margin:6px auto 0;font-size:11.5px;padding:3px 8px}
 .paper.acc-tab td.acc-off:hover{background:#EEF4FB}
 .paper.acc-tab td.acc-off:hover::after{content:"Move here";position:absolute;inset:0;display:grid;place-items:center;font-size:10.5px;color:#3A6EA5}
 .paper.acc-tab td[data-accbrk].acc-on{cursor:pointer}
+/* 8 Dec (Purvi): CUTTING column (the track drawn in equal pieces, yellow = where they join) and the optional master carrier box */
+.paper.acc-tab td.acc-cutc{min-width:178px;white-space:normal}
+.acc-cut{display:block;width:168px;height:26px}
+.acc-cutt{display:block;font-size:11.5px;font-weight:600;color:#333;margin-top:2px}
+.paper.acc-tab td.acc-mc{cursor:pointer;min-width:58px}
+.paper.acc-tab td.acc-mc .acc-plus{display:inline-grid;place-items:center;width:22px;height:22px;border:1.5px dashed #999;border-radius:6px;color:#777;font-weight:700}
+.paper.acc-tab td.acc-mc.on{background:#FFF6D6}
+@media print{.paper.acc-tab td.acc-mc .acc-plus{display:none}}
 .paper.acc-tab tr.acc-kid td{background:#FAFBFC;font-size:12px;color:#333}
 .paper.acc-tab .acc-arrow{color:#3A6EA5;margin:0 4px 0 10px}
 .paper.acc-tab .acc-miss{color:#B45309;font-weight:600}
@@ -10390,8 +10398,10 @@ function accData(){
         : r.remote ? {k: 'remote', name: r.remote, q: 1} : {k: 'remote', name: 'not picked yet', q: 0, todo: 1}); }
     L.push({r, key: r.id, room: r.room || '', layer: r.layer === 'Sheer' ? 'SHEER' : 'MAIN', mot, kids,
       product: mot ? trackShort(r.track) + ' motor track' : r.track, W: msNum(r.W), len: mot ? (kit ? kit + ' m kit' : 'over 9 m') : cpF(res.track) + ' ft',
-      pcs: mot ? 1 : res.trackPieces || 1, ft, tft: res.track, n: accBrkN(ft), face: /^Face/.test(r.fixing || ''), nofix: !r.fixing,
-      caps: mot ? 0 : 2, run: mot ? 0 : res.panels * ACC_RUN, ov: !mot && parts >= 2 ? 1 : 0}); });   // 13 Nov (Purvi): "for motorised kits … end caps runners s hooks and overlaps all are covered in the kit … dont count them in the totals"
+      pcs: mot ? 1 : res.trackPieces || 1, pft: mot ? 0 : res.trackPieceFt || res.track, ft, tft: res.track, n: accBrkN(ft), face: /^Face/.test(r.fixing || ''), nofix: !r.fixing,
+      caps: mot ? 0 : 2, run: mot ? 0 : res.panels * ACC_RUN,
+      jn: mot ? 0 : 1,   // 8 Dec (Purvi): "1 set/pair of jointers is compulsory per track"
+      ov: !mot && r.mc ? 1 : 0}); });   // 8 Dec (Purvi): "master carrier is optional": only when tapped on the row (row.mc); was 1 for a 2-part curtain   // 13 Nov (Purvi): "for motorised kits … end caps runners s hooks and overlaps all are covered in the kit … dont count them in the totals"
   // brackets: ceiling fixing → ceiling; face fixing → single wall, except a main + a sheer in the same room share double wall brackets
   // (counted once, on the main). A type changed by hand (row.brk) wins and is left out of the pairing.
   // 12 Nov (Purvi): "motor kits come with brackets" → a motor track has no bracket count and is never paired
@@ -10400,22 +10410,33 @@ function accData(){
   // double wall pairing any more. A Double wall bracket only when someone taps that box on the row (row.brk = 'D').
   const lines = byRoom(L, x => x.room), G = []; let cur = null;
   lines.forEach(x => { const k = roomKey(x.room); if (!cur || cur.k !== k) G.push(cur = {k, room: x.room, rows: []}); cur.rows.push(x); });
-  const T = {C: 0, S: 0, D: 0, caps: 0, run: 0, hook: 0, ov: 0}, tracks = new Map(), mot = new Map(), rem = new Map(), add = (m, k, v) => m.set(k, (m.get(k) || 0) + v);
-  L.forEach(x => { if (x.kind) T[x.kind] += x.bn; T.caps += x.caps; T.run += x.run; T.hook += x.run; T.ov += x.ov;
+  const T = {C: 0, S: 0, D: 0, caps: 0, run: 0, hook: 0, jn: 0, ov: 0}, tracks = new Map(), mot = new Map(), rem = new Map(), add = (m, k, v) => m.set(k, (m.get(k) || 0) + v);
+  L.forEach(x => { if (x.kind) T[x.kind] += x.bn; T.caps += x.caps; T.run += x.run; T.hook += x.run; T.jn += x.jn; T.ov += x.ov;
     if (x.mot) add(tracks, `${x.product} · ${x.len}`, 1); else { const o = tracks.get(x.product) || {ft: 0, pcs: 0}; o.ft += x.tft; o.pcs += x.pcs; tracks.set(x.product, o); }
     x.kids.forEach(c => { if (c.q) add(c.k === 'motor' ? mot : rem, c.name, c.q); }); });
   // the store's pick list, top to bottom: tracks, brackets, small parts, motors, remotes (nothing with 0)
   const P = [];
-  tracks.forEach((v, k) => P.push(typeof v === 'number' ? [k, `${v} kit${v > 1 ? 's' : ''}`] : [k, `${cpF(v.ft)} ft · ${v.pcs} pc${v.pcs > 1 ? 's' : ''}`]));
+  tracks.forEach((v, k) => P.push(typeof v === 'number' ? [k, `${v} kit${v > 1 ? 's' : ''}`] : [k, `${v.pcs} pc${v.pcs > 1 ? 's' : ''}`]));   // 8 Dec (Purvi): name + pieces only; the lengths are in the CUTTING column
   [['C', 'Ceiling bracket'], ['S', 'Single wall bracket'], ['D', 'Double wall bracket']].forEach(([k, l]) => T[k] && P.push([l, String(T[k])]));
   [['caps', 'End cap'], ['run', 'Runner'], ['hook', 'S hook']].forEach(([k, l]) => T[k] && P.push([l, String(T[k])]));
-  if (T.ov) P.push(['Overlap (master carrier)', `${T.ov} set${T.ov > 1 ? 's' : ''}`]);
+  if (T.jn) P.push(['Jointer', `${T.jn} set${T.jn > 1 ? 's' : ''}`]);
+  if (T.ov) P.push(['Master carrier (overlap)', `${T.ov} set${T.ov > 1 ? 's' : ''}`]);
   mot.forEach((v, k) => P.push([k, String(v)])); rem.forEach((v, k) => P.push([k, String(v)]));
   return {G, L, T, P, skip, nofix: L.filter(x => !x.mot && x.nofix && !x.r.brk).length, remTodo: L.filter(x => x.kids.some(c => c.todo)).length};
 }
-const accNotes = A => ['Brackets: one every 2½ ft, plus one at each end; every curtain its own (face fixing = single wall, ceiling fixing = ceiling). Runners: 6 per panel. S hooks = runners. Overlap: 1 set for a curtain made in 2 parts. Motor kits come with their own brackets, end caps, runners, S hooks and overlap: none counted for them.',
+const accNotes = A => ['Brackets: one every 2½ ft, plus one at each end; every curtain its own (face fixing = single wall, ceiling fixing = ceiling). Runners: 6 per panel. S hooks = runners. Jointer: 1 set per track, always. Master carrier (overlap): optional, only where it is ticked on the row. Tracks over 10 ft are cut into equal pieces and joined (CUTTING column). Motor kits come with their own brackets, end caps, runners, S hooks and overlap: none counted for them.',
   A.nofix ? `${A.nofix} curtain${A.nofix > 1 ? 's have' : ' has'} no fixing picked on the sheet, so ${A.nofix > 1 ? 'they are' : 'it is'} counted as ceiling.` : '',
   A.skip.eyelet ? `${A.skip.eyelet} eyelet curtain${A.skip.eyelet > 1 ? 's are' : ' is'} not on this sheet yet.` : ''].filter(Boolean);
+// 8 Dec (Purvi): "visually show what length of tracks are to be cut and how many are to be joined … used by the person who cuts the tracks"
+const accCutTxt = x => x.mot ? 'motor kit' : x.pcs > 1 ? `Cut ${x.pcs} × ${cpF(x.pft)} ft · join ${x.pcs - 1}` : `1 piece · ${cpF(x.pft)} ft`;
+function accCutSVG(x){
+  if (x.mot) return '<span class="acc-cutt">motor kit, no cutting</span>';
+  const n = x.pcs, W = 168, g = 6, seg = (W - g * (n - 1)) / n; let s = '';
+  for (let i = 0; i < n; i++) { const x0 = i * (seg + g);
+    if (i) s += `<rect x="${(x0 - g).toFixed(1)}" y="12" width="${g}" height="12" rx="1.5" fill="#E0A800"/>`;
+    s += `<rect x="${x0.toFixed(1)}" y="15" width="${seg.toFixed(1)}" height="6" rx="2" fill="#3a3a3a"/><text x="${(x0 + seg / 2).toFixed(1)}" y="10" font-size="9.5" font-weight="700" text-anchor="middle" fill="#111">${cpF(x.pft)} ft</text>`; }
+  return `<svg class="acc-cut" viewBox="0 0 ${W} 26" width="${W}" height="26" role="img" aria-label="${esc(accCutTxt(x))}">${s}</svg><span class="acc-cutt">${esc(accCutTxt(x))}</span>`;
+}
 function accPaperHTML(q, house, ed){
   const A = accData();
   if (!A.L.length) return `<div class="q-empty"><b>No curtain tracks yet</b><span class="hint">${A.skip.eyelet ? `Eyelet curtains (${A.skip.eyelet}) are not on this sheet yet. ` : ''}Pick a track on the Curtains sheet and the accessories show up here.</span>${ed ? '<button class="btn solid" data-qempty>Open measurement sheet</button>' : ''}</div>`;
@@ -10426,16 +10447,16 @@ function accPaperHTML(q, house, ed){
   const pick = `<table class="paper acc-pick"><thead><tr><th colspan="3" class="acc-ph">TOTAL TO GIVE OUT</th></tr><tr><th>ITEM</th><th>QTY</th><th class="acc-tick">✓</th></tr></thead>
       <tbody>${A.P.map(([i, n]) => `<tr><td>${esc(i)}</td><td class="r"><b>${esc(n)}</b></td><td class="acc-tick"><span class="acc-box"></span></td></tr>`).join('')}</tbody></table>`;
   let sr = 0;
-  const brk = x => x.mot ? '<td colspan="7" class="c acc-with">comes with the kit</td>' : ACC_BRK.map(([k]) => { const on = x.kind === k;
+  const brk = x => x.mot ? '<td colspan="8" class="c acc-with">comes with the kit</td>' : ACC_BRK.map(([k]) => { const on = x.kind === k;
     if (on && x.with) return `<td class="c acc-with" title="Hangs on the main curtain's double brackets">with main</td>`;
     if (on) return `<td class="r acc-on${x.nofix && !x.r.brk ? ' acc-todo' : ''}"${x.nofix && !x.r.brk ? ' title="No fixing picked on the sheet"' : ''}${ed ? ` data-accbrk="${k}" data-k="${x.key}"` : ''}><b>${x.bn}</b></td>`;
     return ed ? `<td class="acc-off" data-accbrk="${k}" data-k="${x.key}" title="Fixed here instead? Tap"></td>` : '<td></td>'; }).join('');
   const body = A.G.map(g => { const n = g.rows.reduce((a, x) => a + 1 + x.kids.length, 0); let first = true;
     return g.rows.map(x => { const area = first ? `<td class="ms-area" rowspan="${n}">${esc(String(g.room || '—').toUpperCase())}</td>` : ''; first = false;
-      return `<tr><td class="c">${++sr}</td>${area}<td><b>${esc(x.product)}</b></td><td class="c">${x.layer}</td><td class="r">${esc(x.W)}</td><td class="r">${esc(x.len)}</td><td class="r"><b>${x.pcs}</b></td>${brk(x)}${x.mot ? '' : `<td class="r">${x.caps}</td><td class="r">${x.run}</td><td class="r">${x.run}</td><td class="r">${x.ov || ''}</td>`}</tr>`
-        + x.kids.map(c => `<tr class="acc-kid"><td></td><td colspan="4"><span class="acc-arrow">↳</span> ${c.k === 'motor' ? 'Motor' : 'Remote'} · <span class="${c.todo ? 'acc-miss' : ''}">${esc(c.name)}</span></td><td class="r"><b>${c.q || '—'}</b></td><td colspan="7"></td></tr>`).join(''); }).join(''); }).join('');
-  const T = A.T, tot = `<tr class="acc-tot"><td colspan="6" class="r">TOTAL</td><td class="r">${A.L.reduce((a, x) => a + x.pcs, 0)}</td><td class="r">${T.C || ''}</td><td class="r">${T.S || ''}</td><td class="r">${T.D || ''}</td><td class="r">${T.caps}</td><td class="r">${T.run}</td><td class="r">${T.hook}</td><td class="r">${T.ov || ''}</td></tr>`;
-  return top + pick + `<div class="q-scroll"><table class="paper ms-room acc-tab"><thead><tr><th rowspan="2" class="qc-no">SR.NO</th><th rowspan="2">AREA</th><th rowspan="2">PRODUCT</th><th rowspan="2">PATTERN</th><th rowspan="2">SIZE<br>(WIDTH ″)</th><th rowspan="2">TRACK LENGTH</th><th rowspan="2">QTY<br>(PCS)</th><th colspan="3">BRACKET QTY</th><th rowspan="2">END CAPS</th><th rowspan="2">RUNNERS</th><th rowspan="2">S HOOKS</th><th rowspan="2">OVERLAP<br>(SET)</th></tr>
+      return `<tr><td class="c">${++sr}</td>${area}<td><b>${esc(x.product)}</b></td><td class="c">${x.layer}</td><td class="r">${esc(x.W)}</td><td class="r">${esc(x.len)}</td><td class="r"><b>${x.pcs}</b></td><td class="acc-cutc">${accCutSVG(x)}</td>${brk(x)}${x.mot ? '' : `<td class="r">${x.caps}</td><td class="r">${x.run}</td><td class="r">${x.run}</td><td class="r"><b>${x.jn}</b></td>${ed ? `<td class="c acc-mc${x.ov ? ' on' : ''}" data-accmc="${x.key}" title="${x.ov ? 'Tap to remove the master carrier' : 'Needs a master carrier? Tap'}">${x.ov ? '<b>1</b>' : '<span class="acc-plus">+</span>'}</td>` : `<td class="r">${x.ov || ''}</td>`}`}</tr>`
+        + x.kids.map(c => `<tr class="acc-kid"><td></td><td colspan="4"><span class="acc-arrow">↳</span> ${c.k === 'motor' ? 'Motor' : 'Remote'} · <span class="${c.todo ? 'acc-miss' : ''}">${esc(c.name)}</span></td><td class="r"><b>${c.q || '—'}</b></td><td colspan="9"></td></tr>`).join(''); }).join(''); }).join('');
+  const T = A.T, tot = `<tr class="acc-tot"><td colspan="6" class="r">TOTAL</td><td class="r">${A.L.reduce((a, x) => a + x.pcs, 0)}</td><td></td><td class="r">${T.C || ''}</td><td class="r">${T.S || ''}</td><td class="r">${T.D || ''}</td><td class="r">${T.caps}</td><td class="r">${T.run}</td><td class="r">${T.hook}</td><td class="r">${T.jn}</td><td class="r">${T.ov || ''}</td></tr>`;
+  return top + pick + `<div class="q-scroll"><table class="paper ms-room acc-tab"><thead><tr><th rowspan="2" class="qc-no">SR.NO</th><th rowspan="2">AREA</th><th rowspan="2">PRODUCT</th><th rowspan="2">PATTERN</th><th rowspan="2">SIZE<br>(WIDTH ″)</th><th rowspan="2">TRACK LENGTH</th><th rowspan="2">QTY<br>(PCS)</th><th rowspan="2">CUTTING<br>(PIECES · JOINTS)</th><th colspan="3">BRACKET QTY</th><th rowspan="2">END CAPS</th><th rowspan="2">RUNNERS</th><th rowspan="2">S HOOKS</th><th rowspan="2">JOINTER<br>(SET)</th><th rowspan="2">MASTER<br>CARRIER (SET)</th></tr>
       <tr>${ACC_BRK.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${body}${tot}</tbody></table></div>
     <div class="paper-foot ms-foot">${accNotes(A).map(t => `<p>${esc(t)}</p>`).join('')}
       <div class="sign"><span>GIVEN BY (STORE)</span><span>RECEIVED BY</span><span>${FIRM.name}.</span></div></div>`;
@@ -10445,7 +10466,7 @@ function accSide(){
   const A = accData();
   return `<div class="q-acts"><button class="btn solid dl" id="acc-pdf">${DL_ICON}PDF</button><button class="btn solid dl" id="acc-xlsx">${DL_ICON}Excel</button>
       <button class="btn dl" id="acc-print" title="Print on A4 (landscape)">${PRINT_ICON}Print</button><span class="hint">For the store. It is not sent to the client.</span></div>
-    ${A.L.length ? `<p class="hint" style="margin:0 14px 10px">Fixed somewhere else? <b>Tap an empty bracket box</b> on the row to move the count there.</p>` : ''}
+    ${A.L.length ? `<p class="hint" style="margin:0 14px 10px">Fixed somewhere else? <b>Tap an empty bracket box</b> on the row to move the count there. Needs a master carrier? <b>Tap its +</b> on the row.</p>` : ''}
     ${A.remTodo ? `<p class="hint" style="margin:0 14px 10px;color:#B45309">${A.remTodo} motorised curtain${A.remTodo > 1 ? 's have' : ' has'} no remote picked yet.</p>` : ''}`;
 }
 document.addEventListener('click', e => {
@@ -10456,6 +10477,8 @@ document.addEventListener('click', e => {
     delete r.brk; const x = accData().L.find(y => y.key === r.id), auto = x && !x.with ? x.kind : null;   // what the sheet says without a hand-picked type
     if (k !== auto) r.brk = k;
     if (r.brk !== had) save(); renderMsheet(); return; }
+  const mc = e.target.closest('[data-accmc]');   // 8 Dec: master carrier on / off for one curtain
+  if (mc) { const r = state.rows.find(x => x.id === +mc.dataset.accmc); if (!r) return; if (r.mc) delete r.mc; else r.mc = 1; save(); renderMsheet(); return; }
   if (e.target.closest('#acc-print')) { fillPrint(); print(); }
 });
 // PDF (A4 landscape) and Excel: the same two tables, as on screen
@@ -10472,17 +10495,17 @@ function accPDF(d = {q: state.quote || {}, house: state.house}){
   doc.autoTable(Object.assign({}, base, {startY: doc.lastAutoTable.finalY + 8, tableWidth: 330,
     head: [[{content: 'TOTAL TO GIVE OUT', colSpan: 3}], ['ITEM', 'QTY', 'OK']], body: A.P.map(([i, n]) => [pdfTxt(i), b(n), '']),
     headStyles: Object.assign({fillColor: blue, fontStyle: 'bold', halign: 'center'}, line), columnStyles: {1: {halign: 'right', cellWidth: 80}, 2: {cellWidth: 28}}}));
-  const h1 = ['SR.NO', 'AREA', 'PRODUCT', 'PATTERN', 'SIZE (WIDTH ")', 'TRACK LENGTH', 'QTY (PCS)'].map(t => ({content: t, rowSpan: 2})).concat([{content: 'BRACKET QTY', colSpan: 3}],
-    ['END CAPS', 'RUNNERS', 'S HOOKS', 'OVERLAP (SET)'].map(t => ({content: t, rowSpan: 2}))), h2 = ACC_BRK.map(c => c[1]);
+  const h1 = ['SR.NO', 'AREA', 'PRODUCT', 'PATTERN', 'SIZE (WIDTH ")', 'TRACK LENGTH', 'QTY (PCS)', 'CUTTING'].map(t => ({content: t, rowSpan: 2})).concat([{content: 'BRACKET QTY', colSpan: 3}],
+    ['END CAPS', 'RUNNERS', 'S HOOKS', 'JOINTER (SET)', 'MASTER CARRIER (SET)'].map(t => ({content: t, rowSpan: 2}))), h2 = ACC_BRK.map(c => c[1]);
   const body = []; let sr = 0;
   A.G.forEach(g => { const n = g.rows.reduce((a, x) => a + 1 + x.kids.length, 0); g.rows.forEach((x, i) => {
     const row = [++sr]; if (!i) row.push({content: pdfTxt(String(g.room || '-').toUpperCase()), rowSpan: n, styles: {fontStyle: 'bold', halign: 'center'}});
-    row.push(b(x.product), x.layer, x.W, x.len, b(String(x.pcs)), ...(x.mot ? [{content: 'comes with the kit', colSpan: 7, styles: {fontSize: 7, textColor: [90, 90, 90], halign: 'center'}}] : ACC_BRK.map(([k]) => x.kind !== k ? '' : x.with ? {content: 'with main', styles: {fontSize: 7, textColor: [90, 90, 90], halign: 'center'}} : b(String(x.bn))).concat([x.caps, x.run, x.run, x.ov || ''])));
+    row.push(b(x.product), x.layer, x.W, x.len, b(String(x.pcs)), b(pdfTxt(accCutTxt(x))), ...(x.mot ? [{content: 'comes with the kit', colSpan: 8, styles: {fontSize: 7, textColor: [90, 90, 90], halign: 'center'}}] : ACC_BRK.map(([k]) => x.kind !== k ? '' : x.with ? {content: 'with main', styles: {fontSize: 7, textColor: [90, 90, 90], halign: 'center'}} : b(String(x.bn))).concat([x.caps, x.run, x.run, b(String(x.jn)), x.ov || ''])));
     body.push(row);
-    x.kids.forEach(c => body.push(['', {content: pdfTxt(`   > ${c.k === 'motor' ? 'Motor' : 'Remote'} · ${c.name}`), colSpan: 4}, b(c.q ? String(c.q) : '-'), {content: '', colSpan: 7}])); }); });
-  const T = A.T; body.push([{content: 'TOTAL', colSpan: 6, styles: {halign: 'right', fontStyle: 'bold'}}, ...[A.L.reduce((a, x) => a + x.pcs, 0), T.C || '', T.S || '', T.D || '', T.caps, T.run, T.hook, T.ov || ''].map(v => ({content: String(v), styles: {fontStyle: 'bold', fillColor: [242, 242, 242]}}))]);
-  const cs = {0: {halign: 'center', cellWidth: 30}, 1: {cellWidth: 70}, 2: {cellWidth: 130}, 3: {halign: 'center'}};
-  for (let i = 4; i <= 13; i++) cs[i] = {halign: 'right'};
+    x.kids.forEach(c => body.push(['', {content: pdfTxt(`   > ${c.k === 'motor' ? 'Motor' : 'Remote'} · ${c.name}`), colSpan: 4}, b(c.q ? String(c.q) : '-'), {content: '', colSpan: 9}])); }); });
+  const T = A.T; body.push([{content: 'TOTAL', colSpan: 6, styles: {halign: 'right', fontStyle: 'bold'}}, ...[A.L.reduce((a, x) => a + x.pcs, 0), '', T.C || '', T.S || '', T.D || '', T.caps, T.run, T.hook, T.jn, T.ov || ''].map(v => ({content: String(v), styles: {fontStyle: 'bold', fillColor: [242, 242, 242]}}))]);
+  const cs = {0: {halign: 'center', cellWidth: 30}, 1: {cellWidth: 64}, 2: {cellWidth: 118}, 3: {halign: 'center'}};
+  for (let i = 4; i <= 15; i++) cs[i] = {halign: 'right'}; cs[7] = {halign: 'left', cellWidth: 92};
   doc.autoTable(Object.assign({}, base, {startY: doc.lastAutoTable.finalY + 10, head: [h1, h2], body, headStyles: Object.assign({fillColor: blue, fontStyle: 'bold', halign: 'center', fontSize: 7.5}, line), columnStyles: cs}));
   doc.autoTable(Object.assign({}, base, {startY: doc.lastAutoTable.finalY + 8, pageBreak: 'avoid', body: [
     ...accNotes(A).map(t => [{content: pdfTxt(t), styles: {fontSize: 8}}]),
@@ -10491,11 +10514,11 @@ function accPDF(d = {q: state.quote || {}, house: state.house}){
 }
 async function accXLSX(d = {q: state.quote || {}, house: state.house}){
   await loadScript('https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js');
-  const q = d.q, A = accData(), NC = 14, proj = qProj(q);
+  const q = d.q, A = accData(), NC = 16, proj = qProj(q);
   const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('Accessories', {views: [{showGridLines: false}],
     pageSetup: {paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true, margins: {left: .4, right: .4, top: .5, bottom: .55, header: .25, footer: .25}}});
   ws.headerFooter.oddFooter = '&L&8Tatiya Industries · Accessories sheet&R&8Page &P of &N';
-  ws.columns = [7, 16, 28, 10, 10, 13, 9, 10, 10, 10, 9, 9, 9, 10].map(width => ({width}));
+  ws.columns = [7, 16, 26, 10, 10, 13, 9, 24, 10, 10, 10, 9, 9, 9, 10, 11].map(width => ({width}));
   const thin = {style: 'thin', color: {argb: 'FF000000'}}, box = {top: thin, left: thin, bottom: thin, right: thin}, fill = c => ({type: 'pattern', pattern: 'solid', fgColor: {argb: c}});
   const F = (o = {}) => Object.assign({name: 'Arial', size: 9}, o), BLUE = 'FFDDEBF7';
   let r = 0;
@@ -10505,31 +10528,31 @@ async function accXLSX(d = {q: state.quote || {}, house: state.house}){
   band([['ACCESSORIES SHEET', NC]], {center: true, fill: BLUE, font: {size: 12}, h: 20});
   band([[`${FIRM.name} · ${FIRM.phone}`, NC]], {center: true, font: {size: 11}});
   band([[`DATE : ${msDateTxt(q)}`, NC]]);
-  band([[`CUSTOMER NAME : ${d.house || ''}${proj ? ' · ' + proj : ''}`, 6], [`EXECUTIVE : ${q.exec || ''}`, 4], [`MEASURED BY : ${msMeasurer(q)}`, 4]]);
+  band([[`CUSTOMER NAME : ${d.house || ''}${proj ? ' · ' + proj : ''}`, 6], [`EXECUTIVE : ${q.exec || ''}`, 5], [`MEASURED BY : ${msMeasurer(q)}`, 5]]);
   r++;   // a gap, then the pick list in columns B–E
   r++; ws.mergeCells(r, 2, r, 5); cell(r, 2, 'TOTAL TO GIVE OUT', {font: {bold: true}, h: 'center', fill: BLUE});
   r++; ws.mergeCells(r, 2, r, 3); cell(r, 2, 'ITEM', {font: {bold: true}, h: 'center', fill: BLUE}); cell(r, 4, 'QTY', {font: {bold: true}, h: 'center', fill: BLUE}); cell(r, 5, 'OK', {font: {bold: true}, h: 'center', fill: BLUE});
   A.P.forEach(([i, n]) => { r++; ws.mergeCells(r, 2, r, 3); cell(r, 2, i); cell(r, 4, /^\d+$/.test(n) ? +n : n, {font: {bold: true}, h: 'right'}); cell(r, 5, ''); });
   r++;
   const r1 = ++r, r2 = ++r, hd = (row, col, t) => cell(row, col, t, {font: {bold: true}, h: 'center', fill: BLUE});
-  ['SR.NO', 'AREA', 'PRODUCT', 'PATTERN', 'SIZE (WIDTH ″)', 'TRACK LENGTH', 'QTY (PCS)'].forEach((t, i) => { hd(r1, i + 1, t); hd(r2, i + 1, ''); ws.mergeCells(r1, i + 1, r2, i + 1); });
-  hd(r1, 8, 'BRACKET QTY'); hd(r1, 9, ''); hd(r1, 10, ''); ws.mergeCells(r1, 8, r1, 10); ACC_BRK.forEach(([, l], i) => hd(r2, 8 + i, l));
-  ['END CAPS', 'RUNNERS', 'S HOOKS', 'OVERLAP (SET)'].forEach((t, i) => { hd(r1, 11 + i, t); hd(r2, 11 + i, ''); ws.mergeCells(r1, 11 + i, r2, 11 + i); });
+  ['SR.NO', 'AREA', 'PRODUCT', 'PATTERN', 'SIZE (WIDTH ″)', 'TRACK LENGTH', 'QTY (PCS)', 'CUTTING (PIECES · JOINTS)'].forEach((t, i) => { hd(r1, i + 1, t); hd(r2, i + 1, ''); ws.mergeCells(r1, i + 1, r2, i + 1); });
+  hd(r1, 9, 'BRACKET QTY'); hd(r1, 10, ''); hd(r1, 11, ''); ws.mergeCells(r1, 9, r1, 11); ACC_BRK.forEach(([, l], i) => hd(r2, 9 + i, l));
+  ['END CAPS', 'RUNNERS', 'S HOOKS', 'JOINTER (SET)', 'MASTER CARRIER (SET)'].forEach((t, i) => { hd(r1, 12 + i, t); hd(r2, 12 + i, ''); ws.mergeCells(r1, 12 + i, r2, 12 + i); });
   ws.getRow(r1).height = 20; ws.getRow(r2).height = 20;
   let sr = 0;
   A.G.forEach(g => { const top = r + 1;
     g.rows.forEach(x => { r++; cell(r, 1, ++sr, {h: 'center'}); cell(r, 2, '');
-      cell(r, 3, x.product, {font: {bold: true}}); cell(r, 4, x.layer, {h: 'center'}); cell(r, 5, +x.W || x.W, {h: 'right'}); cell(r, 6, x.len, {h: 'right'}); cell(r, 7, x.pcs, {h: 'right', font: {bold: true}});
-      if (x.mot) { for (let i = 9; i <= NC; i++) cell(r, i, ''); ws.mergeCells(r, 8, r, NC); cell(r, 8, 'comes with the kit', {h: 'center', font: {italic: true, color: {argb: 'FF666666'}}}); }   // 13 Nov: brackets → overlap
-      else { ACC_BRK.forEach(([k], i) => cell(r, 8 + i, x.kind !== k ? '' : x.with ? 'with main' : x.bn, {h: x.with ? 'center' : 'right', font: x.with ? {italic: true, color: {argb: 'FF666666'}} : {bold: true}}));
-        [x.caps, x.run, x.run, x.ov || ''].forEach((v, i) => cell(r, 11 + i, v, {h: 'right'})); }
+      cell(r, 3, x.product, {font: {bold: true}}); cell(r, 4, x.layer, {h: 'center'}); cell(r, 5, +x.W || x.W, {h: 'right'}); cell(r, 6, x.len, {h: 'right'}); cell(r, 7, x.pcs, {h: 'right', font: {bold: true}}); cell(r, 8, accCutTxt(x), {font: {bold: true}});
+      if (x.mot) { for (let i = 10; i <= NC; i++) cell(r, i, ''); ws.mergeCells(r, 9, r, NC); cell(r, 9, 'comes with the kit', {h: 'center', font: {italic: true, color: {argb: 'FF666666'}}}); }   // 13 Nov: brackets → overlap
+      else { ACC_BRK.forEach(([k], i) => cell(r, 9 + i, x.kind !== k ? '' : x.with ? 'with main' : x.bn, {h: x.with ? 'center' : 'right', font: x.with ? {italic: true, color: {argb: 'FF666666'}} : {bold: true}}));
+        [x.caps, x.run, x.run, x.jn, x.ov || ''].forEach((v, i) => cell(r, 12 + i, v, {h: 'right', font: i === 3 ? {bold: true} : undefined})); }
       x.kids.forEach(c => { r++; cell(r, 1, ''); cell(r, 2, ''); ws.mergeCells(r, 3, r, 6); cell(r, 3, `   ↳ ${c.k === 'motor' ? 'Motor' : 'Remote'} · ${c.name}`); cell(r, 7, c.q || '—', {h: 'right', font: {bold: true}});
         for (let i = 8; i <= NC; i++) cell(r, i, ''); }); });
     if (r > top) ws.mergeCells(top, 2, r, 2); cell(top, 2, String(g.room || '—').toUpperCase(), {font: {bold: true}, h: 'center'}); });
   r++; ws.mergeCells(r, 1, r, 6); cell(r, 1, 'TOTAL', {font: {bold: true}, h: 'right', fill: 'FFF2F2F2'});
-  const T = A.T; [A.L.reduce((a, x) => a + x.pcs, 0), T.C || '', T.S || '', T.D || '', T.caps, T.run, T.hook, T.ov || ''].forEach((v, i) => cell(r, 7 + i, v, {font: {bold: true}, h: 'right', fill: 'FFF2F2F2'}));
+  const T = A.T; [A.L.reduce((a, x) => a + x.pcs, 0), '', T.C || '', T.S || '', T.D || '', T.caps, T.run, T.hook, T.jn, T.ov || ''].forEach((v, i) => cell(r, 7 + i, v, {font: {bold: true}, h: 'right', fill: 'FFF2F2F2'}));
   accNotes(A).forEach(t => band([[t, NC]], {font: {bold: false}}));
-  r++; [[1, 5, 'GIVEN BY (STORE)', 'left'], [6, 10, 'RECEIVED BY', 'center'], [11, NC, FIRM.name + '.', 'right']].forEach(([x, y, t, h]) => { ws.mergeCells(r, x, r, y); const c = ws.getCell(r, x); c.value = t; c.font = F({bold: true}); c.alignment = {horizontal: h, vertical: 'bottom'}; });
+  r++; [[1, 5, 'GIVEN BY (STORE)', 'left'], [6, 11, 'RECEIVED BY', 'center'], [12, NC, FIRM.name + '.', 'right']].forEach(([x, y, t, h]) => { ws.mergeCells(r, x, r, y); const c = ws.getCell(r, x); c.value = t; c.font = F({bold: true}); c.alignment = {horizontal: h, vertical: 'bottom'}; });
   for (let i = 1; i <= NC; i++) ws.getCell(r, i).border = {left: i === 1 ? thin : undefined, right: i === NC ? thin : undefined, bottom: thin};
   ws.getRow(r).height = 48;
   return new Blob([await wb.xlsx.writeBuffer()], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
@@ -12014,4 +12037,4 @@ if (startDoc) (async () => { for (let i = 0; i < 60 && !(PF && CL.state === 'rea
 </body>
 </html>
 
-<!-- build 20261208-152454 -->
+<!-- build 20261208-153533 -->
