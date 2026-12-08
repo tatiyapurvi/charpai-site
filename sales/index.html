@@ -1033,6 +1033,7 @@ tr.dash-r:hover td{background:var(--sel)}
 .db-arr{font-weight:700}
 /* the four small numbers */
 .db-tiles{grid-column:span 7;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.db-tiles>.db-tile:last-child:nth-child(odd){grid-column:1/-1}   /* 8 Dec: 3 tiles since Win rate went; the last one spans */
 .db-tile{padding:18px 20px}
 .db-tile .db-q{font-size:14.5px;font-weight:500;color:var(--muted)}
 .db-num{margin:8px 0 0;font:600 30px/1.05 var(--body);letter-spacing:-.02em}
@@ -10693,9 +10694,9 @@ function renderAdminDash(el){
   const tiles = `<div class="db-tiles">
     ${tile('Quotations sent', rs(QV), `<b>${Q}</b> <span>${Q === 1 ? 'client' : 'clients'}</span>`)}
     ${tile('Waiting for an answer', rs(OV), `<b>${O}</b> <span>${O === 1 ? 'client · any date' : 'clients · any date'}</span>`)}
-    ${tile('New enquiries', String(N), `<span>${esc(when)}</span>`)}
-    ${tile('Win rate', rate === null ? '—' : rate + '%', decided ? `<b>${W}</b> <span>won</span> · <b>${Lo}</b> <span>lost</span>` : '<span>Nobody decided yet</span>',
-      decided ? `<div class="db-meter" role="img" aria-label="${W} won, ${Lo} lost"><i style="width:${rate}%"></i></div>` : '')}</div>`;
+    ${tile('New enquiries', String(N), `<span>${esc(when)}</span>`)}</div>`;
+  // 8 Dec (Purvi): no Win rate anywhere: salespeople skipped casual walk-ins so a Lost wouldn't lower their score. Every walk-in should
+  // go in; Lost (with its reason) stays, and "Why did we lose clients?" still shows the reasons.
 
   // who sold the most (team) / where does this person stand (one person: the same bars, them in colour, the rest grey)
   const mx = Math.max(1, ...team.map(r => r.wv));
@@ -10741,10 +10742,10 @@ function renderAdminDash(el){
   // the team, side by side (laptop: a table; phone: one card each)
   const rt = (w, l) => w + l ? Math.round(w / (w + l) * 100) + '%' : '—';
   const table = dashWho || me ? '' : `<section class="db-card db-team"><div class="db-h"><p class="db-q">The team, side by side</p><p class="db-hint">${esc(when[0].toUpperCase() + when.slice(1))}. Waiting = quotation sent, no answer yet (any date). Tap a person to see only their numbers.</p></div>
-    <table class="db-t"><thead><tr><th>Salesperson</th><th class="r">Enquiries</th><th class="r">Quotations sent</th><th class="r">Sold</th><th class="r">Win rate</th><th class="r">Waiting</th><th>Last active</th></tr></thead><tbody>
-    ${team.map(r => `<tr data-who="${esc(r.e)}"><td><b>${esc(personName(r.e) || 'Not assigned')}</b></td><td class="r num">${r.n}</td><td class="r"><b class="num">${r.q}</b><small>${rs(r.qv)}</small></td><td class="r"><b class="num">${r.w}</b><small>${rs(r.wv)}</small></td><td class="r num">${rt(r.w, r.l)}</td><td class="r"><b class="num">${r.open}</b><small>${rs(r.ov)}</small></td><td class="db-ago">${esc(agoTxt(r.last)) || '—'}</td></tr>`).join('')}</tbody></table>
+    <table class="db-t"><thead><tr><th>Salesperson</th><th class="r">Enquiries</th><th class="r">Quotations sent</th><th class="r">Sold</th><th class="r">Waiting</th><th>Last active</th></tr></thead><tbody>
+    ${team.map(r => `<tr data-who="${esc(r.e)}"><td><b>${esc(personName(r.e) || 'Not assigned')}</b></td><td class="r num">${r.n}</td><td class="r"><b class="num">${r.q}</b><small>${rs(r.qv)}</small></td><td class="r"><b class="num">${r.w}</b><small>${rs(r.wv)}</small></td><td class="r"><b class="num">${r.open}</b><small>${rs(r.ov)}</small></td><td class="db-ago">${esc(agoTxt(r.last)) || '—'}</td></tr>`).join('')}</tbody></table>
     <div class="db-pcards">${team.map(r => `<button class="db-pc" data-who="${esc(r.e)}"><b class="db-pcn">${esc(personName(r.e) || 'Not assigned')}</b><span class="db-ago">${esc(agoTxt(r.last)) || '—'}</span>
-      <span class="db-pcg"><span><small>Sold</small><b>${rs(r.wv)}</b></span><span><small>Quotations sent</small><b>${r.q}</b></span><span><small>Enquiries</small><b>${r.n}</b></span><span><small>Win rate</small><b>${rt(r.w, r.l)}</b></span></span></button>`).join('')}</div></section>`;
+      <span class="db-pcg"><span><small>Sold</small><b>${rs(r.wv)}</b></span><span><small>Quotations sent</small><b>${r.q}</b></span><span><small>Enquiries</small><b>${r.n}</b></span></span></button>`).join('')}</div></section>`;
 
   const maxWhy = Math.max(1, ...why.values());
   const lost = `<section class="db-card db-lost"><div class="db-h"><p class="db-q">${me ? 'Why did you lose clients?' : 'Why did we lose clients?'}</p><p class="db-hint">Clients marked Lost ${esc(when)}</p></div>
@@ -12013,4 +12014,4 @@ if (startDoc) (async () => { for (let i = 0; i < 60 && !(PF && CL.state === 'rea
 </body>
 </html>
 
-<!-- build 20261208-150221 -->
+<!-- build 20261208-150731 -->
