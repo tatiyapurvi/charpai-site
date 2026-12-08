@@ -1253,9 +1253,14 @@ th .qh{display:block;margin:6px auto 0;font-size:11.5px;padding:3px 8px}
 .paper.acc-tab td[data-accbrk].acc-on{cursor:pointer}
 /* 8 Dec (Purvi): CUTTING column (the track drawn in equal pieces, yellow = where they join) and the optional master carrier box */
 .paper.acc-tab td.acc-cutc{min-width:226px;white-space:normal;padding:8px 8px 7px}
-.acc-cut{display:block;width:210px;height:28px;font-family:var(--body)}
+.acc-cut{display:block;width:210px;height:44px;font-family:var(--body)}
 .acc-cutt{display:block;font-size:14px;font-weight:650;color:#1B211E;margin-top:5px;letter-spacing:.005em}
 .paper.acc-tab td.acc-mc{cursor:pointer;min-width:58px}
+.acc-miss-ul{margin:4px 0 14px;padding-left:20px;font-size:15px}.acc-miss-ul li{margin:4px 0}
+.acc-remind{margin:0 12px 10px;padding:10px 14px;border-radius:12px;background:var(--warn-soft);color:var(--ink);font-size:14px}
+.acc-remind[hidden]{display:none}.acc-remind b{color:var(--warn)}.acc-remind span{color:var(--muted);font-size:13px}.acc-remind ul{margin:4px 0 0;padding-left:18px}.acc-remind li{margin:2px 0}
+.acc-miss-box{margin:0 14px 12px;padding:12px 14px;border-radius:12px;background:var(--warn-soft);color:var(--ink);font-size:14px}
+.acc-miss-box b{display:block;color:var(--warn);margin-bottom:4px}.acc-miss-box ul{margin:4px 0 6px;padding-left:18px}.acc-miss-box li{margin:2px 0}.acc-miss-box span{color:var(--muted);font-size:13px}
 .paper.acc-tab td.acc-mc .acc-plus{display:inline-grid;place-items:center;width:22px;height:22px;border:1.5px dashed #999;border-radius:6px;color:#777;font-weight:700}
 .paper.acc-tab td.acc-mc.on{background:#FFF6D6}
 @media print{.paper.acc-tab td.acc-mc .acc-plus{display:none}}
@@ -2206,6 +2211,7 @@ body.tui #v-quote #q-left:not(.q-open) #qm-det{border-radius:16px}
       <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:18px;min-width:0">
         <div class="panel" id="m-panel">
           <div class="bar"><span id="note"></span><button type="button" class="rulei" data-rules="#m-rules" aria-label="How this sheet works" title="How this sheet works">i</button></div>
+          <div class="acc-remind" id="acc-remind" hidden></div>
           <div class="hnav" id="hnav" hidden><div class="hn-pills" id="hn-pills"></div><span class="hn-arrs" id="hn-arrs-top" hidden><button class="hn-arr" data-h="-1" aria-label="Move the table left" title="Move left">‹</button><button class="hn-arr" data-h="1" aria-label="Move the table right" title="Move right">›</button></span></div>
           <div class="tbl-wrap" id="m-wrap"><div class="tbl-scroll" id="m-scroll">
             <table class="sheet">
@@ -3702,6 +3708,7 @@ function renderNote(){
     : `<span>Tap a row to see its drawing and its amount.</span>`;
 }
 function renderTotals(){
+  if (typeof accRemind === 'function') accRemind();   // 8 Dec: what is still missing for the accessories sheet
   let ft = 0, panels = 0, win = 0, linM = 0; const kits = new Map(), rems = new Map();
   for (const r of state.rows) {
     const {res, ok, lin} = calc(r); if (!ok) continue; win++;
@@ -10385,8 +10392,10 @@ const ACC_GAP_FT = 2.5, ACC_RUN = 6;   // a bracket every 2–2½ ft (we use 2½
 const ACC_BRK = [['C', 'CEILING'], ['S', 'SINGLE WALL'], ['D', 'DOUBLE WALL']];
 const accBrkN = ft => Math.max(2, Math.ceil(ft / ACC_GAP_FT - 1e-9) + 1);
 function accData(){
-  const L = [], skip = {eyelet: 0, notrack: 0};
+  const L = [], skip = {eyelet: 0, notrack: 0}, miss = [];   // miss: what must be filled before the sheet can be downloaded (8 Dec)
+  const where = r => (r.room || '').trim() || 'A curtain with no room name';
   state.rows.forEach(r => { if (!(+r.W || +r.H)) return; const {res, ok} = calc(r); if (!ok) return;
+    if (!r.track) miss.push(`${where(r)}: track not picked`);   // "No track" on purpose is fine
     const t = TRACKS.find(x => x.n === r.track);
     if (!t || !t.k || !res.track) { skip.notrack++; return; }
     if (baseStyle(r.style) === 'Eyelet') { skip.eyelet++; return; }
@@ -10422,23 +10431,27 @@ function accData(){
   if (T.jn) P.push(['Jointer', `${T.jn} set${T.jn > 1 ? 's' : ''}`]);
   if (T.ov) P.push(['Master carrier (overlap)', `${T.ov} set${T.ov > 1 ? 's' : ''}`]);
   mot.forEach((v, k) => P.push([k, String(v)])); rem.forEach((v, k) => P.push([k, String(v)]));
-  return {G, L, T, P, skip, nofix: L.filter(x => !x.mot && x.nofix && !x.r.brk).length, remTodo: L.filter(x => x.kids.some(c => c.todo)).length};
+  L.forEach(x => { if (!x.mot && x.nofix && !x.r.brk) miss.push(`${where(x.r)}: ceiling or face fixing not picked`); if (x.kids.some(c => c.todo)) miss.push(`${where(x.r)}: remote not picked`); });
+  return {G, L, T, P, skip, miss, nofix: L.filter(x => !x.mot && x.nofix && !x.r.brk).length, remTodo: L.filter(x => x.kids.some(c => c.todo)).length};
 }
 const accNotes = A => ['Brackets: one every 2½ ft, plus one at each end; every curtain its own (face fixing = single wall, ceiling fixing = ceiling). Runners: 6 per panel. S hooks = runners. Jointer: 1 set per track, always. Master carrier (overlap): optional, only where it is ticked on the row. Tracks over 10 ft are cut into equal pieces and joined (CUTTING column). Motor kits come with their own brackets, end caps, runners, S hooks and overlap: none counted for them.',
   A.nofix ? `${A.nofix} curtain${A.nofix > 1 ? 's have' : ' has'} no fixing picked on the sheet, so ${A.nofix > 1 ? 'they are' : 'it is'} counted as ceiling.` : '',
   A.skip.eyelet ? `${A.skip.eyelet} eyelet curtain${A.skip.eyelet > 1 ? 's are' : ' is'} not on this sheet yet.` : ''].filter(Boolean);
 // 8 Dec (Purvi): "visually show what length of tracks are to be cut and how many are to be joined … used by the person who cuts the tracks"
-const accCutTxt = x => x.mot ? 'Motor kit' : x.pcs > 1 ? `Cut ${x.pcs} × ${cpF(x.pft)} ft` : `1 piece · ${cpF(x.pft)} ft`;   // 8 Dec: no "join 1" (Purvi: the drawing shows it)
+const accCutTxt = x => x.mot ? 'Motor kit' : x.pcs > 1 ? `${x.pcs} × ${cpF(x.pft)} ft` : `1 × ${cpF(x.pft)} ft`;   // PDF / Excel only (no drawing there)
 function accCutSVG(x){
-  // 8 Dec (Purvi: "doesn't align with our portal's visuals … notion/figma/anthropic/apple"): soft rounded pieces with the length inside,
-  // a small round connector where two pieces meet; calm greys like the rest of the app
+  // 8 Dec (Purvi): "just visually show a track and joint, match the visual style of the curtain/blind drawings on our measurement form …
+  // write the size below them, like technical drawings are labelled": the form's track (thick dark line, round ends), its joint (orange
+  // diamond on a white gap) and its blue dimension line with ticks, each piece's length under its part. The sheet is white paper: fixed colours.
   if (x.mot) return '<span class="acc-cutt">Motor kit</span>';
-  const n = x.pcs, W = 210, H = 28, g = 10, seg = (W - g * (n - 1)) / n; let s = '';
-  for (let i = 0; i < n; i++) { const x0 = i * (seg + g);
-    s += `<rect x="${(x0 + .75).toFixed(1)}" y="2.75" width="${(seg - 1.5).toFixed(1)}" height="${H - 5.5}" rx="8" fill="#F1F3EF" stroke="#1B211E" stroke-opacity=".55" stroke-width="1.2"/>`
-      + `<text x="${(x0 + seg / 2).toFixed(1)}" y="${H / 2 + 4.5}" font-size="12.5" font-weight="650" text-anchor="middle" fill="#1B211E" font-family="inherit">${cpF(x.pft)} ft</text>`;
-    if (i) s += `<circle cx="${(x0 - g / 2).toFixed(1)}" cy="${H / 2}" r="3.6" fill="#1B211E" fill-opacity=".7"/>`; }
-  return `<svg class="acc-cut" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(accCutTxt(x))}">${s}</svg><span class="acc-cutt">${esc(accCutTxt(x))}</span>`;
+  const n = x.pcs, W = 210, P = 8, ty = 10, dy = 25, len = W - 2 * P, ink = '#1B211E', dim = '#2A5E8C', warn = '#B25E00';
+  const xs = Array.from({length: n + 1}, (_, i) => P + len * i / n);
+  let s = `<path stroke="${ink}" stroke-width="4" stroke-linecap="round" d="M${P},${ty}H${W - P}"/>`;
+  for (let i = 1; i < n; i++) s += `<path stroke="#fff" stroke-width="6" d="M${xs[i].toFixed(1)},${ty - 5}V${ty + 5}"/><path fill="${warn}" d="M${xs[i].toFixed(1)},${ty - 6}l4.5,6l-4.5,6l-4.5,-6z"/>`;
+  s += `<path stroke="${dim}" stroke-width="1" d="M${P},${dy}H${W - P}"/>`;
+  xs.forEach(v => { s += `<path stroke="${dim}" stroke-width="1" d="M${v.toFixed(1)},${dy - 4}v8"/>`; });
+  for (let i = 0; i < n; i++) s += `<text x="${((xs[i] + xs[i + 1]) / 2).toFixed(1)}" y="${dy + 15}" text-anchor="middle" style="fill:${dim};font-size:12.5px;font-weight:600">${cpF(x.pft)} ft</text>`;
+  return `<svg class="acc-cut" viewBox="0 0 ${W} 44" width="${W}" height="44" role="img" aria-label="${esc(accCutTxt(x))}">${s}</svg>`;
 }
 function accPaperHTML(q, house, ed){
   const A = accData();
@@ -10466,9 +10479,11 @@ function accPaperHTML(q, house, ed){
 }
 const tailPaperHTML = () => `<div class="q-empty"><b>Tailor sheet</b><span class="hint">Coming next. Tell Claude what your tailor needs on it.</span></div>`;
 function accSide(){
-  const A = accData();
-  return `<div class="q-acts"><button class="btn solid dl" id="acc-pdf">${DL_ICON}PDF</button><button class="btn solid dl" id="acc-xlsx">${DL_ICON}Excel</button>
-      <button class="btn dl" id="acc-print" title="Print on A4 (landscape)">${PRINT_ICON}Print</button><span class="hint">For the store. It is not sent to the client.</span></div>
+  const A = accData(), no = '';   // stay tappable: a tap with details missing shows the alert (accMissAlert)
+  // 8 Dec (Purvi): "dont let them download the accessories sheet if any of the details are missing like (ceiling/face, track type, etc)"
+  const block = A.miss.length ? `<div class="acc-miss-box"><b>Fill these in on the Measurement sheet form first</b><ul>${A.miss.slice(0, 8).map(m => `<li>${esc(m)}</li>`).join('')}${A.miss.length > 8 ? `<li>and ${A.miss.length - 8} more</li>` : ''}</ul><span>Then PDF, Excel and Print work.</span></div>` : '';
+  return `${block}<div class="q-acts"><button class="btn solid dl" id="acc-pdf"${no}>${DL_ICON}PDF</button><button class="btn solid dl" id="acc-xlsx"${no}>${DL_ICON}Excel</button>
+      <button class="btn dl" id="acc-print" title="Print on A4 (landscape)"${no}>${PRINT_ICON}Print</button><span class="hint">For the store. It is not sent to the client.</span></div>
     ${A.L.length ? `<p class="hint" style="margin:0 14px 10px">Fixed somewhere else? <b>Tap an empty bracket box</b> on the row to move the count there. Needs a master carrier? <b>Tap its +</b> on the row.</p>` : ''}
     ${A.remTodo ? `<p class="hint" style="margin:0 14px 10px;color:#B45309">${A.remTodo} motorised curtain${A.remTodo > 1 ? 's have' : ' has'} no remote picked yet.</p>` : ''}`;
 }
@@ -10482,7 +10497,8 @@ document.addEventListener('click', e => {
     if (r.brk !== had) save(); renderMsheet(); return; }
   const mc = e.target.closest('[data-accmc]');   // 8 Dec: master carrier on / off for one curtain
   if (mc) { const r = state.rows.find(x => x.id === +mc.dataset.accmc); if (!r) return; if (r.mc) delete r.mc; else r.mc = 1; save(); renderMsheet(); return; }
-  if (e.target.closest('#acc-print')) { fillPrint(); print(); }
+  if (e.target.closest('#acc-print')) { const M = accData().miss; if (M.length) { accMissAlert(M); return; } fillPrint(); print(); }
+  if (e.target.closest('[data-accfix]')) { closeDlg(); go(ctLastSheet || 'c-measure'); }
 });
 // PDF (A4 landscape) and Excel: the same two tables, as on screen
 function accPDF(d = {q: state.quote || {}, house: state.house}){
@@ -10562,12 +10578,29 @@ async function accXLSX(d = {q: state.quote || {}, house: state.house}){
 }
 document.addEventListener('click', async e => {
   const btn = e.target.closest('#acc-pdf, #acc-xlsx'); if (!btn) return;
+  { const M = accData().miss; if (M.length) { accMissAlert(M); return; } }
   btn.disabled = true; const old = btn.innerHTML, xl = btn.id === 'acc-xlsx'; btn.textContent = xl ? 'Making the Excel…' : 'Making the PDF…';
   try { if (!xl) await msLibs(); const name = msFileName(0).replace(/^M0_Measurement_/, 'Accessories_').replace(/\.pdf$/, xl ? '.xlsx' : '.pdf');
     await saveFile(name, xl ? await accXLSX() : accPDF()); }
   catch (err) { console.warn(err); toast('Could not make the file. Check the internet.'); }
   btn.disabled = false; btn.innerHTML = old;
 });
+
+// 8 Dec (Purvi: "show it as an alert and make sure the sales exec doesn't forget to fill in these details"):
+// 1) PDF / Excel / Print on the Accessories sheet with something missing → this alert, with a way straight to the form;
+// 2) the Measurement sheet form says it at the top while anything is missing (accRemind, called from renderTotals on every change).
+function accMissAlert(M){
+  openDlg(`<div class="dlg-in"><h2 id="dlg-title">Fill these in first</h2>
+    <p class="sub">The accessories sheet can't be downloaded or printed until every curtain has these details on the Measurement sheet form:</p>
+    <ul class="acc-miss-ul">${M.map(m => `<li>${esc(m)}</li>`).join('')}</ul>
+    <div class="dlg-acts"><button class="btn" data-dlg="close">Close</button><button class="btn solid" data-accfix="1">Open the measurement sheet form</button></div></div>`);
+}
+function accRemind(){
+  const el = document.getElementById('acc-remind'); if (!el) return;
+  let M = []; try { M = shared || state.rows.length ? accData().miss : []; } catch (_) {}
+  el.hidden = !M.length;
+  el.innerHTML = M.length ? `<b>Still to fill in</b> <span>(needed for the accessories sheet)</span><ul>${M.slice(0, 6).map(m => `<li>${esc(m)}</li>`).join('')}${M.length > 6 ? `<li>and ${M.length - 6} more</li>` : ''}</ul>` : '';
+}
 
 // ================= Admin dashboard (Purvi, 25 Oct 2026): "my father wants to start looking at a dashboard … he will mostly looking
 // through a phone/ipad … he has absolutely no tech experience … two types of dashboards - one is overall and the other one is per sales
@@ -12040,4 +12073,4 @@ if (startDoc) (async () => { for (let i = 0; i < 60 && !(PF && CL.state === 'rea
 </body>
 </html>
 
-<!-- build 20261208-154137 -->
+<!-- build 20261208-154740 -->
