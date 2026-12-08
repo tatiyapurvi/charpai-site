@@ -1983,10 +1983,11 @@ button.n-prop:hover{background:var(--soft)}
    the menu in a side drawer, two rows at most inside a client, a round + for new things. Laptops never get body.tui. */
 .mbar{display:none}
 body.tui .tape,body.tui nav.tabs,body.tui #setcrumb{display:none !important}
-body.tui .mbar{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:4px;position:sticky;top:0;z-index:30;background:var(--tape);color:var(--tape-ink);
+body.tui .mbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px;position:sticky;top:0;z-index:30;background:var(--tape);color:var(--tape-ink);
   padding:calc(env(safe-area-inset-top,0px) + 6px) 8px 10px;min-height:58px}
 body.tui .mbar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;opacity:.55;pointer-events:none;
   background:repeating-linear-gradient(90deg,var(--tape-ink) 0 1px,transparent 1px 12px) bottom left/100% 4px no-repeat,repeating-linear-gradient(90deg,var(--tape-ink) 0 1.5px,transparent 1.5px 48px) bottom left/100% 6px no-repeat}
+.mb-l{display:flex;align-items:center;gap:0}
 .mb-i{display:inline-grid;place-items:center;width:44px;height:44px;border:0;background:transparent;color:inherit;border-radius:12px;cursor:pointer;padding:0}
 .mb-i:active{background:color-mix(in srgb,currentColor 12%,transparent)}
 .mb-t{min-width:0;display:flex;flex-direction:column;line-height:1.1}
@@ -2040,8 +2041,8 @@ body.tui .kadd{display:none}
 body.tui .cbar-top{display:none}
 body.tui .cbar{margin-bottom:12px}
 @media (min-width:761px){ body.tui:has(:is(#v-measure,#v-blinds,#v-product,#v-quote,#v-msheet,#v-docs):not([hidden])) .cbar{margin-top:-12px;padding-top:10px} }
-.tsecs{display:flex;background:var(--line2);border-radius:12px;padding:3px;gap:2px;max-width:720px}
-.tsub{max-width:720px}
+.tsecs{display:flex;background:var(--line2);border-radius:12px;padding:3px;gap:2px;max-width:720px;margin-inline:auto}   /* centred (Purvi, 8 Dec) */
+.tsub{max-width:720px;margin-inline:auto}
 .tseg{flex:1;min-width:0;border:0;background:transparent;border-radius:10px;padding:10px 4px;font:600 15px var(--body);color:var(--muted);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tseg[aria-selected="true"]{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .tsub{display:flex;gap:8px;align-items:center;margin-top:10px}
@@ -2094,7 +2095,9 @@ body.tui .kempty{font-size:15px;padding:24px 12px}
 body.tui .crow{padding-top:14px;padding-bottom:14px}body.tui .cname{font-size:18px}body.tui .csub{font-size:14.5px}
 
 /* 8 Dec (Purvi: "make the qtn page work perfectly and the superb ui for mobile/ipad"): phones + tablets */
-body.tui #v-quote.qm .q-grid{max-width:720px;margin-inline:0;gap:14px}
+body.tui #v-quote.qm .q-grid{max-width:720px;margin-inline:auto;gap:14px}
+@media (max-width:999px){ body.tui #v-quote:not(.qm) .q-sum{order:-1} }   /* tablets, portrait: amount + Send / PDF above the sheet */
+body.tui #v-quote:not(.qm) #q-paper{overflow:hidden}
 body.tui .qm-card{padding:20px}
 body.tui .qm-who{font-size:15px}
 body.tui .qm-amt{font-size:42px;margin-top:4px}
@@ -2118,6 +2121,10 @@ body.tui #v-quote.qm .qm-det{font-size:16.5px;padding:16px 18px}
 .qv-hint{display:block;font-size:12px;font-weight:400;opacity:.7}
 .qv-body.qv-big{overflow:auto}
 .qv-fit{cursor:zoom-in}.qv-big .qv-fit{cursor:zoom-out}
+
+/* 8 Dec (Purvi): To Do hidden everywhere (TODO_OFF in crm.js) */
+body.notodo #tab-t,body.notodo [data-sched],body.notodo [data-cptodone],body.notodo .n-next,body.notodo .n-ups,body.notodo .n-ev:has([data-todo]),
+body.notodo .kc-next:not(.lostr),body.notodo .db-today,body.notodo [data-hometo="todo"],body.notodo [data-mtab="tab-t"]{display:none !important}
 </style>
 
 <header class="tape">
@@ -5619,7 +5626,7 @@ document.addEventListener('click', e => {
 // Under it one line per product, and Discount / Installation / our cost open in place. Details (bill to, dates…) fold into one line.
 // No Print on phones. Lines without a price come first with their orange buttons, and Send waits until they are fixed.
 // Laptops keep the paper + side panel. Same buttons (ids) as the side panel, so the PDF / Excel / WhatsApp code is shared.
-const qmOn = () => { const on = TUI; $('#v-quote').classList.toggle('qm', on); return on; };   // 8 Dec: TUI = waOnApp(), plus ?touch=1 for testing
+const qmOn = () => { const on = TUI && innerWidth < 700; $('#v-quote').classList.toggle('qm', on); return on; };   // 8 Dec: the one-card view on phones only; tablets get the laptop quotation, fitted (Purvi: "why are you not showing the qtn just like on desktop")
 const qmOpen = new Set();   // which of Discount / Installation / cost are open
 function renderQuoteSumM(t){
   const q = state.quote, P = lastSaved(), v = nextVersion(t), c = state.clientId && CL.byId.get(state.clientId);
@@ -6205,7 +6212,7 @@ async function connectPrices(){ if (window.__mark) __mark('app started');
   if (!canEditPrices) costs = {fabrics:{}, stitch:{}, track:{}};
   refreshAll();
   watchClients();
-  watchTodos(); $('#tab-t').hidden = false; $('#tab-p').hidden = !canPurchase(); if (canPurchase()) setTimeout(puWatch, 0);   // 29 Oct: the purchase list follows Won from the start
+  watchTodos(); $('#tab-t').hidden = TODO_OFF; $('#tab-p').hidden = !canPurchase(); if (canPurchase()) setTimeout(puWatch, 0);   // 29 Oct: the purchase list follows Won from the start
   catSoon();   // 8 Dec: the supplier lists (~8 MB) and cost sheets come after Home is on screen, in the background
   db.doc('prices/current').onSnapshot(s => {
     if (s.metadata.hasPendingWrites || busyHere()) return;
@@ -8443,6 +8450,7 @@ const OLD_VIEW = {measure: 'c-measure', blinds: 'b-measure', prices: 'c-prices',
 let current = 'c-measure', lastMain = 'c';
 function go(v){
   v = OLD_VIEW[v] || v; if (!VIEWS[v] || v === 'none') v = 'c-measure';
+  if (v === 'todo' && TODO_OFF) v = 'dash';   // 8 Dec: To Do hidden for now
   if (v === 'client' && !cpId) v = 'clients';
   cpHub = v === 'client' && hubNext ? cpId : null; hubNext = false;   // any other way into a client opens the project itself
   if ((v === 'people' && !(PF && IS_ADMIN)) || ((v === 'dash' || v === 'purchase') && !PF) || (v === 'purchase' && !canPurchase())) v = 'clients';
@@ -8865,7 +8873,10 @@ function adrFormHTML(c){
 // 8 Dec (Purvi): phones + tablets get a simple new-enquiry form: Name, Mobile, Address (one box), City, Interested in; the rest folded.
 // Same split as WhatsApp (waOnApp). ?touch=1 shows it on a laptop for testing.
 const cpTouch = () => /[?&]touch=1\b/.test(location.search) || waOnApp();
-var TUI = cpTouch();   // 8 Dec: phones + tablets get the simple app layout (mobile.js); laptops never
+var TUI = cpTouch();
+// 8 Dec (Purvi): "hide to do entirely … everywhere … it's not a used tool yet … only bring it back if i ask". One switch: false brings it all back.
+// Only the screens are hidden (tab, drawer, client page, board cards, Home); automatic to-dos are still written quietly, so nothing is lost.
+var TODO_OFF = true; if (TODO_OFF) document.body.classList.add('notodo');   // 8 Dec: phones + tablets get the simple app layout (mobile.js); laptops never
 let cpMoreOpen = false;
 function adrTouchHTML(c){
   const A = adrOf(c), v = [A.house, A.place].map(x => (x || '').trim()).filter(Boolean).join(', ');
@@ -9532,7 +9543,7 @@ function askChanges(c){
     try { await Store.mergeClient(c.id, {changeReq: {at: new Date().toISOString(), by: ME_EMAIL || UID || '', who: myName(), note}}); }
     catch (e) { toast('Not saved. Check the internet.'); return false; }
     await quiet(addTodo({cid: c.id, cname: c.name, type: 'revise', due: dayPlus(1), note, owner: c.ownerEmail, auto: 'asked'}));
-    toast('Saved. Revise quotation is on the to-do list.');
+    toast(TODO_OFF ? 'Saved.' : 'Saved. Revise quotation is on the to-do list.');
   });
 }
 
@@ -11830,7 +11841,8 @@ function mbarRender(){
   const save = inClient && current !== 'client' ? ($('#cbar .cbar-save') || {}).outerHTML || '' : '';
   const more = mbMoreItems().length ? `<button class="mb-i" data-mb="more" aria-label="More">${mIcon('more')}</button>` : '';
   MB.classList.toggle('home', current === 'dash');
-  MB.innerHTML = `${inClient || sub ? `<button class="mb-i" data-mb="back" aria-label="Back">${mIcon('back')}</button>` : `<button class="mb-i" data-mb="menu" aria-label="Menu" aria-expanded="false">${mIcon('menu')}</button>`}
+  // 8 Dec (Purvi): "make sure the hamburger menu is visible on all screens": ☰ always; ← next to it inside a client / Settings pages
+  MB.innerHTML = `<div class="mb-l"><button class="mb-i" data-mb="menu" aria-label="Menu" aria-expanded="false">${mIcon('menu')}</button>${inClient || sub ? `<button class="mb-i" data-mb="back" aria-label="Back">${mIcon('back')}</button>` : ''}</div>
     <div class="mb-t"><b>${esc(t)}</b>${t2 ? `<small>${esc(t2)}</small>` : ''}</div><div class="mb-r">${save}${more}</div>`;
   fitTopBars();
 }
@@ -11908,6 +11920,19 @@ function ctabsTUI(n, inSheet, first, fresh){
 }
 if (TUI) $('#cbar').addEventListener('change', e => { if (e.target.matches('[data-tprod]')) ctGo(e.target.value); });
 
+// ---- tablets: the laptop quotation, its A4 sheet shrunk to fit the screen's width (8 Dec, Purvi). Phones keep the one-card view.
+function qFit(){
+  const el = $('#q-paper'); if (!TUI || !el || current !== 'quote' || $('#v-quote').classList.contains('qm')) { if (el) el.style.zoom = ''; return; }
+  el.style.zoom = ''; const need = el.scrollWidth, have = el.clientWidth;
+  if (need > have + 1) el.style.zoom = String(Math.max(.5, have / need));
+}
+if (TUI) {
+  new MutationObserver(() => requestAnimationFrame(qFit)).observe($('#q-paper'), {childList: true});
+  let qmWas = innerWidth < 700, rt = 0;
+  addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { const now = innerWidth < 700;   // turning a tablet / resizing: phone card ↔ laptop view
+    if (current === 'quote' && now !== qmWas) renderQuote(); qmWas = now; qFit(); }, 150); });
+}
+
 // 8 Dec (Purvi: "still slow, almost 30 seconds to load the home page" on her iPad): charpai.co.in/sales?timing=1 shows when each
 // step of the start happened (seconds from opening) and the slowest downloads, to screenshot from the device itself. Nothing else changes.
 if (/[?&]timing=1\b/.test(location.search)) (function(){
@@ -11942,4 +11967,4 @@ if (startDoc) (async () => { for (let i = 0; i < 60 && !(PF && CL.state === 'rea
 </body>
 </html>
 
-<!-- build 20261208-143631 -->
+<!-- build 20261208-144255 -->
