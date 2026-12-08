@@ -209,7 +209,9 @@ h1,h2,h3{font-weight:400}
   .cat.paper{justify-content:flex-start;padding:calc(118px + env(safe-area-inset-top)) var(--pad) calc(84px + env(safe-area-inset-bottom));gap:20px}
   .cat.paper .copy{position:relative;inset:auto;gap:14px}
   .cat.paper h3{font-size:min(clamp(44px,11vw,80px),11svh)}
-  .cat.paper .media{position:relative;inset:auto;flex:1;min-height:34svh;overflow:hidden}
+  .cat.paper{height:100svh}   /* a split page is exactly one screen: the photo takes what the words leave */
+  .cat.paper .media{position:relative;inset:auto;flex:1 1 0;min-height:0;overflow:hidden}
+  .cat.paper .media video,.cat.paper .media img{position:absolute;inset:0}
 }
 .cat.paper .scrim{display:none}
 .cat.paper .copy p{color:#4B4038}.cat.paper .copy .see{color:var(--taupe)}
@@ -354,7 +356,8 @@ h1,h2,h3{font-weight:400}
 .btns{display:grid;gap:10px;margin-top:28px}
 .btns .pill{height:56px}
 .btns .call{background:var(--paper);color:var(--ink)}
-@media (min-width:900px){.visit .wrap{grid-template-columns:1fr 1fr;align-items:center;gap:6vw}.btns{grid-template-columns:1fr 1fr}.btns .dir{grid-column:1/-1}}
+@media (min-width:900px){.visit .wrap{grid-template-columns:1fr 1fr;align-items:center;gap:6vw}.btns{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}.btns .dir{grid-column:1/-1}}
+.pill{white-space:nowrap}
 .foot{padding:56px var(--pad) 0;display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;color:var(--soft);font-size:14px}
 .foot img{width:170px;filter:brightness(0) invert(1)}
 
@@ -397,6 +400,12 @@ h1,h2,h3{font-weight:400}
   .mat{border-right:0;border-bottom:1px solid rgba(0,0,0,.3)}
   .mat p{font-size:20px}
   .tl div{grid-template-columns:58px 1fr;gap:12px}
+}
+@media (min-width:600px) and (max-width:899px) and (orientation:portrait){
+  .cat{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  .cat .copy{gap:22px}
+  .cat .copy p{font-size:19px;max-width:40ch}
+  .cat.paper{padding-bottom:calc(64px + env(safe-area-inset-bottom));gap:28px}
 }
 @media (max-width:899px) and (orientation:landscape){
   .hero{padding-top:calc(76px + env(safe-area-inset-top))}
