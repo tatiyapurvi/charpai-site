@@ -1970,6 +1970,97 @@ button.n-prop:hover{background:var(--soft)}
 .set-theme .theme-sw button{color:var(--ink);font-size:15px;padding:7px 16px}
 .set-theme .theme-sw button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
 .set-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+
+/* ================= 8 Dec (Purvi): phones + tablets (body.tui, touch screens only; mobile.js). One slim yellow bar with the page title,
+   the menu in a side drawer, two rows at most inside a client, a round + for new things. Laptops never get body.tui. */
+.mbar{display:none}
+body.tui .tape,body.tui nav.tabs,body.tui #setcrumb{display:none !important}
+body.tui .mbar{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:4px;position:sticky;top:0;z-index:30;background:var(--tape);color:var(--tape-ink);
+  padding:calc(env(safe-area-inset-top,0px) + 6px) 8px 10px;min-height:58px}
+body.tui .mbar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;opacity:.55;pointer-events:none;
+  background:repeating-linear-gradient(90deg,var(--tape-ink) 0 1px,transparent 1px 12px) bottom left/100% 4px no-repeat,repeating-linear-gradient(90deg,var(--tape-ink) 0 1.5px,transparent 1.5px 48px) bottom left/100% 6px no-repeat}
+.mb-i{display:inline-grid;place-items:center;width:44px;height:44px;border:0;background:transparent;color:inherit;border-radius:12px;cursor:pointer;padding:0}
+.mb-i:active{background:color-mix(in srgb,currentColor 12%,transparent)}
+.mb-t{min-width:0;display:flex;flex-direction:column;line-height:1.1}
+.mb-t b{font:700 21px/1.15 var(--num);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.01em}
+.mb-t small{font-size:13px;font-weight:600;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mbar.home .mb-t b{font-size:24px}
+.mb-r{display:flex;align-items:center;gap:2px}
+.mb-r .cbar-save{margin:0 4px 0 0;font-size:13px;color:var(--tape-ink);opacity:.7;white-space:nowrap}
+.mb-r .cbar-save.err{opacity:1;color:#8a1c0c;white-space:normal;max-width:46vw;font-size:12px;line-height:1.2}
+body.tui .page{padding-top:12px;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+/* the drawer and the ⋯ sheet */
+.mdrawer,.msheet{position:fixed;inset:0;z-index:60;background:rgba(20,18,12,.38);animation:mfade .16s ease}
+.mdrawer[hidden],.msheet[hidden]{display:none}
+@keyframes mfade{from{opacity:0}}
+@keyframes mslide{from{transform:translateX(-100%)}}
+@keyframes mup{from{transform:translateY(100%)}}
+body.md-on{overflow:hidden}
+.md-panel{position:absolute;left:0;top:0;bottom:0;width:min(86vw,340px);background:var(--paper);display:flex;flex-direction:column;gap:6px;overflow:auto;
+  padding:calc(env(safe-area-inset-top,0px) + 10px) 12px calc(env(safe-area-inset-bottom,0px) + 16px);box-shadow:8px 0 30px rgba(0,0,0,.18);animation:mslide .2s ease}
+.mdrawer.still,.mdrawer.still .md-panel{animation:none}
+.md-head{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 6px 8px}
+.md-brand{font:700 26px/1 var(--num);letter-spacing:.01em}
+.md-me{display:flex;align-items:center;gap:12px;padding:10px 8px 14px;border-bottom:1px solid var(--line2);margin-bottom:6px}
+.md-me .av{width:40px;height:40px;font-size:15px}
+.md-me span:last-child{display:flex;flex-direction:column}.md-me b{font-size:16px}.md-me small{color:var(--muted);font-size:13px}
+.md-list{display:grid;gap:2px}
+.md-it{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:8px 12px;border:0;border-radius:12px;background:transparent;color:var(--ink);text-align:left;cursor:pointer}
+.md-it svg{flex:none;color:var(--muted)}
+.md-it span{display:flex;flex-direction:column;line-height:1.2}.md-it b{font-size:17px;font-weight:650}.md-it small{font-size:13px;color:var(--muted)}
+.md-it[aria-current="page"]{background:var(--tape-soft)}.md-it[aria-current="page"] svg{color:var(--ink)}
+.md-it:active{background:var(--line2)}
+.md-opts{display:grid;gap:10px;padding:14px 4px;margin-top:6px;border-top:1px solid var(--line2)}
+.md-seg{display:flex;border:1.5px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.md-seg button{flex:1;border:0;background:none;color:var(--muted);font:600 15px var(--body);padding:10px;border-radius:999px;cursor:pointer}
+.md-seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.md-seg .ls{display:none}.md-seg .lf{display:inline}
+.md-out{margin-top:auto;border-top:1px solid var(--line2);border-radius:0;color:var(--warn)}.md-out svg{color:var(--warn)}
+.ms-panel{position:absolute;left:0;right:0;bottom:0;background:var(--paper);border-radius:18px 18px 0 0;padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 12px);display:grid;gap:4px;animation:mup .2s ease;max-width:640px;margin:0 auto}
+.ms-it{min-height:56px;border:0;background:transparent;border-radius:12px;font:600 17px var(--body);color:var(--ink);text-align:left;padding:0 16px;cursor:pointer}
+.ms-it:active{background:var(--line2)}
+.ms-it.danger{color:var(--warn)}
+.ms-cancel{margin-top:6px;background:var(--line2);text-align:center}
+/* the round + */
+.fab{display:none}
+body.tui .fab{display:grid;place-items:center;position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);z-index:25;width:62px;height:62px;border-radius:50%;
+  border:0;background:var(--ink);color:var(--paper);box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
+body.tui .fab span{font:400 36px/1 var(--body);margin-top:-3px}
+body.tui .fab:active{transform:scale(.96)}
+body.tui .kadd{display:none}
+/* inside a client: the breadcrumb and page name are in the bar; Overview · Measure · Quotation · Docs */
+body.tui .cbar-top{display:none}
+body.tui .cbar{margin-bottom:12px}
+@media (min-width:761px){ body.tui:has(:is(#v-measure,#v-blinds,#v-product,#v-quote,#v-msheet,#v-docs):not([hidden])) .cbar{margin-top:-12px;padding-top:10px} }
+.tsecs{display:flex;background:var(--line2);border-radius:12px;padding:3px;gap:2px;max-width:720px}
+.tsub{max-width:720px}
+.tseg{flex:1;min-width:0;border:0;background:transparent;border-radius:10px;padding:10px 4px;font:600 15px var(--body);color:var(--muted);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tseg[aria-selected="true"]{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tsub{display:flex;gap:8px;align-items:center;margin-top:10px}
+.tprod{flex:1;min-width:0}
+.tprod select{width:100%;appearance:none;-webkit-appearance:none;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23777' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;
+  border:1.5px solid var(--line);border-radius:12px;padding:11px 36px 11px 14px;font:650 17px var(--body);color:var(--ink);min-height:48px}
+.tbtn{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:0 14px;min-height:48px;font:600 15px var(--body);color:var(--ink);cursor:pointer;white-space:nowrap}
+.tsub-t{flex:1;display:inline-flex;align-items:center;gap:8px;font-weight:650;color:var(--muted)}
+/* the client page: name card without its top row (+ New project · Edit client · delete are under ⋯); "Not interested any more? Lost" too */
+body.tui .n-headtop{display:none}
+body.tui .n-book:not(.won):not(.lost):not(.won-ch):not(:has([data-act="won"])){display:none}
+/* the new enquiry: the bar already says New enquiry */
+body.tui .cp2.tch .cp-top{display:none}
+body.tui .cp2.tch .tch-done{bottom:0}
+/* My Clients, To Do, Settings, Purchase, Home: the title is in the bar */
+body.tui #cl-body .cl-head,body.tui #todo-body .cl-head,body.tui #settings-body .cl-head,body.tui .pu-top h2,body.tui .pu-top p,body.tui [data-hometo="clients"]{display:none}
+body.tui .cl-tools{flex-wrap:nowrap;gap:8px}
+body.tui .pu-top{justify-content:flex-start}body.tui .pu-top>div:first-child:has(h2){display:none}
+body.tui #cl-q{flex:1;min-width:0;font-size:16px;padding:11px 12px}
+body.tui .wsel{flex:none;width:auto;max-width:42%;font-size:15px;padding:11px 10px;font-weight:600}
+body.tui #cl-body .fbtn{flex:none;font-size:0;gap:0;padding:0 12px;min-height:44px;border-color:var(--line);background:var(--paper)}
+body.tui #cl-body .fbtn svg{width:20px;height:20px}
+body.tui #cl-body .fbtn .fcount{font-size:12px;margin-left:4px}
+body.tui #cl-body .fbtn[aria-expanded="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+body.tui #todo-body .cl-tools{overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+body.tui #todo-body .cl-tools::-webkit-scrollbar{display:none}
+body.tui #todo-body .cl-tools>*{flex:none}
 </style>
 
 <header class="tape">
@@ -6495,7 +6586,8 @@ const clBase = () => CF.jd && PF && IS_ADMIN ? CL.trial : CF.practice ? CL.pract
 function renderClients(){
   const el = $('#cl-body');
   const board = CF.view !== 'list';
-  const top = `<div class="cl-head"><h2>${PF && IS_ADMIN ? 'Clients' : 'My Clients'}</h2><div class="cl-hr">${shared ? `<div class="seg" role="group" aria-label="Show as"><button data-view="board" aria-pressed="${board}">Board</button><button data-view="list" aria-pressed="${!board}">List</button></div><button class="btn solid big" data-act="new">+ New enquiry</button>` : ''}</div></div>`;
+  const seg = `<div class="seg" role="group" aria-label="Show as"><button data-view="board" aria-pressed="${board}">Board</button><button data-view="list" aria-pressed="${!board}">List</button></div>`;
+  const top = TUI && shared ? '<button class="fab" data-act="new" aria-label="New enquiry"><span aria-hidden="true">+</span></button>' : `<div class="cl-head"><h2>${PF && IS_ADMIN ? 'Clients' : 'My Clients'}</h2><div class="cl-hr">${shared ? `<div class="seg" role="group" aria-label="Show as"><button data-view="board" aria-pressed="${board}">Board</button><button data-view="list" aria-pressed="${!board}">List</button></div><button class="btn solid big" data-act="new">+ New enquiry</button>` : ''}</div></div>`;
   if (!shared && window.claude && window.claude.use) { el.innerHTML = `<div class="cl-wrap">${top}<div class="clist cl-empty">Loading the clients…</div></div>`; return; }   // still connecting (18 Oct: no scary message for a second)
   if (!shared) { el.innerHTML = `<div class="cl-wrap">${top}<div class="clist cl-empty"><b>The client list needs the shared store.</b>On this device you can still measure one sheet.<div style="margin-top:12px"><button class="btn solid" id="cl-local">Open the sheet on this device</button></div></div></div>`; return; }
   if (CL.state !== 'ready') { el.innerHTML = `<div class="cl-wrap">${top}<div class="clist cl-empty">${CL.state === 'error' ? '<b>Could not load the clients.</b>Reload the page.' : 'Loading the clients…'}</div></div>`; return; }
@@ -6510,7 +6602,10 @@ function renderClients(){
   const sum = list.reduce((a, c) => a + (amountOf(c) || 0), 0);
   const cities = uniq(clBase().map(cityOf).filter(Boolean)).sort(), noCity = clBase().some(c => !cityOf(c));
   const sel = (id, label, opts, v) => `<label class="ff"><span>${label}</span><select id="${id}" class="search">${opts.map(([k, n]) => `<option value="${esc(k)}"${String(v) === String(k) ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`;
+  const sortSel = `<label class="fsort"><span>Sort</span><select id="cf-sort" class="search">${Object.entries(SORTS).map(([k, n]) => `<option value="${k}"${CF.sort === k ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`;
+  // 8 Dec (Purvi): phones + tablets: one row = search · When · Filters; Board/List, Sort (and Whose, already a box below) live in Filters
   const panel = `<div class="fpanel" id="cl-fpanel"${cfOpen ? '' : ' hidden'}>
+    ${TUI ? `<div class="ff"><span>Show as</span>${seg}</div>${board ? '' : sortSel.replace('<label class="fsort">', '<label class="ff">')}` : ''}
     ${admin ? sel('cf-exec', 'Sales executive', [['', 'Anyone'], ...[...PEOPLE].filter(([e, p]) => (CF.jd ? trialP(e) : sells(p) && !hiddenP(e)) || CF.exec === e).map(([e, p]) => [e, p.name || e]), ['-', 'Not assigned']], CF.exec) : ''}
     ${sel('cf-city', 'City', [['', 'Any city'], ...cities.map(c => [c, c]), ...(noCity ? [['-', 'No city yet']] : [])], CF.city)}
     <div class="ff ff-wide"><span>Value <small>latest quotation, or the won amount</small></span>
@@ -6530,15 +6625,17 @@ function renderClients(){
       <span class="cmain"><span class="cname">${esc(c.name || 'No name')}${projOf(c) ? `<span class="cproj">${esc(projOf(c))}</span>` : ''}</span>
         <span class="csub">${[c.phone, addr, admin ? (c.ownerEmail ? personName(c.ownerEmail) : 'Not assigned') : c.exec].filter(Boolean).map(esc).join(' · ') || 'No details yet'}</span></span>
       <span class="cmeta">${pillHTML(c)}<span class="camt">${amountOf(c) ? rs(amountOf(c)) : ''}</span><span class="cago">${esc(agoTxt(c.edited || c.at || c.created))}</span></span></button>` + (canDelete() ? `<button class="cdel" data-del="${esc(c.id)}" title="Delete ${esc(c.name || 'this client')}" aria-label="Delete ${esc(c.name || 'this client')}">${BIN_SVG}</button></div>` : ''); };
+  const whenSel = TUI ? `<select id="cf-when" class="search wsel" aria-label="When">${PERIODS.map(([k, n]) => `<option value="${k}"${(CF.when || 'all') === k ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>` : '';
+  const ctl = TUI ? '' : clCtl(admin);
   if (board) return renderBoard(el, base, admin, `${top}
-    <div class="cl-tools"><input id="cl-q" class="search" value="${esc(CF.q)}" placeholder="Search name, phone, area, city, quotation no." aria-label="Search clients">
-      <button class="btn fbtn" data-act="filters" aria-expanded="${cfOpen}"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M3 5h14M6 10h8M8.5 15h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Filters${act.length ? `<b class="fcount">${act.length}</b>` : ''}</button></div>
-    ${clCtl(admin)}${panel}${chips}`);
+    <div class="cl-tools"><input id="cl-q" class="search" value="${esc(CF.q)}" placeholder="${TUI ? 'Search' : 'Search name, phone, area, city, quotation no.'}" aria-label="Search clients">
+      ${whenSel}<button class="btn fbtn" data-act="filters" aria-expanded="${cfOpen}"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M3 5h14M6 10h8M8.5 15h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Filters${act.length ? `<b class="fcount">${act.length}</b>` : ''}</button></div>
+    ${ctl}${panel}${chips}`);
   el.innerHTML = `<div class="cl-wrap">${top}
-    <div class="cl-tools"><input id="cl-q" class="search" value="${esc(CF.q)}" placeholder="Search name, phone, area, city, quotation no." aria-label="Search clients">
-      <button class="btn fbtn" data-act="filters" aria-expanded="${cfOpen}"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M3 5h14M6 10h8M8.5 15h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Filters${act.length ? `<b class="fcount">${act.length}</b>` : ''}</button>
-      <label class="fsort"><span>Sort</span><select id="cf-sort" class="search">${Object.entries(SORTS).map(([k, n]) => `<option value="${k}"${CF.sort === k ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label></div>
-    ${clCtl(admin)}${panel}
+    <div class="cl-tools"><input id="cl-q" class="search" value="${esc(CF.q)}" placeholder="${TUI ? 'Search' : 'Search name, phone, area, city, quotation no.'}" aria-label="Search clients">
+      ${whenSel}<button class="btn fbtn" data-act="filters" aria-expanded="${cfOpen}"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M3 5h14M6 10h8M8.5 15h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Filters${act.length ? `<b class="fcount">${act.length}</b>` : ''}</button>
+      ${TUI ? '' : sortSel}</div>
+    ${ctl}${panel}
     <div class="cl-tools" style="justify-content:space-between"><div class="fpills" role="group" aria-label="Show">${(CF.lost ? [] : STATUSES).map(([k, n]) => `<button class="fpill" data-f="${k}" aria-pressed="${CF.status === k}">${n}<b>${counts[k]}</b></button>`).join('')}</div>
       <span class="fsum">${list.length} client${list.length === 1 ? '' : 's'}${sum ? ' · ' + rs(sum) : ''}</span></div>
     ${chips}
@@ -6548,7 +6645,7 @@ const clb = $('#cl-body');
 clb.addEventListener('change', e => {
   const t = e.target, id = t.id;
   if (id === 'cf-exec') cfSet({exec: t.value}); else if (id === 'cf-city') cfSet({city: t.value}); else if (id === 'cf-added') cfSet({added: t.value});
-  else if (id === 'cf-has') cfSet({has: t.value}); else if (id === 'cf-why') cfSet({why: t.value}); else if (id === 'cf-sort') cfSet({sort: t.value}); else if (id === 'cf-practice') cfSet({practice: t.checked ? '1' : '', jd: ''}); else if (id === 'cf-jd') cfSet({jd: t.checked ? '1' : '', practice: ''}); else if (id === 'cf-follow') cfSet({follow: t.checked ? '1' : ''});
+  else if (id === 'cf-has') cfSet({has: t.value}); else if (id === 'cf-why') cfSet({why: t.value}); else if (id === 'cf-sort') cfSet({sort: t.value}); else if (id === 'cf-when') cfSet({when: t.value}); else if (id === 'cf-practice') cfSet({practice: t.checked ? '1' : '', jd: ''}); else if (id === 'cf-jd') cfSet({jd: t.checked ? '1' : '', practice: ''}); else if (id === 'cf-follow') cfSet({follow: t.checked ? '1' : ''});
   else if (id === 'cf-min' || id === 'cf-max') { const v = String(Math.round(+t.value.replace(/[^\d.]/g, '') || 0) || ''); cfSet({[id.slice(3)]: v}); }
 });
 clb.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target.id === 'cf-min' || e.target.id === 'cf-max')) e.target.blur(); });
@@ -6767,7 +6864,8 @@ function showVersion(c, x){
 
 // ---- the client bar above the sheet, and the "no client open" screen
 // The client bar, above everything that belongs to one client: ← Clients / name · status · saved, then the client's tabs.
-function renderCbar(){
+function renderCbar(){ renderCbar0(); if (typeof mbarRender === 'function') mbarRender(); }   // 8 Dec: + the phone/tablet top bar (mobile.js)
+function renderCbar0(){
   const bar = $('#cbar'); if (!bar) return;
   const on = ['client', ...GATED].includes(current) && (!shared || current === 'client' || state.clientId);
   bar.hidden = !on; if (!on) return;
@@ -6827,7 +6925,7 @@ function floatHeads(){
 }
 let fhRaf = 0; const fhSoon = () => { if (!fhRaf) fhRaf = requestAnimationFrame(() => { fhRaf = 0; floatHeads(); }); };
 addEventListener('scroll', fhSoon, {passive: true, capture: true}); addEventListener('resize', fhSoon);
-function fitTopBars(){ const t = document.querySelector('.tabs'), c = $('#cbar'), R = document.documentElement.style;
+function fitTopBars(){ const t = document.querySelector(TUI ? '#mbar' : '.tabs'), c = $('#cbar'), R = document.documentElement.style;
   if (t) R.setProperty('--tabs-h', t.offsetHeight + 'px'); if (c && !c.hidden) R.setProperty('--cbar-h', c.offsetHeight + 'px'); }
 if (window.ResizeObserver) { const ro = new ResizeObserver(fitTopBars); document.querySelectorAll('.tabs, #cbar').forEach(x => ro.observe(x)); }
 function ctabsHTML(overview){
@@ -6841,6 +6939,7 @@ function ctabsHTML(overview){
   const products = !overview || inSheet ? `${overview ? '<span class="ctab-sep" aria-hidden="true"></span>' : ''}${tab('c-measure', 'Curtains')}${tab('b-measure', 'Blinds')}${MP_TABS.map(([k, name, subs]) => tab(k, name || MP[k].name, subs)).join('')}` : '';
   // 19 Oct (Purvi): a new enquiry shows no Measurement sheet / Quotation buttons; Done at the bottom is its only way on
   const fresh = shared && current === 'client' && (cpId === '__new' || cpFresh === cpId);
+  if (TUI && shared) return ctabsTUI(n, inSheet, first, fresh);   // 8 Dec: phones + tablets (mobile.js)
   if (fresh) return `<div class="ctabs-row"><div class="ctabs" role="tablist">${tab('client', 'Overview')}</div></div>`;
   return `<div class="ctabs-row"><div class="ctabs" role="tablist">${overview ? tab('client', 'Overview') : ''}${products}</div>
     <div class="qgos">${canDocs() ? `<button class="qgo" data-ct="docs" aria-pressed="${current === 'docs'}">${DK_DOC_ICON}<span class="q-l">Documents</span><span class="q-s">Docs</span></button>` : ''}${overview ? `<button class="qgo" data-ct="${inSheet ? current : ctLastSheet || first}" aria-pressed="${inSheet}">${MS_SVG}<span class="q-l">Measurement sheet form</span><span class="q-s">Form</span></button>` : ''}<button class="qgo" data-ct="msheet" aria-pressed="${current === 'msheet'}">${EYE_ICON}<span class="q-l">View measurement sheet</span><span class="q-s">View sheet</span></button><button class="qgo" data-ct="quote" aria-pressed="${current === 'quote'}">${QT_SVG}<span class="q-l">View quotation</span><span class="q-s">Quotation</span></button></div></div>`;
@@ -6851,14 +6950,17 @@ $('#cbar').addEventListener('click', async e => {
   const b = e.target.closest('[data-act], [data-ct]'); if (!b) return;
   if (b.dataset.act === 'clients') { go('clients'); return; }
   if (b.dataset.act === 'back') { goBack(() => { if (current === 'client') go('clients'); else { cpId = state.clientId; go('client'); } }); return; }
-  const v = b.dataset.ct; if (!v || v === current) return;
+  ctGo(b.dataset.ct);
+});
+async function ctGo(v){   // 8 Dec: also the product picker on phones/tablets (mobile.js)
+  if (!v || v === current) return;
   if (!shared) { go(v); return; }
   if (current === 'client' && cpId === '__new') { if (v === 'client') return; await cpFlush(); await ensureClient(); }   // a tab on a new enquiry: make the client first
   const cid = current === 'client' ? cpId : state.clientId;
   if (v === 'hub') { await flushDraft(); openHub(cid); return; }   // 6 Nov: the client's projects page
   if (v === 'client') { cpId = cid; go('client'); return; }
   if (cid === state.clientId) go(v); else await openClient(cid, v);
-});
+}
 $('#v-none').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; if (b.dataset.act === 'new') askNewClient(); else go('clients'); });
 // With the shared store every sheet belongs to a client: the sheet, blinds and quotation show "No client open" without one.
 const GATED = ['c-measure', 'b-measure', 'wallpaper', 'uph', 'flooring', 'mattress', 'bedbath', 'quote', 'msheet', 'docs'];   // docs = Documents (4 Nov)
@@ -8684,6 +8786,7 @@ function adrFormHTML(c){
 // 8 Dec (Purvi): phones + tablets get a simple new-enquiry form: Name, Mobile, Address (one box), City, Interested in; the rest folded.
 // Same split as WhatsApp (waOnApp). ?touch=1 shows it on a laptop for testing.
 const cpTouch = () => /[?&]touch=1\b/.test(location.search) || waOnApp();
+var TUI = cpTouch();   // 8 Dec: phones + tablets get the simple app layout (mobile.js); laptops never
 let cpMoreOpen = false;
 function adrTouchHTML(c){
   const A = adrOf(c), v = [A.house, A.place].map(x => (x || '').trim()).filter(Boolean).join(', ');
@@ -9484,7 +9587,7 @@ let TF = {when: 'all', type: '', who: '', practice: false, jd: false}, tCol = 't
 function renderTodo(){
   const el = $('#todo-body'); if (!el) return;
   const admin = PF && IS_ADMIN;
-  const head = `<div class="cl-head"><h2>To Do</h2><button class="btn solid big" data-tnew="1">+ New to-do</button></div>`;
+  const head = TUI ? '<button class="fab" data-tnew="1" aria-label="New to-do"><span aria-hidden="true">+</span></button>' : `<div class="cl-head"><h2>To Do</h2><button class="btn solid big" data-tnew="1">+ New to-do</button></div>`;   // 8 Dec: phones + tablets, the round + button
   if (!shared) { el.innerHTML = `<div class="kb-wrap">${head}<div class="clist cl-empty">${window.claude && window.claude.use ? 'Loading…' : '<b>To-dos need the shared store.</b>'}</div></div>`; return; }
   if (TD.state === 'error') { el.innerHTML = `<div class="kb-wrap"><div class="cl-head"><h2>To Do</h2></div><div class="clist cl-empty"><b>To-dos are not switched on yet.</b>${PF && PF.owner ? 'Paste the to-dos rule in Firebase → Firestore → Rules (Claude has it ready), then reload.' : 'Ask Purvi to switch them on.'}</div></div>`; return; }
   if (TD.state !== 'ready') { el.innerHTML = `<div class="kb-wrap">${head}<div class="clist cl-empty">Loading…</div></div>`; return; }
@@ -10976,7 +11079,7 @@ const HI = {
   'Tap an executive to see their clients. Quoted counts clients whose latest quotation went out in this period.': 'सेल्समैन पर टैप करें, उनके क्लाइंट दिखेंगे। "कोटेशन गया" = जिनका आख़िरी कोटेशन इस समय में गया।',
   'Nobody waiting. Good.': 'कोई इंतज़ार में नहीं। बढ़िया।', 'Hello': 'नमस्ते',
   // client page
-  'Edit client': 'क्लाइंट बदलें', 'Change the name': 'नाम बदलें', 'Delete': 'हटाएँ', 'Delete client': 'क्लाइंट हटाएँ', 'To-do': 'काम',
+  'Edit client': 'क्लाइंट बदलें', 'Change the name': 'नाम बदलें', 'Delete': 'हटाएँ', 'View sheet': 'शीट देखें', 'Edit': 'बदलें', 'To-do': 'काम',
   'Next step': 'अगला काम', 'Mark done': 'हो गया', 'Not interested any more?': 'अब नहीं लेना?', 'Activity': 'हिस्ट्री', 'Post': 'लिखें',
   'Everyone handling this client sees it.': 'इस क्लाइंट पर काम करने वाले सब देखेंगे।', 'Enquiry added': 'इन्क्वायरी जुड़ी',
   'Each quotation PDF you download is kept here as v1, v2 and so on, with what changed.': 'हर कोटेशन PDF यहाँ v1, v2… के नाम से रहती है, क्या बदला वो भी।',
@@ -11000,7 +11103,7 @@ const HI = {
   'Walk-in': 'दुकान पर आए', 'Old customer': 'पुराने ग्राहक', 'Friend / family': 'दोस्त / परिवार', 'Architect / designer': 'आर्किटेक्ट / डिज़ाइनर',
   'Instagram / Facebook': 'Instagram / Facebook', 'Google': 'Google',
   'Reference': 'रेफ़रेंस', 'Reference mobile': 'रेफ़रेंस का मोबाइल', 'Architect / interior designer': 'आर्किटेक्ट / इंटीरियर डिज़ाइनर', 'Architect mobile': 'आर्किटेक्ट का मोबाइल',
-  'e.g. Kamod Tatiya': 'जैसे कमोद टाटिया', 'Remarks': 'नोट', 'More details': 'और जानकारी', 'Project type, reference, architect, remarks': 'कैसी जगह, रेफ़रेंस, आर्किटेक्ट, नोट', 'Saved as you type': 'लिखते ही सेव हो जाता है', 'Done': 'हो गया', 'Type anything to save': 'कुछ भी लिखें, सेव हो जाएगा',
+  'e.g. Kamod Tatiya': 'जैसे कमोद टाटिया', 'Remarks': 'नोट', 'More details': 'और जानकारी', 'Measure': 'नाप', 'Mark as lost': 'लॉस्ट मार्क करें', 'Delete client': 'क्लाइंट हटाएँ', 'Project type, reference, architect, remarks': 'कैसी जगह, रेफ़रेंस, आर्किटेक्ट, नोट', 'Saved as you type': 'लिखते ही सेव हो जाता है', 'Done': 'हो गया', 'Type anything to save': 'कुछ भी लिखें, सेव हो जाएगा',
   'Saved as you type. It is on the board under New Enquiry once you type something.': 'लिखते ही सेव होता है। कुछ लिखते ही बोर्ड पर "नई इन्क्वायरी" में दिखेगा।',
   'Saved as you type. Done takes you back to their page.': 'लिखते ही सेव होता है। "हो गया" दबाकर उनके पेज पर वापस जाएँ।',
   'Change': 'बदलें', 'Cancel': 'रहने दें',
@@ -11602,6 +11705,130 @@ themeSwitch(); langSwitch();   // 21 Oct: English | हिंदी
   document.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
   document.querySelector('.tabs').addEventListener('click', () => set(false));
 })();
+// ================= Phones + tablets: one simple app frame (8 Dec 2026, Purvi)
+// Purvi: "new enquiry and clients pages are super difficult to use on mobile, so many things on top … too many layers at the top
+// … make it super duper simple … only change mobile and tablet views, not desktop/laptop". Her picks: the main menu in a side
+// drawer (☰), the yellow bar shows the page title, client extras (+ New project, Edit client, Lost, Delete) behind ⋯, a round +.
+// Touch screens only (TUI, the same rule as WhatsApp: waOnApp; ?touch=1 forces it for testing). Nothing here changes what a
+// button does: the drawer, ⋯ and the product picker press the very same buttons / tabs that laptops press.
+if (TUI) document.body.classList.add('tui');
+const MI = {   // small line icons, one style
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  back: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  more: '<circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/>',
+  home: '<path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/>',
+  clients: '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.3.2 4 1.8 4.5 4.8"/>',
+  todo: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M8.5 14.5l2.2 2.2 4.3-4.3"/>',
+  purchase: '<path d="M5 8h14l-1.2 11.5H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>',
+  out: '<path d="M14 5h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h10"/>',
+  eye: '<path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/>',
+  edit: '<path d="M4 20h4l10-10-4-4L4 16z"/>',
+};
+const mIcon = (k, s = 22) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" style="width:${s}px;height:${s}px;flex:none" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MI[k]}</svg>`;
+
+// ---- the top bar: ☰ or ← · the page's title · saved / ⋯
+const MB = TUI ? (() => { const b = document.createElement('div'); b.id = 'mbar'; b.className = 'mbar'; document.querySelector('header.tape').after(b); return b; })() : null;
+const MB_TITLES = {dash: 'Charpai', todo: 'To Do', purchase: 'Purchase', settings: 'Settings', people: 'People'};
+function mbarTitle(){
+  if (!$('#cbar').hidden && shared) {   // inside a client
+    if (current === 'client' && cpId === NEW) return ['New enquiry', ''];
+    const cid = current === 'client' ? cpId : state.clientId, here = cid === state.clientId, c = CL.byId.get(cid) || {};
+    const nm = (here && current !== 'client' ? state.house : '') || c.name || (current === 'client' && cpFresh === cpId ? 'New enquiry' : 'No name');
+    const pj = c.id && typeof projOf === 'function' && !(cpHub && cpHub === cid) ? projOf(c) : '';
+    return [nm, pj];
+  }
+  if (/prices$/.test(current)) return ['Prices', ''];
+  if (current === 'clients') return [PF && IS_ADMIN ? 'Clients' : 'My Clients', ''];
+  return [MB_TITLES[current] || 'Charpai', ''];
+}
+// ⋯ on a client's page: the buttons that sit in the page on laptops, found in the page and pressed for real
+const MB_MORE = [['[data-pjnew]', '+ New project', ''], ['[data-cpedit]', 'Edit client', ''], ['[data-act="lost"]', 'Mark as lost', ''], ['[data-act="delete"]', 'Delete client', 'danger']];
+const mbMoreItems = () => current === 'client' && cpId !== NEW && cpFresh !== cpId ? MB_MORE.map(([q, n, k]) => [document.querySelector('#cp-body ' + q), n, k]).filter(x => x[0]) : [];
+function mbarRender(){
+  if (!MB) return;
+  const inClient = !$('#cbar').hidden && shared, sub = !$('#setcrumb').hidden, [t, t2] = mbarTitle();
+  const save = inClient && current !== 'client' ? ($('#cbar .cbar-save') || {}).outerHTML || '' : '';
+  const more = mbMoreItems().length ? `<button class="mb-i" data-mb="more" aria-label="More">${mIcon('more')}</button>` : '';
+  MB.classList.toggle('home', current === 'dash');
+  MB.innerHTML = `${inClient || sub ? `<button class="mb-i" data-mb="back" aria-label="Back">${mIcon('back')}</button>` : `<button class="mb-i" data-mb="menu" aria-label="Menu" aria-expanded="false">${mIcon('menu')}</button>`}
+    <div class="mb-t"><b>${esc(t)}</b>${t2 ? `<small>${esc(t2)}</small>` : ''}</div><div class="mb-r">${save}${more}</div>`;
+  fitTopBars();
+}
+if (MB) {
+  MB.addEventListener('click', e => { const b = e.target.closest('[data-mb]'); if (!b) return; const k = b.dataset.mb;
+    if (k === 'menu') mDrawer(true);
+    else if (k === 'back') { const x = $('#setcrumb').hidden ? $('#cbar [data-act="back"]') : $('#setcrumb [data-act="back"]'); if (x) x.click(); }
+    else if (k === 'more') mSheet(mbMoreItems()); });
+  if (window.ResizeObserver) new ResizeObserver(fitTopBars).observe(MB);
+  // the name typed on a new enquiry / the client page shows in the bar as it is typed
+  $('#cp-body').addEventListener('input', e => { if (e.target.dataset && e.target.dataset.k === 'name') { const b = MB.querySelector('.mb-t b'); if (b) b.textContent = e.target.value.trim() || 'New enquiry'; } });
+  // the sheet's Saving… / Saved ✓ changes without a redraw of the bar
+  new MutationObserver(() => { if (!$('#cbar').hidden) { const s = $('#cbar .cbar-save'), r = MB.querySelector('.mb-r'), m = r && r.querySelector('.cbar-save');
+    if (r && current !== 'client' && (s ? !m || m.outerHTML !== s.outerHTML : m)) mbarRender(); } }).observe($('#cbar'), {childList: true, subtree: true, characterData: true});
+  // the client page redraws on its own (versions, to-dos): ⋯ appears or goes with its buttons
+  new MutationObserver(() => { if (current === 'client') { const has = !!MB.querySelector('[data-mb="more"]'); if (has !== !!mbMoreItems().length) mbarRender(); } }).observe($('#cp-body'), {childList: true});
+}
+
+// ---- the side drawer: the five pages, Light | Dark, English | हिंदी, who is signed in, Sign out
+let MD = null;
+const MD_ITEMS = [['tab-d', 'home'], ['tab-h', 'clients'], ['tab-t', 'todo'], ['tab-p', 'purchase'], ['tab-s', 'settings']];
+function mDrawer(on){
+  if (!MD) { MD = document.createElement('div'); MD.className = 'mdrawer'; MD.hidden = true; document.body.appendChild(MD);
+    MD.addEventListener('click', e => {
+      if (e.target === MD || e.target.closest('[data-md="close"]')) { mDrawer(false); return; }
+      const it = e.target.closest('[data-mtab]'); if (it) { mDrawer(false); $('#' + it.dataset.mtab).click(); return; }
+      const sw = e.target.closest('[data-msw] button'); if (sw) { const o = document.querySelector(`.tape ${sw.closest('[data-msw]').dataset.msw} [data-${sw.dataset.t ? 't' : 'l'}="${sw.dataset.t || sw.dataset.l}"]`); if (o) o.click(); setTimeout(() => mDrawerFill(), 30); return; }
+      if (e.target.closest('[data-md="out"]')) { mDrawer(false); const o = $('#signout'); if (o) o.click(); }
+    });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && MD && !MD.hidden) mDrawer(false); });
+    addEventListener('popstate', () => { if (MD && !MD.hidden) mDrawer(false); });
+  }
+  if (on) { MD.classList.remove('still'); mDrawerFill(); setTimeout(() => MD.classList.add('still'), 260); }   // the slide-in plays once, not on every Light/Dark tap
+  MD.hidden = !on; document.body.classList.toggle('md-on', on);
+  const mb = MB && MB.querySelector('[data-mb="menu"]'); if (mb) mb.setAttribute('aria-expanded', String(on));
+  if (on) { const f = MD.querySelector('[aria-current="page"]') || MD.querySelector('[data-mtab]'); if (f) f.focus({preventScroll: true}); }
+}
+function mDrawerFill(){
+  const items = MD_ITEMS.filter(([id]) => { const t = $('#' + id); return t && !t.hidden; }).map(([id, ic]) => { const t = $('#' + id), b = t.querySelector('b'), s = t.querySelector('small');
+    return `<button class="md-it" data-mtab="${id}"${t.getAttribute('aria-selected') === 'true' ? ' aria-current="page"' : ''}>${mIcon(ic)}<span><b>${esc(b ? b.textContent : '')}</b>${s ? `<small>${esc(s.textContent)}</small>` : ''}</span></button>`; }).join('');
+  const theme = document.querySelector('.tape .theme-sw:not(.lang-sw)'), lang = document.querySelector('.tape .lang-sw');
+  const clone = (el, k) => { if (!el) return ''; const c = el.cloneNode(true); c.removeAttribute('class'); c.className = 'md-seg'; c.dataset.msw = k; return c.outerHTML; };
+  MD.innerHTML = `<nav class="md-panel" aria-label="Menu"><div class="md-head"><span class="md-brand">Charpai</span><button class="mb-i" data-md="close" aria-label="Close menu"><svg viewBox="0 0 24 24" width="22" height="22" style="width:22px;height:22px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    ${PF ? `<div class="md-me"><span class="av">${esc(initials(PF.name || PF.email))}</span><span><b>${esc(PF.name || PF.email)}</b><small>${IS_ADMIN ? 'Admin' : 'Sales'}</small></span></div>` : ''}
+    <div class="md-list">${items}</div>
+    <div class="md-opts">${clone(theme, '.theme-sw:not(.lang-sw)')}${clone(lang, '.lang-sw')}</div>
+    ${$('#signout') ? `<button class="md-it md-out" data-md="out">${mIcon('out')}<span><b>Sign out</b></span></button>` : ''}</nav>`;
+}
+
+// ---- an action sheet from the bottom (⋯)
+let MS = null;
+function mSheet(items){
+  if (!items.length) return;
+  if (!MS) { MS = document.createElement('div'); MS.className = 'msheet'; MS.hidden = true; document.body.appendChild(MS);
+    MS.addEventListener('click', e => { const b = e.target.closest('[data-ms]'); if (e.target !== MS && !b) return; const i = b ? +b.dataset.ms : -1, it = MS._items && MS._items[i];
+      MS.hidden = true; document.body.classList.remove('md-on'); if (it && it[0] && it[0].isConnected) it[0].click(); });
+    addEventListener('popstate', () => { if (MS && !MS.hidden) { MS.hidden = true; document.body.classList.remove('md-on'); } }); }
+  MS._items = items;
+  MS.innerHTML = `<div class="ms-panel" role="menu">${items.map(([, n, k], i) => `<button class="ms-it${k ? ' ' + k : ''}" data-ms="${i}" role="menuitem">${esc(n)}</button>`).join('')}<button class="ms-it ms-cancel" data-ms="-1">Cancel</button></div>`;
+  MS.hidden = false; document.body.classList.add('md-on');
+}
+
+// ---- inside a client: Overview · Measure · Quotation · Docs, and on Measure one product picker + View sheet
+function ctabsTUI(n, inSheet, first, fresh){
+  if (fresh) return '';
+  const meas = inSheet || current === 'msheet', mv = inSheet ? current : ctLastSheet || first;
+  const seg = (v, label, on) => `<button class="tseg" role="tab" data-ct="${v}" aria-selected="${on}">${label}</button>`;
+  let h = `<div class="tsecs" role="tablist">${seg('client', 'Overview', current === 'client')}${seg(mv, 'Measure', meas)}${seg('quote', 'Quotation', current === 'quote')}${canDocs() ? seg('docs', 'Docs', current === 'docs') : ''}</div>`;
+  if (!meas) return h;
+  if (current === 'msheet') return h + `<div class="tsub"><span class="tsub-t">${mIcon('eye', 18)}Measurement sheet</span><button class="tbtn" data-ct="${mv}">${mIcon('edit', 17)}Edit</button></div>`;
+  const P = [['c-measure', 'Curtains'], ['b-measure', 'Blinds'], ...MP_TABS.map(([k, name, subs]) => [k, name || MP[k].name, subs])];
+  const curK = (P.find(([k, , subs]) => current === k || (subs || []).includes(current)) || [])[0];
+  return h + `<div class="tsub"><label class="tprod"><select data-tprod aria-label="Product">${P.map(([k, name]) => `<option value="${k}"${k === curK ? ' selected' : ''}>${esc(name)}${n[k] ? ' (' + n[k] + ')' : ''}</option>`).join('')}</select></label>
+    <button class="tbtn" data-ct="msheet">${mIcon('eye', 17)}View sheet</button></div>`;
+}
+if (TUI) $('#cbar').addEventListener('change', e => { if (e.target.matches('[data-tprod]')) ctGo(e.target.value); });
+
 fillLists(); renderNote(); renderTable(); renderTotals(); renderSide();
 // 26 Oct (Purvi): "anytime the link is opened, first dashboard, similar to how other software open home pages first". The plain link
 // (or one this page doesn't know) opens Home; a link to a page (#clients, #client/…, a reload) still opens that page. Without a login Home falls back to Clients (go).
@@ -11617,4 +11844,4 @@ if (startDoc) (async () => { for (let i = 0; i < 60 && !(PF && CL.state === 'rea
 </body>
 </html>
 
-<!-- build 20261208-130416 -->
+<!-- build 20261208-135116 -->
