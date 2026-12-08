@@ -152,8 +152,8 @@ h1,h2,h3{font-weight:400}
 .pill.ghost{background:rgba(243,237,228,.14);color:var(--text);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px var(--line)}
 .hero .copy>*{opacity:0;transform:translateY(28px);transition:opacity 1.2s var(--ease),transform 1.4s var(--ease)}
 .lit .copy>*{opacity:1;transform:none}
-.lit .copy>:nth-child(1){transition-delay:.7s}.lit .copy>:nth-child(2){transition-delay:.85s}.lit .copy>:nth-child(3){transition-delay:1.05s}.lit .copy>:nth-child(4){transition-delay:1.2s}
-.hero .block{position:absolute;z-index:6;right:var(--pad);top:max(calc(84px + env(safe-area-inset-top)),20%);width:clamp(54px,8vw,120px);aspect-ratio:1;background:var(--or);transform:scale(0);transform-origin:top right;transition:transform 1.1s var(--ease) 1.3s}
+.lit .copy>:nth-child(1){transition-delay:.35s}.lit .copy>:nth-child(2){transition-delay:.45s}.lit .copy>:nth-child(3){transition-delay:.6s}.lit .copy>:nth-child(4){transition-delay:.7s}
+.hero .block{position:absolute;z-index:6;right:var(--pad);top:max(calc(84px + env(safe-area-inset-top)),20%);width:clamp(54px,8vw,120px);aspect-ratio:1;background:var(--or);transform:scale(0);transform-origin:top right;transition:transform 1.1s var(--ease) .8s}
 .lit .block{transform:none}
 .hero .cue{position:absolute;z-index:5;right:var(--pad);bottom:calc(120px + env(safe-area-inset-bottom));display:none;width:1px;height:70px;background:var(--line);overflow:hidden}
 .hero .cue::after{content:"";position:absolute;left:0;top:-40%;width:1px;height:40%;background:var(--text);animation:cue 2.2s ease-in-out infinite}
@@ -184,7 +184,11 @@ h1,h2,h3{font-weight:400}
 .float img{width:100%;height:100%;object-fit:cover}
 
 /* ---------- 3. category pages: stack like cards ---------- */
-.anchor{height:0;scroll-margin-top:0}
+.anchor{height:0;scroll-margin-top:0;scroll-snap-align:start;scroll-snap-stop:always}
+html{scroll-snap-type:y proximity}
+/* each product page holds still for a while before the next one comes up */
+.dwell{height:55svh;pointer-events:none}
+@media (min-width:900px){.dwell{height:35svh}}
 .cat{position:sticky;top:0;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(140px + env(safe-area-inset-top)) var(--pad) calc(40px + env(safe-area-inset-bottom));overflow:hidden;background:var(--umber)}
 .cat .media{position:absolute;inset:0}
 .cat .media picture{display:contents}
@@ -441,7 +445,7 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
   if(ev)gtag('event',ev,{link_location:String(where).slice(0,40)})},true);
 </script>
 <!-- Microsoft Clarity (heatmaps + session recordings), project charpai.co.in -->
-<script>(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script","zoc9a3d3ek");</script>
+<script>addEventListener('load',()=>setTimeout(()=>(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script","zoc9a3d3ek"),2500));</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -494,7 +498,7 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
     <h2 class="rv">What we <em>make</em></h2>
     <div class="rv"><p class="lede">Thirteen categories under one roof, each specified or made to measure, so a whole room comes from one survey, one drawing and one team.</p><p class="fabrics">Choose from more than 55,000 fabrics for upholstery, curtains and blinds.</p></div>
   </div>
-  <nav class="list" id="list" aria-label="Product categories"><a href="#furniture" data-img="assets/v2/media/dining-p.jpg?v=11"><span class="n">01</span><span class="nm">Furniture</span><img class="th" src="assets/v2/media/dining-p.jpg?v=11" alt="" loading="lazy"></a><a href="#mattress" data-img="assets/v2/media/mp-p.jpg?v=11"><span class="n">02</span><span class="nm">Mattress &amp; pillows</span><img class="th" src="assets/v2/media/mp-p.jpg?v=11" alt="" loading="lazy"></a><a href="#wallpaper" data-img="assets/v2/img/c-wallpaper.jpg?v=2"><span class="n">03</span><span class="nm">Wallpaper</span><img class="th" src="assets/v2/img/c-wallpaper.jpg?v=2" alt="" loading="lazy"></a><a href="#bedbath" data-img="assets/v2/media/bed-p.jpg?v=11"><span class="n">04</span><span class="nm">Bed &amp; bath</span><img class="th" src="assets/v2/media/bed-p.jpg?v=11" alt="" loading="lazy"></a><a href="#sofa" data-img="assets/v2/media/gsofa-p.jpg?v=11"><span class="n">05</span><span class="nm">Sofa</span><img class="th" src="assets/v2/media/gsofa-p.jpg?v=11" alt="" loading="lazy"></a><a href="#kitchen" data-img="assets/v2/media/kitchen-p.jpg?v=11"><span class="n">06</span><span class="nm">Modular kitchen</span><img class="th" src="assets/v2/media/kitchen-p.jpg?v=11" alt="" loading="lazy"></a><a href="#blinds" data-img="assets/v2/img/c-blinds.jpg"><span class="n">07</span><span class="nm">Blinds</span><img class="th" src="assets/v2/img/c-blinds.jpg" alt="" loading="lazy"></a><a href="#windows" data-img="assets/v2/img/c-windows-p.jpg"><span class="n">08</span><span class="nm">System windows &amp; doors</span><img class="th" src="assets/v2/img/c-windows-p.jpg" alt="" loading="lazy"></a><a href="#wardrobes" data-img="assets/v2/media/modular-p.jpg?v=11"><span class="n">09</span><span class="nm">Modular wardrobes &amp; cabinets</span><img class="th" src="assets/v2/media/modular-p.jpg?v=11" alt="" loading="lazy"></a><a href="#flooring" data-img="assets/v2/img/c-flooring.jpg"><span class="n">10</span><span class="nm">Wooden flooring</span><img class="th" src="assets/v2/img/c-flooring.jpg" alt="" loading="lazy"></a><a href="#curtain" data-img="assets/v2/media/curtain-p.jpg?v=11"><span class="n">11</span><span class="nm">Curtain</span><img class="th" src="assets/v2/media/curtain-p.jpg?v=11" alt="" loading="lazy"></a><a href="#rugs" data-img="assets/v2/img/c-rugs.jpg"><span class="n">12</span><span class="nm">Carpet &amp; rugs</span><img class="th" src="assets/v2/img/c-rugs.jpg" alt="" loading="lazy"></a><a href="#planters" data-img="assets/v2/media/planters-p.jpg?v=11"><span class="n">13</span><span class="nm">Artificial planters &amp; grass</span><img class="th" src="assets/v2/media/planters-p.jpg?v=11" alt="" loading="lazy"></a></nav>
+  <nav class="list" id="list" aria-label="Product categories"><a href="#furniture" data-img="assets/v2/media/dining-s.jpg?v=12"><span class="n">01</span><span class="nm">Furniture</span><img class="th" src="assets/v2/img/th/furniture.jpg?v=12" alt="" loading="lazy" width="64" height="64"></a><a href="#mattress" data-img="assets/v2/media/mp-s.jpg?v=12"><span class="n">02</span><span class="nm">Mattress &amp; pillows</span><img class="th" src="assets/v2/img/th/mattress.jpg?v=12" alt="" loading="lazy" width="64" height="64"></a><a href="#wallpaper" data-img="assets/v2/img/c-wallpaper.jpg?v=2"><span class="n">03</span><span class="nm">Wallpaper</span><img class="th" src="assets/v2/img/th/wallpaper.jpg?v=12" alt="" loading="lazy" width="64" height="64"></a><a href="#bedbath" data-img="assets/v2/media/bed-s.jpg?v=12"><span class="n">04</span><span class="nm">Bed &amp; bath</span><img class="th" src="assets/v2/img/th/bedbath.jpg?v=12" alt="" loading="lazy" width="64" height="64"></a><a href="#sofa" data-img="assets/v2/media/gsofa-s.jpg?v=12"><span class="n">05</span><span class="nm">Sofa</span><img class="th" src="assets/v2/img/th/sofa.jpg?v=12" alt="" loading="lazy" width="64" height="64"></a><a href="#kitchen" data-img="assets/v2/media/kitchen-s.jpg?v=12"><span class="n">06</span><span class="nm">Modular kitchen</span><img class="th" src="assets/v2/img/th/kitchen.jpg?v=12" alt="" loading="lazy" width="64" height="64"></a><a href="#blinds" data-img="assets/v2/img/c-blinds.jpg"><span class="n">07</span><span class="nm">Blinds</span><img class="th" src="assets/v2/img/th/blinds.jpg?v=12" alt="" loading="lazy" width="64" height="64"></a><a href="#windows" data-img="assets/v2/img/c-windows-p.jpg"><span class="n">08</span><span class="nm">System windows &amp; doors</span><img class="th" src="assets/v2/img/th/windows.jpg?v=12" alt="" loading="lazy" width="64" height="64"></a><a href="#wardrobes" data-img="assets/v2/media/modular-s.jpg?v=12"><span class="n">09</span><span class="nm">Modular wardrobes &amp; cabinets</span><img class="th" src="assets/v2/img/th/wardrobes.jpg?v=12" alt="" loading="lazy" width="64" height="64"></a><a href="#flooring" data-img="assets/v2/img/c-flooring.jpg"><span class="n">10</span><span class="nm">Wooden flooring</span><img class="th" src="assets/v2/img/th/flooring.jpg?v=12" alt="" loading="lazy" width="64" height="64"></a><a href="#curtain" data-img="assets/v2/media/curtain-s.jpg?v=12"><span class="n">11</span><span class="nm">Curtain</span><img class="th" src="assets/v2/img/th/curtain.jpg?v=12" alt="" loading="lazy" width="64" height="64"></a><a href="#rugs" data-img="assets/v2/img/c-rugs.jpg"><span class="n">12</span><span class="nm">Carpet &amp; rugs</span><img class="th" src="assets/v2/img/th/rugs.jpg?v=12" alt="" loading="lazy" width="64" height="64"></a><a href="#planters" data-img="assets/v2/media/planters-s.jpg?v=12"><span class="n">13</span><span class="nm">Artificial planters &amp; grass</span><img class="th" src="assets/v2/img/th/planters.jpg?v=12" alt="" loading="lazy" width="64" height="64"></a></nav>
 </section>
 <div class="float" id="float" aria-hidden="true"><img alt=""></div>
 
@@ -502,49 +506,49 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
 <div id="cats"><div class="anchor" id="furniture" aria-hidden="true"></div><section class="cat" data-cat="furniture" data-prog="view">
     <div class="media"><video data-src-p="assets/v2/media/dining-p.mp4" data-src-l="assets/v2/media/dining-l.mp4" muted playsinline loop preload="none" aria-hidden="true"></video></div><div class="scrim"></div><div class="grid" data-cols="3" data-rows="2"></div>
     <div class="top"><span class="count"><b>01</b> / 13</span></div>
-    <div class="copy"><h3><span class="w"><span>Furniture</span></span></h3><div><p>Loose and fixed pieces: storage, tables, beds and seating, made on our own workshop floor.</p></div></div></section><div class="anchor" id="mattress" aria-hidden="true"></div><section class="cat" data-cat="mattress" data-prog="view">
+    <div class="copy"><h3><span class="w"><span>Furniture</span></span></h3><div><p>Loose and fixed pieces: storage, tables, beds and seating, made on our own workshop floor.</p></div></div></section><div class="dwell" aria-hidden="true"></div><div class="anchor" id="mattress" aria-hidden="true"></div><section class="cat" data-cat="mattress" data-prog="view">
     <div class="media"><video data-src-p="assets/v2/media/mp-p.mp4" data-src-l="assets/v2/media/mp-l.mp4" muted playsinline loop preload="none" aria-hidden="true"></video></div><div class="scrim"></div><div class="grid" data-cols="3" data-rows="2"></div>
     <div class="top"><span class="count"><b>02</b> / 13</span></div>
-    <div class="copy"><h3><span class="w"><span>Mattress</span></span> <span class="w"><span>&amp;</span></span> <span class="w"><span>pillows</span></span></h3><div><p>Sleepwell mattresses and pillows, sized to the bed you have, in the firmness you choose in the showroom.</p></div></div></section><div class="anchor" id="wallpaper" aria-hidden="true"></div><section class="cat" data-cat="wallpaper" data-prog="view">
+    <div class="copy"><h3><span class="w"><span>Mattress</span></span> <span class="w"><span>&amp;</span></span> <span class="w"><span>pillows</span></span></h3><div><p>Sleepwell mattresses and pillows, sized to the bed you have, in the firmness you choose in the showroom.</p></div></div></section><div class="dwell" aria-hidden="true"></div><div class="anchor" id="wallpaper" aria-hidden="true"></div><section class="cat" data-cat="wallpaper" data-prog="view">
     <div class="media"><img src="assets/v2/img/c-wallpaper.jpg?v=2" alt="Wallpaper" loading="lazy"></div><div class="scrim"></div><div class="grid" data-cols="3" data-rows="2"></div>
     <div class="top"><span class="count"><b>03</b> / 13</span></div>
-    <div class="copy"><h3><span class="w"><span>Wallpaper</span></span></h3><div><p>Papers and panels, surveyed for flatness before ordering, hung by our own team.</p></div></div></section><div class="anchor" id="bedbath" aria-hidden="true"></div><section class="cat paper" data-cat="bedbath" data-prog="view">
+    <div class="copy"><h3><span class="w"><span>Wallpaper</span></span></h3><div><p>Papers and panels, surveyed for flatness before ordering, hung by our own team.</p></div></div></section><div class="dwell" aria-hidden="true"></div><div class="anchor" id="bedbath" aria-hidden="true"></div><section class="cat paper" data-cat="bedbath" data-prog="view">
     <div class="media"><video data-src-p="assets/v2/media/bed-p.mp4" data-src-l="assets/v2/media/bed-l.mp4" muted playsinline loop preload="none" aria-hidden="true"></video></div><div class="scrim"></div><div class="grid" data-cols="4" data-rows="3"></div>
     <div class="top"><span class="count"><b>04</b> / 13</span></div>
-    <div class="copy"><h3><span class="w"><span>Bed</span></span> <span class="w"><span>&amp;</span></span> <span class="w"><span>bath</span></span></h3><div><p>Sheets, quilts, cushions and towels, picked to go with the bed and the bath.</p></div></div></section><div class="anchor" id="sofa" aria-hidden="true"></div><section class="cat" data-cat="sofa" data-prog="view">
+    <div class="copy"><h3><span class="w"><span>Bed</span></span> <span class="w"><span>&amp;</span></span> <span class="w"><span>bath</span></span></h3><div><p>Sheets, quilts, cushions and towels, picked to go with the bed and the bath.</p></div></div></section><div class="dwell" aria-hidden="true"></div><div class="anchor" id="sofa" aria-hidden="true"></div><section class="cat" data-cat="sofa" data-prog="view">
     <div class="media"><video data-src-p="assets/v2/media/gsofa-p.mp4" data-src-l="assets/v2/media/gsofa-l.mp4" muted playsinline loop preload="none" aria-hidden="true"></video></div><div class="scrim"></div><div class="grid" data-cols="3" data-rows="2"></div>
     <div class="top"><span class="count"><b>05</b> / 13</span></div>
-    <div class="copy"><h3><span class="w"><span>Sofa</span></span></h3><div><p>Fabric or leather, with fill and stitch chosen for how you sit.</p></div></div></section><div class="anchor" id="kitchen" aria-hidden="true"></div><section class="cat paper" data-cat="kitchen" data-prog="view">
+    <div class="copy"><h3><span class="w"><span>Sofa</span></span></h3><div><p>Fabric or leather, with fill and stitch chosen for how you sit.</p></div></div></section><div class="dwell" aria-hidden="true"></div><div class="anchor" id="kitchen" aria-hidden="true"></div><section class="cat paper" data-cat="kitchen" data-prog="view">
     <div class="media"><video data-src-p="assets/v2/media/kitchen-p.mp4" data-src-l="assets/v2/media/kitchen-l.mp4" muted playsinline loop preload="none" aria-hidden="true"></video></div><div class="scrim"></div><div class="grid" data-cols="4" data-rows="3"></div>
     <div class="top"><span class="count"><b>06</b> / 13</span></div>
-    <div class="copy"><h3><span class="w"><span>Modular</span></span> <span class="w"><span>kitchen</span></span></h3><div><p>Kitchens planned to the wall as built: corner pull-outs, soft-close drawers and the counter you choose.</p></div></div></section><div class="anchor" id="blinds" aria-hidden="true"></div><section class="cat" data-cat="blinds" data-prog="view">
+    <div class="copy"><h3><span class="w"><span>Modular</span></span> <span class="w"><span>kitchen</span></span></h3><div><p>Kitchens planned to the wall as built: corner pull-outs, soft-close drawers and the counter you choose.</p></div></div></section><div class="dwell" aria-hidden="true"></div><div class="anchor" id="blinds" aria-hidden="true"></div><section class="cat" data-cat="blinds" data-prog="view">
     <div class="media"><img src="assets/v2/img/c-blinds.jpg" alt="Blinds" loading="lazy"></div><div class="scrim"></div><div class="grid" data-cols="3" data-rows="2"></div>
     <div class="top"><span class="count"><b>07</b> / 13</span></div>
-    <div class="copy"><h3><span class="w"><span>Blinds</span></span></h3><div><p>Blinds for every window, manual or motorised, with custom designs on any blind type.</p></div></div></section><div class="anchor" id="windows" aria-hidden="true"></div><section class="cat paper" data-cat="windows" data-prog="view">
+    <div class="copy"><h3><span class="w"><span>Blinds</span></span></h3><div><p>Blinds for every window, manual or motorised, with custom designs on any blind type.</p></div></div></section><div class="dwell" aria-hidden="true"></div><div class="anchor" id="windows" aria-hidden="true"></div><section class="cat paper" data-cat="windows" data-prog="view">
     <div class="media"><picture><source media="(min-aspect-ratio:1/1)" srcset="assets/v2/img/c-windows-l.jpg"><img src="assets/v2/img/c-windows-p.jpg" alt="System windows &amp; doors" loading="lazy"></picture></div><div class="scrim"></div><div class="grid" data-cols="4" data-rows="3"></div>
     <div class="top"><span class="count"><b>08</b> / 13</span></div>
-    <div class="copy"><h3><span class="w"><span>System</span></span> <span class="w"><span>windows</span></span> <span class="w"><span>&amp;</span></span> <span class="w"><span>doors</span></span></h3><div><p>Slim-frame sliding and casement systems by Vitrum, measured and fitted by our team.</p></div></div></section><div class="anchor" id="wardrobes" aria-hidden="true"></div><section class="cat" data-cat="wardrobes" data-prog="view">
+    <div class="copy"><h3><span class="w"><span>System</span></span> <span class="w"><span>windows</span></span> <span class="w"><span>&amp;</span></span> <span class="w"><span>doors</span></span></h3><div><p>Slim-frame sliding and casement systems by Vitrum, measured and fitted by our team.</p></div></div></section><div class="dwell" aria-hidden="true"></div><div class="anchor" id="wardrobes" aria-hidden="true"></div><section class="cat" data-cat="wardrobes" data-prog="view">
     <div class="media"><video data-src-p="assets/v2/media/modular-p.mp4" data-src-l="assets/v2/media/modular-l.mp4" muted playsinline loop preload="none" aria-hidden="true"></video></div><div class="scrim"></div><div class="grid" data-cols="3" data-rows="2"></div>
     <div class="top"><span class="count"><b>09</b> / 13</span></div>
-    <div class="copy"><h3><span class="w"><span>Modular</span></span> <span class="w"><span>wardrobes</span></span> <span class="w"><span>&amp;</span></span> <span class="w"><span>cabinets</span></span></h3><div><p>Wardrobes and storage planned to the wall as built, with the drawers, organisers and pull-outs fitted inside.</p></div></div></section><div class="anchor" id="flooring" aria-hidden="true"></div><section class="cat paper" data-cat="flooring" data-prog="view">
+    <div class="copy"><h3><span class="w"><span>Modular</span></span> <span class="w"><span>wardrobes</span></span> <span class="w"><span>&amp;</span></span> <span class="w"><span>cabinets</span></span></h3><div><p>Wardrobes and storage planned to the wall as built, with the drawers, organisers and pull-outs fitted inside.</p></div></div></section><div class="dwell" aria-hidden="true"></div><div class="anchor" id="flooring" aria-hidden="true"></div><section class="cat paper" data-cat="flooring" data-prog="view">
     <div class="media"><img src="assets/v2/img/c-flooring.jpg" alt="Wooden flooring" loading="lazy"></div><div class="scrim"></div><div class="grid" data-cols="4" data-rows="3"></div>
     <div class="top"><span class="count"><b>10</b> / 13</span></div>
-    <div class="copy"><h3><span class="w"><span>Wooden</span></span> <span class="w"><span>flooring</span></span></h3><div><p>Laid with skirting or beading, as the room asks.</p></div></div></section><div class="anchor" id="curtain" aria-hidden="true"></div><section class="cat" data-cat="curtain" data-prog="view">
+    <div class="copy"><h3><span class="w"><span>Wooden</span></span> <span class="w"><span>flooring</span></span></h3><div><p>Laid with skirting or beading, as the room asks.</p></div></div></section><div class="dwell" aria-hidden="true"></div><div class="anchor" id="curtain" aria-hidden="true"></div><section class="cat" data-cat="curtain" data-prog="view">
     <div class="media"><video data-src-p="assets/v2/media/curtain-p.mp4" data-src-l="assets/v2/media/curtain-l.mp4" muted playsinline loop preload="none" aria-hidden="true"></video></div><div class="scrim"></div><div class="grid" data-cols="3" data-rows="2"></div>
     <div class="top"><span class="count"><b>11</b> / 13</span></div>
-    <div class="copy"><h3><span class="w"><span>Curtain</span></span></h3><div><p>Sheers, drapes and linings in hundreds of fabrics, stitched to your window, with tracks detailed early.</p></div></div></section><div class="anchor" id="rugs" aria-hidden="true"></div><section class="cat" data-cat="rugs" data-prog="view">
+    <div class="copy"><h3><span class="w"><span>Curtain</span></span></h3><div><p>Sheers, drapes and linings in hundreds of fabrics, stitched to your window, with tracks detailed early.</p></div></div></section><div class="dwell" aria-hidden="true"></div><div class="anchor" id="rugs" aria-hidden="true"></div><section class="cat" data-cat="rugs" data-prog="view">
     <div class="media"><img src="assets/v2/img/c-rugs.jpg" alt="Carpet &amp; rugs" loading="lazy"></div><div class="scrim"></div><div class="grid" data-cols="3" data-rows="2"></div>
     <div class="top"><span class="count"><b>12</b> / 13</span></div>
-    <div class="copy"><h3><span class="w"><span>Carpet</span></span> <span class="w"><span>&amp;</span></span> <span class="w"><span>rugs</span></span></h3><div><p>Rugs for under the table, carpets for the whole floor, matched to the sofa.</p></div></div></section><div class="anchor" id="planters" aria-hidden="true"></div><section class="cat" data-cat="planters" data-prog="view">
+    <div class="copy"><h3><span class="w"><span>Carpet</span></span> <span class="w"><span>&amp;</span></span> <span class="w"><span>rugs</span></span></h3><div><p>Rugs for under the table, carpets for the whole floor, matched to the sofa.</p></div></div></section><div class="dwell" aria-hidden="true"></div><div class="anchor" id="planters" aria-hidden="true"></div><section class="cat" data-cat="planters" data-prog="view">
     <div class="media"><video data-src-p="assets/v2/media/planters-p.mp4" data-src-l="assets/v2/media/planters-l.mp4" muted playsinline loop preload="none" aria-hidden="true"></video></div><div class="scrim"></div><div class="grid" data-cols="3" data-rows="2"></div>
     <div class="top"><span class="count"><b>13</b> / 13</span></div>
-    <div class="copy"><h3><span class="w"><span>Artificial</span></span> <span class="w"><span>planters</span></span> <span class="w"><span>&amp;</span></span> <span class="w"><span>grass</span></span></h3><div><p>The finishing layer: planters and grass that stay green through a Jodhpur summer.</p></div></div></section></div>
+    <div class="copy"><h3><span class="w"><span>Artificial</span></span> <span class="w"><span>planters</span></span> <span class="w"><span>&amp;</span></span> <span class="w"><span>grass</span></span></h3><div><p>The finishing layer: planters and grass that stay green through a Jodhpur summer.</p></div></div></section><div class="dwell" aria-hidden="true"></div></div>
 
 <!-- 4. MATERIALS -->
 <section class="mats" data-prog="view" aria-label="Materials">
-  <div class="mat"><div class="ph" style="background-image:url(assets/v2/img/tex-wood.jpg)"></div><p>Carved in<em>teak</em></p></div>
-  <div class="mat"><div class="ph" style="background-image:url(assets/v2/img/tex-fabric.jpg)"></div><p>Woven to<em>sit on</em></p></div>
-  <div class="mat"><div class="ph" style="background-image:url(assets/v2/img/tex-stone.jpg)"></div><p>Cut from<em>stone</em></p></div>
+  <div class="mat"><div class="ph" data-bg="assets/v2/img/tex-wood.jpg"></div><p>Carved in<em>teak</em></p></div>
+  <div class="mat"><div class="ph" data-bg="assets/v2/img/tex-fabric.jpg"></div><p>Woven to<em>sit on</em></p></div>
+  <div class="mat"><div class="ph" data-bg="assets/v2/img/tex-stone.jpg"></div><p>Cut from<em>stone</em></p></div>
 </section>
 
 <!-- 5. THE HOUSE -->
@@ -656,12 +660,13 @@ document.querySelectorAll('[data-wa]').forEach(a=>{a.href='https://wa.me/9199827
 
 const wide=()=>innerWidth>innerHeight;
 const esc=s=>s.replace(/&/g,'&amp;');
-const thumb=c=>c.v?`assets/v2/media/${c.v}-p.jpg?v=11`:`assets/v2/img/${c.i}.jpg${c.q?'?v='+c.q:''}`;
+const thumb=c=>c.v?`assets/v2/media/${c.v}-s.jpg?v=12`:`assets/v2/img/${c.i}.jpg${c.q?'?v='+c.q:''}`;
+const tiny=c=>`assets/v2/img/th/${c.id}.jpg?v=12`;
 const pad=k=>String(k).padStart(2,'0');
 
 document.getElementById('footCats').innerHTML=CATS.map((c,k)=>`<a href="#${c.id}" style="transition-delay:${k*45}ms"><span class="n">${String(k+1).padStart(2,'0')}</span><span class="nm">${esc(c.n)}</span></a>`).join('');
 /* big list */
-document.getElementById('list').innerHTML=CATS.map((c,k)=>`<a href="#${c.id}" data-img="${thumb(c)}"><span class="n">${pad(k+1)}</span><span class="nm">${esc(c.n)}</span><img class="th" src="${thumb(c)}" alt="" loading="lazy"></a>`).join('');
+document.getElementById('list').innerHTML=CATS.map((c,k)=>`<a href="#${c.id}" data-img="${thumb(c)}"><span class="n">${pad(k+1)}</span><span class="nm">${esc(c.n)}</span><img class="th" src="${tiny(c)}" alt="" loading="lazy" width="64" height="64"></a>`).join('');
 
 /* category pages */
 document.getElementById('cats').innerHTML=CATS.map((c,k)=>{
@@ -670,18 +675,31 @@ document.getElementById('cats').innerHTML=CATS.map((c,k)=>{
   return `<div class="anchor" id="${c.id}" aria-hidden="true"></div><section class="cat${c.paper?' paper':''}" data-cat="${c.id}" data-prog="view">
     <div class="media">${media}</div><div class="scrim"></div><div class="grid" data-cols="${c.paper?4:3}" data-rows="${c.paper?3:2}"></div>
     <div class="top"><span class="count"><b>${pad(k+1)}</b> / ${CATS.length}</span></div>
-    <div class="copy"><h3>${words}</h3><div><p>${c.d}</p></div></div></section>`}).join('');
+    <div class="copy"><h3>${words}</h3><div><p>${c.d}</p></div></div></section><div class="dwell" aria-hidden="true"></div>`}).join('');
 document.getElementById('tl').innerHTML=HIST.map(([y,h,t])=>`<div><b>${y}</b><span><strong>${h}</strong>${t}</span></div>`).join('');
 
 /* videos: portrait cut on phones, wide cut on laptops; category videos load near view */
-function pickSrc(v){const s=(wide()&&!v.closest('.cat.paper'))?v.dataset.srcL:v.dataset.srcP;if(v.dataset.cur!==s){v.dataset.cur=s;v.poster=s.replace('.mp4','.jpg')+'?v=11';v.src=s+'?v=11'}}
+/* network: data saver or 2G = still photos only; 3G or a weak link = the light cuts */
+const NET=navigator.connection||{},SLOW=!!NET.saveData||/(^|-)2g$/.test(NET.effectiveType||''),MID=SLOW||NET.effectiveType==='3g'||(NET.downlink>0&&NET.downlink<3);
+// -s 720 portrait (phones), -p 1080 portrait (tablets, split pages on laptops), -m 1280 wide (most laptops), -l 1920 wide (big screens)
+function cut(v){const paper=v.closest('.cat.paper'),dpr=Math.min(devicePixelRatio||1,3);
+  if(wide()&&!paper)return(!MID&&innerWidth*dpr>2000)?'l':'m';
+  return(!MID&&(paper?innerWidth>=900:innerWidth>=600)&&innerWidth*dpr>1300)?'p':'s'}
+function pickSrc(v){const base=v.dataset.srcP.replace('-p.mp4',''),c=cut(v),s=`${base}-${c}.mp4`;
+  if(v.dataset.cur===s)return;v.dataset.cur=s;v.poster=`${base}-${c==='l'||c==='m'?'m':'s'}.jpg?v=12`;
+  if(!SLOW)v.src=s+'?v=12'}
 const heroV=document.querySelector('.hero video');pickSrc(heroV);heroV.play().catch(()=>{});
 // 1) get each video ready one screen ahead (first frame shows as a still)
 const vio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const v=e.target;v.preload='auto';pickSrc(v);if(v.closest('.cat')!==activeCat)v.pause();vio.unobserve(v)}}),{rootMargin:'100% 0px'});
 document.querySelectorAll('.cat video').forEach(v=>{v.removeAttribute('autoplay');vio.observe(v)});
 // 2) only the page that is on screen plays, starting from its first frame; everything else is paused
 const catSecs=[...document.querySelectorAll('.cat')];let activeCat=null,heroOn=true;
-function playFromStart(v){if(!v)return;pickSrc(v);try{v.currentTime=0}catch(e){}v.play().catch(()=>{})}
+function playFromStart(v){if(!v)return;pickSrc(v);if(!v.src)return;try{v.currentTime=0}catch(e){}v.play().catch(()=>{})}
+/* a video that wasn't ready (or was blocked, e.g. iPhone Low Power Mode) starts as soon as it can, or on the next touch */
+function resume(){const v=activeCat&&activeCat.querySelector('video');[heroOn&&heroV,v].forEach(x=>{if(x&&x.src&&x.paused)x.play().catch(()=>{})})}
+document.querySelectorAll('video').forEach(v=>v.addEventListener('canplay',()=>{if(v===heroV?heroOn:(activeCat&&activeCat.contains(v)))v.play().catch(()=>{})}));
+['touchstart','click','keydown'].forEach(t=>addEventListener(t,resume,{passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)resume()});
 function updatePlayback(){const vh=innerHeight;let cur=null;
   catSecs.forEach(c=>{const r=c.getBoundingClientRect();if(r.top<=vh*.35&&r.bottom>vh*.35)cur=c});   // stacked pages: the last one past the line is on top
   if(cur!==activeCat){if(activeCat){const v=activeCat.querySelector('video');v&&v.pause()}activeCat=cur;if(cur)playFromStart(cur.querySelector('video'))}
@@ -723,6 +741,8 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches){
 
 
 /* ---------- India map ---------- */
+/* the India map's data loads only when the section is near */
+const mapIO=new IntersectionObserver(es=>{if(!es[0].isIntersecting)return;mapIO.disconnect();
 fetch('assets/v2/india.json').then(r=>r.json()).then(M=>{
   const svg=document.getElementById('india'),NS='http://www.w3.org/2000/svg',pad=innerWidth<900?14:40;
   svg.setAttribute('viewBox',`${-pad} ${-pad} ${M.W+2*pad} ${M.H+2*pad}`);svg.setAttribute('preserveAspectRatio','xMidYMid meet');
@@ -770,6 +790,7 @@ fetch('assets/v2/india.json').then(r=>r.json()).then(M=>{
     (function f(t){const q=Math.min(1,Math.max(0,(t-t0)/D));show(b,1-Math.pow(1-q,4));if(q<1)requestAnimationFrame(f)})(performance.now())})}
   const so=new IntersectionObserver(es=>{if(es[0].isIntersecting){countUp();so.disconnect()}},{threshold:.15});so.observe(sec.querySelector('.pin'));
 });
+},{rootMargin:'150% 0px'});mapIO.observe(document.querySelector('.reach'));
 
 /* phone menu */
 const menuBtn=document.getElementById('menuBtn'),menuEl=document.getElementById('menu');
@@ -784,7 +805,24 @@ function procTick(){const r=stepsEl.getBoundingClientRect(),vh=innerHeight;const
 addEventListener('scroll',()=>requestAnimationFrame(procTick),{passive:true});
 const herV=document.querySelector('.her video');
 new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){pickSrc(herV);herV.play().catch(()=>{})}else herV.pause()}),{threshold:.15}).observe(document.querySelector('.her'));
-addEventListener('load',()=>{tick();updatePlayback();procTick();setTimeout(()=>document.querySelector('.hero').classList.add('lit'),250)});
+/* touch screens: when the finger lifts and the page comes to rest between two product pages,
+   ease to whichever one is mostly showing, so one page is always on screen whole */
+if(matchMedia('(pointer:coarse)').matches){let touching=false,idle=0;
+  addEventListener('touchstart',()=>{touching=true},{passive:true});
+  addEventListener('touchend',()=>{touching=false;settleSoon()},{passive:true});
+  function settleSoon(){clearTimeout(idle);idle=setTimeout(settle,160)}
+  function settle(){if(touching||document.body.classList.contains('menu-open'))return;const vh=innerHeight;
+    const nx=catSecs.find(c=>{const t=c.getBoundingClientRect().top;return t>2&&t<vh-2});if(!nx)return;
+    const t=nx.getBoundingClientRect().top;
+    scrollBy({top:t<vh*.62?t:t-vh,behavior:'smooth'})}
+  addEventListener('scroll',settleSoon,{passive:true})}
+/* textures load one screen ahead */
+const bgIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.style.backgroundImage=`url(${e.target.dataset.bg})`;bgIO.unobserve(e.target)}}),{rootMargin:'100% 0px'});
+document.querySelectorAll('[data-bg]').forEach(el=>bgIO.observe(el));
+tick();updatePlayback();procTick();
+/* the opening starts as soon as the fonts are in (or after 0.8 s, whichever is first), not after every file has loaded */
+Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,800))]).then(()=>requestAnimationFrame(()=>document.querySelector('.hero').classList.add('lit')));
+addEventListener('load',()=>{tick();updatePlayback();procTick()});
 </script>
 </body>
 </html>
