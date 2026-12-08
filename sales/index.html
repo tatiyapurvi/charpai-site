@@ -6166,9 +6166,9 @@ async function connectPrices(){
   if (PF && current !== startTab && ['dash', 'people', 'todo'].includes(startTab)) go(startTab);   // reload on an admin page: sign-in is known only now
   if (!canEditPrices) costs = {fabrics:{}, stitch:{}, track:{}};
   refreshAll();
-  loadCatalog();
   watchClients();
   watchTodos(); $('#tab-t').hidden = false; $('#tab-p').hidden = !canPurchase(); if (canPurchase()) setTimeout(puWatch, 0);   // 29 Oct: the purchase list follows Won from the start
+  catSoon();   // 8 Dec: the supplier lists (~8 MB) and cost sheets come after Home is on screen, in the background
   db.doc('prices/current').onSnapshot(s => {
     if (s.metadata.hasPendingWrites || busyHere()) return;
     if (s.exists) prices = clone(s.data());
@@ -6197,6 +6197,18 @@ async function cachedDocs(name, ver){
   const snap = await db.collection(name).get();
   if (ver) try { await LISTDB.put(name, {ver, docs: snap.docs.map(d => ({id: d.id, d: d.data()}))}); } catch (_) {}
   return snap.docs;
+}
+// 8 Dec (Purvi: "home is slow to show … while the home loads and is shown, then start downloading the cost sheets … in the back"):
+// clients, to-dos and Home first; the supplier lists + cost sheets start once the clients are in and Home has been drawn (or after
+// 6 s at most). Opening a sheet, a quotation or Won before that starts them at once. The browser is asked to keep the saved lists.
+var catStarted = false;   // var: go() may run before this line
+function catGo(){ if (catStarted || !shared) return; catStarted = true; loadCatalog(); }
+function catSoon(){
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch(_){}
+  if (GATED.includes(current)) { catGo(); return; }
+  const t0 = Date.now(), tick = () => { if (catStarted) return;
+    if (CL.state === 'ready' || CL.state === 'error' || Date.now() - t0 > 6000) requestAnimationFrame(() => setTimeout(catGo, 300)); else setTimeout(tick, 150); };
+  tick();
 }
 async function loadCatalog(){
   CAT.state = 'loading';
@@ -6862,7 +6874,7 @@ function askWonChanged(c, V, S){
 async function wonSheet(c){
   try {
     if (state.clientId !== c.id) { await flushDraft(); const d = await Store.getDraft(c.id); if (!d) return null; applyDraft(d, false); watchDraft(); }
-    for (let i = 0; i < 40 && CAT.state !== 'ready'; i++) await new Promise(r => setTimeout(r, 500));   // totals are short until the price lists load
+    catGo(); for (let i = 0; i < 40 && CAT.state !== 'ready'; i++) await new Promise(r => setTimeout(r, 500));   // totals are short until the price lists load
     if (CAT.state !== 'ready') return null;
     const t = quoteTotals(), v = nextVersion(t);
     return v > (c.latest || 0) ? {t, v} : null;
@@ -8397,6 +8409,7 @@ function go(v){
   if (/prices$/.test(v) && PF && !IS_ADMIN) v = 'clients';
   if (v === 'docs' && !canDocs()) v = cpId ? 'client' : 'clients';   // 4 Nov: Documents not for trial logins (Jaydurga) or Rudresh   // Purvi, 1 Oct: sales don't see the Prices page
   current = v;
+  if (GATED.includes(v) && typeof catGo === 'function') catGo();   // 8 Dec: a sheet / quotation needs the supplier lists now
   navWrite(v);   // the address remembers where you are (reload opens the same page, Purvi 2 Oct); a new page = a new history step (18 Oct)
   const noClient = shared && !state.clientId && GATED.includes(v);   // every sheet belongs to a client
   for (const id of new Set(Object.values(VIEWS))) $('#v-' + id).hidden = noClient ? id !== 'none' : id !== VIEWS[v];
@@ -11870,4 +11883,4 @@ if (startDoc) (async () => { for (let i = 0; i < 60 && !(PF && CL.state === 'rea
 </body>
 </html>
 
-<!-- build 20261208-140556 -->
+<!-- build 20261208-141607 -->
