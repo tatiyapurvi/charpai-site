@@ -2092,6 +2092,32 @@ body.tui .kc-next{font-size:13.5px;padding:4px 10px}
 body.tui .kc-sched{width:44px;height:44px;border-radius:12px}
 body.tui .kempty{font-size:15px;padding:24px 12px}
 body.tui .crow{padding-top:14px;padding-bottom:14px}body.tui .cname{font-size:18px}body.tui .csub{font-size:14.5px}
+
+/* 8 Dec (Purvi: "make the qtn page work perfectly and the superb ui for mobile/ipad"): phones + tablets */
+body.tui #v-quote.qm .q-grid{max-width:720px;margin-inline:0;gap:14px}
+body.tui .qm-card{padding:20px}
+body.tui .qm-who{font-size:15px}
+body.tui .qm-amt{font-size:42px;margin-top:4px}
+body.tui .qm-amt-l,body.tui .qm-ver{font-size:14px}
+body.tui .qm-wa{font-size:17.5px;padding:17px;border-radius:14px}
+body.tui .qm-soft button{font-size:15px;padding:14px 4px;border-radius:12px}
+body.tui .qm-sec{font-size:13px;margin-top:8px}
+body.tui .qm-li{font-size:16.5px;padding:15px 18px;min-height:54px}
+body.tui .qm-li>span{color:var(--ink)}
+.qm-n{display:block;font-size:13px;color:var(--muted);font-weight:400;margin-top:1px}
+.qm-lines{background:color-mix(in srgb,var(--ink) 3%,var(--paper));border-top:1px solid var(--line2);padding:4px 18px 10px}
+.qm-lh{font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;padding:12px 0 2px}
+.qm-ln{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line2);font-size:15px}
+.qm-ln:last-child{border-bottom:0}
+.qm-ln span{display:flex;flex-direction:column;min-width:0}.qm-ln span b{font-weight:600}.qm-ln small{color:var(--muted);font-size:13.5px;margin-top:1px}
+.qm-ln>b{white-space:nowrap;font-variant-numeric:tabular-nums}
+body.tui #v-quote input,body.tui #v-quote select,body.tui #v-quote textarea,body.tui dialog input,body.tui dialog select,body.tui dialog textarea{font-size:max(16px,1em)}   /* Safari zooms into smaller boxes */
+body.tui .qm-in .srow{min-height:48px}
+body.tui .qm-in .srow input{width:120px;padding:10px 12px}
+body.tui #v-quote.qm .qm-det{font-size:16.5px;padding:16px 18px}
+.qv-hint{display:block;font-size:12px;font-weight:400;opacity:.7}
+.qv-body.qv-big{overflow:auto}
+.qv-fit{cursor:zoom-in}.qv-big .qv-fit{cursor:zoom-out}
 </style>
 
 <header class="tape">
@@ -5604,7 +5630,7 @@ function renderQuoteSumM(t){
     ${miss.length ? `<div class="qm-att"><h3>${miss.length === 1 ? '1 thing' : miss.length + ' things'} to fix before sending</h3>
       ${miss.map(l => `<div class="qm-fix"><span>${esc([l.area, l.product].filter(Boolean).join(' · ') || l.what || '')}</span>${l.mrp == null ? fixBtn(l) : ''}</div>`).join('')}</div>` : ''}
     <div class="qm-card">
-      <div class="qm-who"><b>${esc(state.house || 'No name yet')}</b>${esc([(c && c.phone) || q.phone, c && c.city].filter(Boolean).join(' · '))}</div>
+      <div class="qm-who">${TUI ? '' : `<b>${esc(state.house || 'No name yet')}</b>`}${esc([(c && c.phone) || q.phone, c && c.city].filter(Boolean).join(' · '))}</div>
       <div class="qm-amt${miss.length ? ' dim' : ''}">${rs(t.final)}</div>
       <div class="qm-amt-l">${miss.length ? `So far: ${miss.length === 1 ? '1 line has' : miss.length + ' lines have'} no price yet` : 'Final, GST included'}</div>
       <div class="qm-ver"><i></i>${!P.n ? 'First send will be v1' : v === P.n ? `Saved as v${P.n} · no changes since` : `Changed since v${P.n} · sends as v${v}`}</div>
@@ -5615,7 +5641,8 @@ function renderQuoteSumM(t){
     </div>
     <div class="qm-sec">What’s in it</div>
     <div class="qm-list">
-      ${qDisp(t.S, t.sub).map(D => `<div class="qm-li"><span>${D.name}</span><b>${rs(D.sub)}</b></div>`).join('')}
+      ${qDisp(t.S, t.sub).map(D => { const k = 'sec-' + D.k, L = (D.rows || []).filter(r => r.head || r.l), n = L.filter(r => r.l).length;   // 8 Dec (Purvi): tap a section to see its lines
+        return `<button class="qm-li" data-qmx="${k}" aria-expanded="${qmOpen.has(k)}"><span>${D.name}<small class="qm-n">${n} line${n === 1 ? '' : 's'}</small></span><b>${rs(D.sub)}<span class="qm-chev" aria-hidden="true">›</span></b></button>${qmOpen.has(k) ? `<div class="qm-lines">${L.map(r => r.head ? `<div class="qm-lh">${esc(r.head)}</div>` : (l => `<div class="qm-ln"><span><b>${esc([D.k === 'cb' ? '' : l.area, l.product].filter(Boolean).join(' · ') || l.what || '')}</b><small>${esc([l.product || D.k !== 'cb' ? l.what : '', l.qty != null && l.qty !== '' ? `${l.qty} ${l.unit || ''}`.trim() + (l.mrp != null ? ' × ' + rs(l.mrp) : '') : ''].filter(Boolean).join(' · '))}</small></span><b>${l.amt != null ? rs(l.amt) : 'No price'}</b></div>`)(r.l)).join('')}</div>` : ''}`; }).join('')}
       ${row('disc', 'Discount', t.disc || t.disc2 ? '− ' + rs((t.disc || 0) + (t.disc2 || 0)) : 'None', `<div class="srow"><label for="q-disc">On curtain fabric %</label><input id="q-disc" inputmode="decimal" value="${esc(q.disc || '')}" placeholder="0"${parseFloat(q.discAmt) > 0 ? ' disabled' : ''}></div>
         <div class="srow"><label for="q-discAmt">or ₹</label><input id="q-discAmt" inputmode="decimal" value="${esc(q.discAmt || '')}" placeholder="0" style="width:100px"></div>
         <div class="srow"><label for="q-odisc">On the whole quotation %</label><input id="q-odisc" inputmode="decimal" value="${esc(q.odisc || '')}" placeholder="0"${parseFloat(q.odiscAmt) > 0 ? ' disabled' : ''}></div>
@@ -5641,7 +5668,9 @@ document.addEventListener('click', e => {
     <div class="qv-dock"><button class="qm-wa" data-qv="wa"${wa && wa.disabled ? ' disabled' : ''}>${WA_ICON}Send on WhatsApp</button><button data-qv="pdf">${DL_ICON}PDF</button><button data-qv="xlsx">${DL_ICON}Excel</button></div>`);
   dlg.classList.add('qv');
   const f = dlg.querySelector('.qv-fit'), w = f.offsetWidth, room = dlg.querySelector('.qv-body').clientWidth - 24;
-  if (w > room) f.style.zoom = room / w;
+  if (w > room) { const fit = room / w; f.style.zoom = fit;   // 8 Dec (Purvi): tap the page = actual size (scroll around), tap again = fit
+    f.title = 'Tap to zoom'; dlg.querySelector('.qv-top span[id]').insertAdjacentHTML('beforeend', '<small class="qv-hint">Tap the page to zoom</small>');
+    f.addEventListener('click', () => { const big = f.style.zoom !== String(fit); f.style.zoom = big ? fit : 1; dlg.querySelector('.qv-body').classList.toggle('qv-big', !big); }); }
 });
 document.addEventListener('click', e => { const b = e.target.closest('[data-qv]'); if (!b) return; const go = $('#q-' + b.dataset.qv); closeDlg(); if (go) go.click(); });
 // Print (Purvi, 2 Oct): the Print button, or Cmd/Ctrl+P on the Quotation tab, prints just the quotation on A4.
@@ -11913,4 +11942,4 @@ if (startDoc) (async () => { for (let i = 0; i < 60 && !(PF && CL.state === 'rea
 </body>
 </html>
 
-<!-- build 20261208-143330 -->
+<!-- build 20261208-143631 -->
