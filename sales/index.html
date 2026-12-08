@@ -121,8 +121,8 @@ function showroomOpen(fs, me){
       <div class="sr-two">${box('city', 'City', 'placeholder="e.g. Jodhpur"')}${box('addr', 'Address <small>(optional)</small>', 'placeholder="House no., building or area"')}</div>
       <div class="sr-sec"><span>Interested in</span>${chips('interest', INTEREST, f.interest)}</div>
       <div class="sr-sec"><span>How they found us</span>${chips('refHow', REF_HOW, f.refHow, true)}</div>
-      <label class="sr-f"><span>Remarks <small>(optional)</small></span><textarea data-f="remarks" rows="3" placeholder="Budget, timing, what they liked…">${esc(f.remarks)}</textarea></label>
       <div class="sr-two sr-ref"><div class="sr-refbox">${box('refBy', 'Reference <small>(name)</small>', 'placeholder="e.g. Kamod Tatiya" autocapitalize="words" role="combobox" aria-autocomplete="list" aria-expanded="false"')}<div class="sr-sug" id="sr-sug" role="listbox" hidden></div></div>${box('refPhone', 'Reference mobile', 'type="tel" inputmode="tel" placeholder="Mobile"')}</div>
+      <label class="sr-f"><span>Remarks <small>(optional)</small></span><textarea data-f="remarks" rows="3" placeholder="Budget, timing, what they liked…">${esc(f.remarks)}</textarea></label>
       <p class="sr-msg" id="sr-msg"></p>
       <button type="button" class="g-btn solid sr-save" data-act="save"${busy ? ' disabled' : ''}>${busy ? 'Saving…' : 'Save enquiry'}</button>
       <p class="sr-hint">This login can only add enquiries. To see clients, sign out and sign in with your own account.</p>
@@ -12256,4 +12256,4 @@ if (startDoc) (async () => { for (let i = 0; i < 60 && !(PF && CL.state === 'rea
 </body>
 </html>
 
-<!-- build 20261208-182748 -->
+<!-- build 20261208-183513 -->
