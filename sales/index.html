@@ -5593,7 +5593,7 @@ document.addEventListener('click', e => {
 // Under it one line per product, and Discount / Installation / our cost open in place. Details (bill to, dates…) fold into one line.
 // No Print on phones. Lines without a price come first with their orange buttons, and Send waits until they are fixed.
 // Laptops keep the paper + side panel. Same buttons (ids) as the side panel, so the PDF / Excel / WhatsApp code is shared.
-const qmOn = () => { const on = waOnApp(); $('#v-quote').classList.toggle('qm', on); return on; };
+const qmOn = () => { const on = TUI; $('#v-quote').classList.toggle('qm', on); return on; };   // 8 Dec: TUI = waOnApp(), plus ?touch=1 for testing
 const qmOpen = new Set();   // which of Discount / Installation / cost are open
 function renderQuoteSumM(t){
   const q = state.quote, P = lastSaved(), v = nextVersion(t), c = state.clientId && CL.byId.get(state.clientId);
@@ -11913,4 +11913,4 @@ if (startDoc) (async () => { for (let i = 0; i < 60 && !(PF && CL.state === 'rea
 </body>
 </html>
 
-<!-- build 20261208-142742 -->
+<!-- build 20261208-143330 -->
