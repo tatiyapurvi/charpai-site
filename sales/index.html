@@ -3035,7 +3035,7 @@ function selQClose(refocus){ if (!selQ) return; const {box, find} = selQ; selQ =
 function placeSugg(input){
   // 18 Oct: inside an open dialog the list must live in the dialog too, or a tap on it counts as a tap outside and closes the dialog
   const home = input.closest('dialog[open]') || document.body; if (sugg.parentNode !== home) home.appendChild(sugg);
-  sugg.classList.toggle('big', !!input.closest('.cp2.tch'));   // 8 Dec: the simple phone/tablet enquiry form gets big, easy-to-tap suggestions
+  sugg.classList.toggle('big', !!input.closest('.cp2.tch') || (typeof TUI !== 'undefined' && TUI));   // + every list on phones/tablets (8 Dec)   // 8 Dec: the simple phone/tablet enquiry form gets big, easy-to-tap suggestions
   const host = input.closest('dialog') || document.body; if (sugg.parentNode !== host) host.appendChild(sugg);   // inside a dialog: show above it
   const rc = input.getBoundingClientRect(); if (selQ && selQ.sel === input) selQPlace();
   // 21 Oct (Purvi: "typing a city in phone… not showing the bottom list"): on phones the keyboard covers the bottom of the screen
@@ -3167,7 +3167,10 @@ document.addEventListener('focusin', e => { if (e.target.dataset && e.target.dat
   else if (e.target.dataset && e.target.dataset.cpick) { const r = rowById(e.target.closest('tr').dataset.id); if (r) cOpenSugg(e.target, r); }
   else if (!sugg.contains(e.target) && !(selQ && e.target === selQ.box)) closeSugg(); });
 document.addEventListener('mousedown', e => { if (ourSelect(e.target)) { e.preventDefault(); e.target.focus(); } }, true);   // no Chrome dropdown
-document.addEventListener('touchstart', e => { if (ourSelect(e.target)) { e.preventDefault(); e.target.focus(); } }, {capture: true, passive: false});   // phones: no native picker either
+document.addEventListener('touchstart', e => { if (ourSelect(e.target)) e.preventDefault(); }, {capture: true, passive: false});   // phones: no native picker either
+// 8 Dec (Purvi: "your menu is also coming and phone's default is also coming, only show one menu"): focusing a dropdown on a phone
+// opens the phone's own picker as well, so touch screens never focus it; our list opens from the tap (pointerdown) as before.
+document.addEventListener('focusin', e => { if (typeof TUI !== 'undefined' && TUI && ourSelect(e.target)) e.target.blur(); }, true);
 // Keyboard on a dropdown: Space / Enter / arrows open our list; letters filter it; Backspace undoes a letter
 document.addEventListener('keydown', e => {
   const t = e.target; if (!ourSelect(t)) return;
@@ -11844,4 +11847,4 @@ if (startDoc) (async () => { for (let i = 0; i < 60 && !(PF && CL.state === 'rea
 </body>
 </html>
 
-<!-- build 20261208-135116 -->
+<!-- build 20261208-135918 -->
