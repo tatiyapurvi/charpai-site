@@ -1252,9 +1252,9 @@ th .qh{display:block;margin:6px auto 0;font-size:11.5px;padding:3px 8px}
 .paper.acc-tab td.acc-off:hover::after{content:"Move here";position:absolute;inset:0;display:grid;place-items:center;font-size:10.5px;color:#3A6EA5}
 .paper.acc-tab td[data-accbrk].acc-on{cursor:pointer}
 /* 8 Dec (Purvi): CUTTING column (the track drawn in equal pieces, yellow = where they join) and the optional master carrier box */
-.paper.acc-tab td.acc-cutc{min-width:178px;white-space:normal}
-.acc-cut{display:block;width:168px;height:26px}
-.acc-cutt{display:block;font-size:11.5px;font-weight:600;color:#333;margin-top:2px}
+.paper.acc-tab td.acc-cutc{min-width:226px;white-space:normal;padding:8px 8px 7px}
+.acc-cut{display:block;width:210px;height:28px;font-family:var(--body)}
+.acc-cutt{display:block;font-size:14px;font-weight:650;color:#1B211E;margin-top:5px;letter-spacing:.005em}
 .paper.acc-tab td.acc-mc{cursor:pointer;min-width:58px}
 .paper.acc-tab td.acc-mc .acc-plus{display:inline-grid;place-items:center;width:22px;height:22px;border:1.5px dashed #999;border-radius:6px;color:#777;font-weight:700}
 .paper.acc-tab td.acc-mc.on{background:#FFF6D6}
@@ -10428,14 +10428,17 @@ const accNotes = A => ['Brackets: one every 2½ ft, plus one at each end; every 
   A.nofix ? `${A.nofix} curtain${A.nofix > 1 ? 's have' : ' has'} no fixing picked on the sheet, so ${A.nofix > 1 ? 'they are' : 'it is'} counted as ceiling.` : '',
   A.skip.eyelet ? `${A.skip.eyelet} eyelet curtain${A.skip.eyelet > 1 ? 's are' : ' is'} not on this sheet yet.` : ''].filter(Boolean);
 // 8 Dec (Purvi): "visually show what length of tracks are to be cut and how many are to be joined … used by the person who cuts the tracks"
-const accCutTxt = x => x.mot ? 'motor kit' : x.pcs > 1 ? `Cut ${x.pcs} × ${cpF(x.pft)} ft · join ${x.pcs - 1}` : `1 piece · ${cpF(x.pft)} ft`;
+const accCutTxt = x => x.mot ? 'Motor kit' : x.pcs > 1 ? `Cut ${x.pcs} × ${cpF(x.pft)} ft` : `1 piece · ${cpF(x.pft)} ft`;   // 8 Dec: no "join 1" (Purvi: the drawing shows it)
 function accCutSVG(x){
-  if (x.mot) return '<span class="acc-cutt">motor kit, no cutting</span>';
-  const n = x.pcs, W = 168, g = 6, seg = (W - g * (n - 1)) / n; let s = '';
+  // 8 Dec (Purvi: "doesn't align with our portal's visuals … notion/figma/anthropic/apple"): soft rounded pieces with the length inside,
+  // a small round connector where two pieces meet; calm greys like the rest of the app
+  if (x.mot) return '<span class="acc-cutt">Motor kit</span>';
+  const n = x.pcs, W = 210, H = 28, g = 10, seg = (W - g * (n - 1)) / n; let s = '';
   for (let i = 0; i < n; i++) { const x0 = i * (seg + g);
-    if (i) s += `<rect x="${(x0 - g).toFixed(1)}" y="12" width="${g}" height="12" rx="1.5" fill="#E0A800"/>`;
-    s += `<rect x="${x0.toFixed(1)}" y="15" width="${seg.toFixed(1)}" height="6" rx="2" fill="#3a3a3a"/><text x="${(x0 + seg / 2).toFixed(1)}" y="10" font-size="9.5" font-weight="700" text-anchor="middle" fill="#111">${cpF(x.pft)} ft</text>`; }
-  return `<svg class="acc-cut" viewBox="0 0 ${W} 26" width="${W}" height="26" role="img" aria-label="${esc(accCutTxt(x))}">${s}</svg><span class="acc-cutt">${esc(accCutTxt(x))}</span>`;
+    s += `<rect x="${(x0 + .75).toFixed(1)}" y="2.75" width="${(seg - 1.5).toFixed(1)}" height="${H - 5.5}" rx="8" fill="#F1F3EF" stroke="#1B211E" stroke-opacity=".55" stroke-width="1.2"/>`
+      + `<text x="${(x0 + seg / 2).toFixed(1)}" y="${H / 2 + 4.5}" font-size="12.5" font-weight="650" text-anchor="middle" fill="#1B211E" font-family="inherit">${cpF(x.pft)} ft</text>`;
+    if (i) s += `<circle cx="${(x0 - g / 2).toFixed(1)}" cy="${H / 2}" r="3.6" fill="#1B211E" fill-opacity=".7"/>`; }
+  return `<svg class="acc-cut" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(accCutTxt(x))}">${s}</svg><span class="acc-cutt">${esc(accCutTxt(x))}</span>`;
 }
 function accPaperHTML(q, house, ed){
   const A = accData();
@@ -12037,4 +12040,4 @@ if (startDoc) (async () => { for (let i = 0; i < 60 && !(PF && CL.state === 'rea
 </body>
 </html>
 
-<!-- build 20261208-153533 -->
+<!-- build 20261208-154137 -->
