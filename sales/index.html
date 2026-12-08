@@ -11941,6 +11941,8 @@ function qFit(){
 }
 if (TUI) {
   new MutationObserver(() => requestAnimationFrame(qFit)).observe($('#q-paper'), {childList: true});
+  if (window.ResizeObserver) { let lastW = 0; new ResizeObserver(() => { const w = $('#q-paper').clientWidth; if (w && w !== lastW) { lastW = w; requestAnimationFrame(qFit); } }).observe($('#q-paper')); }   // the space changed (scrollbar, details opened): fit again
+  $('#qm-det').addEventListener('click', () => requestAnimationFrame(qFit));
   let qmWas = innerWidth < 700, rt = 0;
   addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { const now = innerWidth < 700;   // turning a tablet / resizing: phone card ↔ laptop view
     if (current === 'quote' && now !== qmWas) renderQuote(); qmWas = now; qFit(); }, 150); });
@@ -11980,4 +11982,4 @@ if (startDoc) (async () => { for (let i = 0; i < 60 && !(PF && CL.state === 'rea
 </body>
 </html>
 
-<!-- build 20261208-144945 -->
+<!-- build 20261208-145125 -->
