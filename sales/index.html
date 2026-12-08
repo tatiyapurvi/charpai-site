@@ -8326,7 +8326,7 @@ const BB = {"date":"2026-10-26","brand":"Obsessions + Freelance","groups":["Bath
 
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;   // local date: toISOString() is a day behind in IST before 5:30 am
 const dayPlus = n => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); };
-const INTEREST = [['curtains', 'Curtains'], ['blinds', 'Blinds'], ['wallpaper', 'Wallpaper'], ['uph', 'Upholstery'], ['flooring', 'Flooring / carpet'], ['mattress', 'Mattress'], ['foam', 'Foam'], ['bedbath', 'Bed & bath'], ['furniture', 'Furniture'], ['motor', 'Motorised']];   // Furniture: 22 Oct (Purvi)
+const INTEREST = [['curtains', 'Curtains'], ['blinds', 'Blinds'], ['wallpaper', 'Wallpaper'], ['uph', 'Upholstery'], ['flooring', 'Flooring / carpet'], ['mattress', 'Mattress'], ['foam', 'Foam'], ['bedbath', 'Bed & bath'], ['furniture', 'Furniture'], ['modular', 'Modular'], ['motor', 'Motorised']];   // Furniture: 22 Oct, Modular: 8 Dec (Purvi)
 // Project types from Charpai's past customers (1,306 in the 2021–2026 quotations): mostly homes, then hotels and havelis,
 // offices and exporters, builders, government (CPWD, courts), community bhawans, shops, doctors and schools.
 const PTYPES = [['home', 'Home (flat / house)'], ['villa', 'Bungalow / villa / farmhouse'], ['hotel', 'Hotel / resort / haveli'], ['office', 'Office / company'], ['shop', 'Shop / showroom'],
@@ -10909,7 +10909,7 @@ const HI = {
   'Paste location link': 'लोकेशन लिंक पेस्ट करें', 'Set pin': 'पिन लगाएँ', 'Move pin': 'पिन हिलाएँ', 'Remove pin': 'पिन हटाएँ', 'Remove': 'हटाएँ',
   'Location they sent': 'उनकी भेजी लोकेशन', 'Open ↗': 'खोलें ↗', 'Map': 'मैप', 'Call': 'कॉल', 'WhatsApp': 'WhatsApp',
   'Interested in': 'क्या चाहिए', 'Project type': 'कैसी जगह', 'How they found us': 'हमें कैसे जाना',
-  'Bed & bath': 'बेड और बाथ', 'Flooring / carpet': 'फ़्लोरिंग / कारपेट', 'Foam': 'फ़ोम', 'Motorised': 'मोटर वाला', 'Furniture': 'फ़र्नीचर',
+  'Bed & bath': 'बेड और बाथ', 'Flooring / carpet': 'फ़्लोरिंग / कारपेट', 'Foam': 'फ़ोम', 'Motorised': 'मोटर वाला', 'Furniture': 'फ़र्नीचर', 'Modular': 'मॉड्यूलर',
   'Home (flat / house)': 'घर (फ़्लैट / मकान)', 'Bungalow / villa / farmhouse': 'बंगला / विला / फ़ार्महाउस', 'Hotel / resort / haveli': 'होटल / रिज़ॉर्ट / हवेली',
   'Office / company': 'ऑफ़िस / कंपनी', 'Shop / showroom': 'दुकान / शोरूम', 'Hospital / clinic': 'हॉस्पिटल / क्लिनिक', 'School / college / coaching': 'स्कूल / कॉलेज / कोचिंग',
   'Restaurant / café / banquet': 'रेस्टोरेंट / कैफ़े / बैंक्वेट', 'Builder project': 'बिल्डर प्रोजेक्ट', 'Government / defence': 'सरकारी / डिफ़ेंस',
@@ -11521,4 +11521,4 @@ if (startDoc) (async () => { for (let i = 0; i < 60 && !(PF && CL.state === 'rea
 </body>
 </html>
 
-<!-- build 20261113-164334 -->
+<!-- build 20261208-124108 -->
