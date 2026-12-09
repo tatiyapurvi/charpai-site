@@ -586,8 +586,8 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
    native HLS only where there is none (older iPhones). Everything for the products waits for the hero (window.__heroGo). */
 window.__H=(function(){var V=document.createElement('video'),mse=!!(window.MediaSource||window.ManagedMediaSource),
     nat=V.canPlayType('application/vnd.apple.mpegurl')!=='',native=!mse&&nat;
-  var ready=native?Promise.resolve(null):new Promise(function(r){var s=document.createElement('script');s.src='assets/v2/vendor/hls.light.min.js';s.async=true;
-    s.onload=function(){r(window.Hls&&Hls.isSupported()?Hls:null)};s.onerror=function(){r(null)};document.head.appendChild(s)});
+  // streaming is OFF (10 Dec): the player library is not downloaded. To turn it back on, restore this loader from v55-hls-version.html.
+  var ready=Promise.resolve(null);
   return{native:native,ready:ready}})();
 (function(){var v=document.querySelector('.hero video');if(!v)return;var wide=innerWidth>innerHeight,dpr=Math.min(devicePixelRatio||1,3);
   var c=wide?(innerWidth*dpr>2000?'l':'m'):(innerWidth>=600&&innerWidth*dpr>1300?'p':'s');
@@ -775,14 +775,14 @@ document.getElementById('tl').innerHTML=HIST.map(([y,h,t])=>`<div><b>${y}</b><sp
 const NET=navigator.connection||{},SLOW=!!NET.saveData||/(^|-)2g$/.test(NET.effectiveType||''),MID=SLOW||NET.effectiveType==='3g'||(NET.downlink>0&&NET.downlink<1);   // phones on 4G often report 1-2 Mbps: only a truly weak link gets the light cuts
 // -s 720 portrait (phones), -p 1080 portrait (tablets, split pages on laptops), -m 1280 wide (most laptops), -l 1920 wide (big screens)
 function cut(v){const paper=v.closest('.cat.paper'),dpr=Math.min(devicePixelRatio||1,3);
-  if(v.closest('.hz-card'))return(innerWidth<900&&!MID)?'p':'s';   // phones: full screen, so 1080p; laptop cards: the light 720p cut is plenty
+  if(v.closest('.hz-card'))return(!MID&&(innerWidth<900||dpr>1.4))?'p':'s';   // full 1080p on phones and on sharp laptop screens
   if(wide()&&!paper)return(!MID&&innerWidth*dpr>2000)?'l':'m';
   return(!MID&&(paper?innerWidth>=900:innerWidth>=600)&&innerWidth*dpr>1300)?'p':'s'}
 /* ---------- video delivery: adaptive streaming (HLS) ----------
    Each video is cut into 2 s pieces at three qualities (assets/v2/media/hls/<name>-<p|l>/, made by make_hls.py). Playback starts on a
    light piece, so motion begins within about a second, then climbs to the full 1080p as soon as the connection allows; it never
    fetches more pixels than the frame can show. Videos that are coming up load only their first seconds. */
-const HLS_SET=new Set(['dining-p','mp-p','bed-p','gsofa-p','kitchen-p','modular-p','curtain-p','planters-p','workshop-p','workshop-l']);   // the hero is a plain file (see the boot script)
+const HLS_SET=new Set();   // 10 Dec: streaming switched OFF at her call (it started blurry on her connection); full-quality files only. Re-enable by listing keys, e.g. 'dining-p'.
 const HLS_CFG={capLevelToPlayerSize:true,startLevel:-1,abrEwmaDefaultEstimate:1500000,startFragPrefetch:true,maxBufferLength:2,maxMaxBufferLength:40,backBufferLength:10};
 function pickSrc(v){const base=v.dataset.srcP.replace('-p.mp4',''),name=base.split('/').pop(),c=cut(v),o=(c==='l'||c==='m')?'l':'p',key=name+'-'+o;
   const s=`${base}-${c}.mp4`,id=HLS_SET.has(key)&&!SLOW?'hls:'+key:s;
@@ -802,7 +802,9 @@ const heroV=document.querySelector('.hero video');if(!heroV.dataset.cur)pickSrc(
 const cardEls=[...document.querySelectorAll('.hz-card')];const playing=new Set();let heroOn=true;
 /* a card that is coming up: its poster frame and the video's first few seconds only, so photos and posters are never stuck behind whole videos */
 function prepCard(c){const v=c.querySelector('video');if(v&&!v.dataset.cur){v.preload='metadata';pickSrc(v)}}
-function playCard(c,on){const v=c.querySelector('video');if(!v)return;v._wantPlay=on;if(on){prepCard(c);bufferFull(v,true);v.play().catch(()=>{})}else{v.pause();bufferFull(v,false)}}
+function playCard(c,on){const v=c.querySelector('video');if(!v)return;v._wantPlay=on;if(on){prepCard(c);bufferFull(v,true);v.play().catch(()=>{});
+    const nx=cardEls[cardEls.indexOf(c)+1],nv=nx&&nx.querySelector('video');   // the next product gets its whole file once this one is playing
+    if(nv)v.addEventListener('playing',()=>{prepCard(nx);nv.preload='auto'},{once:true})}else{v.pause();bufferFull(v,false)}}
 /* a video that wasn't ready (or was blocked, e.g. iPhone Low Power Mode) starts as soon as it can, or on the next touch */
 function resume(){[heroOn&&heroV,...[...playing].map(c=>c.querySelector('video'))].forEach(x=>{if(x&&x.src&&x.paused)x.play().catch(()=>{})})}
 document.querySelectorAll('video').forEach(v=>v.addEventListener('canplay',()=>{const c=v.closest('.hz-card');if(v===heroV?heroOn:(c&&playing.has(c)))v.play().catch(()=>{})}));
@@ -982,7 +984,7 @@ function goCard(i,fromLink){i=Math.max(0,Math.min(N-1,i));const c=cardEls[i];
     scrollTo({top:c.getBoundingClientRect().top+scrollY,behavior:'smooth'})}}
 btns.forEach(b=>b.addEventListener('click',()=>goCard(cur+ +b.dataset.go)));
 /* LOADING ORDER, step 2: a product's still frame loads as it comes near (after the hero); its video only when it is next */
-function posterFor(c){const v=c.querySelector('video');if(!v||v.poster)return;const b=v.dataset.srcP.replace('-p.mp4','');v.poster=`${b}-${innerWidth<900&&!MID?'p':'s'}.jpg?v=12`}
+function posterFor(c){const v=c.querySelector('video');if(!v||v.poster)return;const b=v.dataset.srcP.replace('-p.mp4','');v.poster=`${b}-${cut(v)==='p'?'p':'s'}.jpg?v=12`}
 __heroGo.then(()=>{const pio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){posterFor(e.target);pio.unobserve(e.target)}}),{rootMargin:innerWidth<900?'150% 0px':'0px 120% 0px 120%'});cardEls.forEach(c=>pio.observe(c))});
 /* ONE video plays at a time: the card nearest the middle of the screen. The next two are loaded ahead. */
 const vis=new Set();let onCard=null,pickQ=0;
