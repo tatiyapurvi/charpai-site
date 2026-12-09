@@ -509,6 +509,8 @@ html.reels-on{scroll-snap-type:y mandatory}
 .who [data-only]{display:none}.who.va [data-only~=a],.who.vb [data-only~=b],.who.vc [data-only~=c]{display:block}
 .who.vb .pic[data-only~=b]{display:block}
 .reels-on .who{scroll-snap-align:end}   /* where the products are left upwards */
+.who[hidden]{display:none}
+.reels-on .hero{scroll-snap-align:start}   /* while Who we are is hidden, leaving upwards lands on the hero */
 
 .rv{opacity:0;transform:translateY(34px);transition:opacity 1.1s var(--ease),transform 1.2s var(--ease)}
 .rv.in{opacity:1;transform:none}
@@ -609,7 +611,8 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
 <!-- 2. WHAT WE MAKE -->
 
 <!-- WHO WE ARE -->
-<section class="who va" id="who" aria-label="Who we are">
+<!-- HIDDEN 10 Dec at Purvi's ask ("we will work on it later"): delete the word hidden to bring it back -->
+<section class="who va" id="who" aria-label="Who we are" hidden>
   <div class="grid" data-cols="4" data-rows="0"></div>
   <div class="wrap">
     <figure class="pic rv" data-only="b"><img src="assets/v2/media/workshop-p.jpg?v=11" alt="Carving a teak cabinet in the Charpai workshop, Jodhpur" loading="lazy"><figcaption>Our workshop, Jodhpur</figcaption></figure>
