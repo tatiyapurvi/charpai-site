@@ -590,12 +590,12 @@ window.__H=(function(){var V=document.createElement('video'),mse=!!(window.Media
   var ready=Promise.resolve(null);
   return{native:native,ready:ready}})();
 (function(){var v=document.querySelector('.hero video');if(!v)return;var wide=innerWidth>innerHeight,dpr=Math.min(devicePixelRatio||1,3);
-  var c=wide?(innerWidth*dpr>2000?'l':'m'):(innerWidth>=600&&innerWidth*dpr>1300?'p':'s');
+  var c=wide?(innerWidth*dpr>2000?'l':'m'):'p';   // phones: the full 1080p hero, as in the site's first days
   v.poster='assets/v2/media/hero-'+(wide?'m':c)+'.jpg?v=12';
   window.__heroGo=new Promise(function(r){v.addEventListener('playing',r,{once:true});setTimeout(r,3500)});
   var nc=navigator.connection||{};if(nc.saveData||/(^|-)2g$/.test(nc.effectiveType||''))return;   // stills only
   // the hero is a plain file, requested now: measured faster to first motion than streaming (no player or playlists to fetch first)
-  if(nc.effectiveType==='3g'||(nc.downlink>0&&nc.downlink<1))c=wide?'m':'s';
+  if(nc.effectiveType==='3g'||(nc.downlink>0&&nc.downlink<1))c=wide?'m':'s';   // only a genuinely slow link gets the lighter cut
   var mp4='assets/v2/media/hero-'+c+'.mp4?v=12';v.dataset.cur=mp4.replace('?v=12','');v.preload='auto';v._wantPlay=true;v.src=mp4;v.play().catch(function(){})})();</script>
 
   <div class="scrim"></div>
@@ -777,7 +777,7 @@ const NET=navigator.connection||{},SLOW=!!NET.saveData||/(^|-)2g$/.test(NET.effe
 function cut(v){const paper=v.closest('.cat.paper'),dpr=Math.min(devicePixelRatio||1,3);
   if(v.closest('.hz-card'))return(!MID&&(innerWidth<900||dpr>1.4))?'p':'s';   // full 1080p on phones and on sharp laptop screens
   if(wide()&&!paper)return(!MID&&innerWidth*dpr>2000)?'l':'m';
-  return(!MID&&(paper?innerWidth>=900:innerWidth>=600)&&innerWidth*dpr>1300)?'p':'s'}
+  return MID?'s':'p'}   // portrait (phones, tablets): full 1080p unless the connection is genuinely slow
 /* ---------- video delivery: adaptive streaming (HLS) ----------
    Each video is cut into 2 s pieces at three qualities (assets/v2/media/hls/<name>-<p|l>/, made by make_hls.py). Playback starts on a
    light piece, so motion begins within about a second, then climbs to the full 1080p as soon as the connection allows; it never
