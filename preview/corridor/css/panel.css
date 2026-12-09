@@ -1,0 +1,146 @@
+/* The settings panel every variation shares (js/panel.js): "Settings" at the top right, on the line of
+   the frame's title, in its type and colour; the controls open under it. The colours and spacing come
+   from the page's custom properties (--color-*, --s-*, --margin). */
+
+.panel {
+	position: fixed;
+	z-index: 1001;
+	top: calc(var(--s-30) - var(--glass-pad-y, 0px));
+	right: calc(var(--margin) - var(--glass-pad-x, 0px));
+	display: grid;
+	grid-template-rows: auto minmax(0, 1fr);
+	justify-items: end;
+	gap: var(--s-15);
+	max-height: calc(100% - var(--s-60));
+}
+
+.panel__toggle,
+.panel__button,
+.panel__choice {
+	font: inherit;
+	color: var(--color-link);
+	cursor: pointer;
+	background: none;
+	border: 0;
+	padding: 0;
+}
+
+.panel__toggle:hover,
+.panel__button:hover,
+.panel__choice:hover {
+	color: var(--color-link-hover);
+}
+
+/* "Settings" in the title's colour, on the frame's frosted glass (--glass, --glass-pad from the page's
+   stylesheet); the panel (above) is moved out by the glass's padding so the word stays where it was. On a narrow
+   screen it sits in the title panel's top-right corner, on that panel's glass. */
+.panel__toggle,
+.panel__toggle:hover {
+	color: var(--color-strong);
+}
+
+.panel__toggle {
+	padding: var(--glass-pad-y, 0) var(--glass-pad-x, 0);
+	border: 1px solid var(--glass-edge, transparent);
+	border-radius: 10px;
+	background: var(--glass, none);
+	-webkit-backdrop-filter: blur(18px);
+	backdrop-filter: blur(18px);
+	transition: color 0.4s, background-color 0.6s, border-color 0.6s;
+}
+
+@media (max-width: 52.99em) {
+	.panel__toggle {
+		border-color: transparent;
+		background: none;
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+}
+
+.panel__body {
+	display: grid;
+	align-content: start;
+	gap: var(--s-30);
+	width: 360px;
+	max-width: calc(100vw - 2 * var(--margin));
+	min-height: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	padding: var(--s-15);
+	background: var(--color-panel, rgb(0 0 0 / 82%));
+	transition: background-color 0.6s;
+}
+
+.panel__body[hidden] {
+	display: none;
+}
+
+.panel__group {
+	display: grid;
+	gap: 0.5rem;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.panel__title {
+	margin-bottom: 0.5rem;
+	padding: 0;
+	color: var(--color-strong);
+}
+
+.panel__row {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 90px 45px;
+	align-items: center;
+	gap: var(--s-15);
+}
+
+/* A checkbox: its label, then the box at the right */
+.panel__row--check {
+	grid-template-columns: minmax(0, 1fr) auto;
+	cursor: pointer;
+}
+
+.panel__check {
+	width: var(--s-15);
+	height: var(--s-15);
+	margin: 0;
+	accent-color: var(--color-strong);
+	cursor: pointer;
+}
+
+/* The ratio: its label, then the choices on their own line */
+.panel__row--choices {
+	grid-template-columns: 100%;
+	gap: 0.25rem;
+}
+
+.panel__range {
+	width: 100%;
+	height: var(--s-15);
+	margin: 0;
+	accent-color: var(--color-strong);
+}
+
+.panel__value {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+.panel__choices {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 1rem;
+}
+
+.panel__choice[aria-pressed='true'] {
+	color: var(--color-strong);
+}
+
+.panel__actions {
+	display: flex;
+	gap: 1rem;
+}
