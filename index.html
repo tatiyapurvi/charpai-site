@@ -457,7 +457,7 @@ html.intro-skip #intro{display:none}
 html.reels-on{scroll-snap-type:y mandatory}
 .reels-on .cat{scroll-snap-align:start;scroll-snap-stop:always}
 .reels-on .mats{scroll-snap-align:start}          /* where you land after the last product */
-.reels-on .hero{scroll-snap-align:start}          /* where you land above the first (the white list is hidden) */
+
 .reel-bar{position:fixed;z-index:40;left:0;right:0;bottom:0;height:3px;background:rgba(243,237,228,.16);opacity:0;transition:opacity .4s;pointer-events:none}
 .reel-bar i{display:block;height:100%;background:var(--or);transform-origin:left;transform:scaleX(0);transition:transform .45s var(--ease)}
 .reels-on .reel-bar{opacity:1}
@@ -467,6 +467,47 @@ html.reels-on{scroll-snap-type:y mandatory}
   .cat.paper{height:100vh;height:100lvh;padding-bottom:calc(84px + (100lvh - 100svh) + env(safe-area-inset-bottom))}
 }
 @media (min-width:900px){.cat{height:100vh;min-height:0}}
+
+/* ---------- WHO WE ARE (10 Dec): between the hero and the products, in plain words. Three editorial layouts for her to choose:
+   a = manifesto, b = magazine spread (workshop photo), c = a printed page with a drop cap. The live site keeps one. ---------- */
+.who{position:relative;overflow:hidden;background:var(--stone);color:var(--ink);padding:clamp(88px,15svh,170px) var(--pad)}
+.who .grid i{background:var(--line-d)}.who .grid b::before,.who .grid b::after{background:var(--ink)}
+.who .k{display:block;font:italic 400 18px var(--serif);color:var(--or);margin-bottom:18px}
+.who h2{font:300 clamp(38px,5.2vw,84px)/1.02 var(--sans);letter-spacing:-.03em;text-wrap:balance}
+.who h2 em{font:italic 400 1.04em var(--serif)}
+.who p{font-size:clamp(17px,1.35vw,20px);line-height:1.7;color:#4B4038;max-width:58ch}
+.who p+p{margin-top:16px}
+.who .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line-d)}
+.who .facts div{padding:18px 16px 18px 0;border-bottom:1px solid var(--line-d)}
+.who .facts b{display:block;font:400 clamp(28px,3vw,44px)/1.05 var(--serif);color:var(--ink)}
+.who .facts span{display:block;margin-top:6px;font-size:14px;line-height:1.4;color:#6a5d52}
+.who .wrap{position:relative;z-index:4;max-width:1240px;margin:0 auto}
+/* a: manifesto */
+.who.va .wrap{display:grid;gap:clamp(28px,5svh,52px)}
+.who.va h2{font-size:clamp(44px,7vw,120px);max-width:14ch}
+.who.va .facts{margin-top:clamp(8px,3svh,28px)}
+@media (min-width:900px){.who.va .body{max-width:62ch}
+.who .body{margin-top:clamp(22px,3.5svh,36px)}.who.va .facts{margin-top:0}}
+/* b: magazine spread */
+.who.vb .wrap{display:grid;gap:clamp(28px,5svh,52px);align-items:center}
+.who.vb .pic{position:relative;aspect-ratio:4/5;overflow:hidden;max-height:78svh}
+.who.vb .pic img{width:100%;height:100%;object-fit:cover}
+.who.vb .pic figcaption{position:absolute;left:14px;bottom:12px;font:italic 400 14px var(--serif);color:var(--paper);text-shadow:0 1px 10px rgba(0,0,0,.6)}
+.who.vb .facts{margin-top:28px}.who.vb .facts b{font-size:clamp(24px,2.4vw,36px)}
+.who.vb .n{font:italic 400 14px var(--serif);color:var(--taupe);margin-right:8px}
+@media (min-width:900px){.who.vb .wrap{grid-template-columns:.9fr 1.1fr;gap:6vw}}
+/* c: a printed page */
+.who.vc .wrap{max-width:760px}
+.who.vc .k,.who.vc h2{text-align:center}.who.vc h2{margin:0 auto 34px;max-width:16ch}
+.who.vc .rule{width:64px;height:1px;background:var(--or);margin:0 auto 34px}
+.who.vc .body p:first-child::first-letter{float:left;font:400 5.4em/.8 var(--serif);margin:.06em .12em 0 0;color:var(--ink)}
+.who.vc .facts{grid-template-columns:1fr;margin-top:40px}
+.who.vc .facts div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:16px;padding:14px 0}
+.who.vc .facts b{order:2;font-size:clamp(22px,2.2vw,30px);text-align:right}.who.vc .facts span{order:1;margin:0;font-size:16px;color:#4B4038}
+/* show only the chosen layout */
+.who [data-only]{display:none}.who.va [data-only~=a],.who.vb [data-only~=b],.who.vc [data-only~=c]{display:block}
+.who.vb .pic[data-only~=b]{display:block}
+.reels-on .who{scroll-snap-align:end}   /* where the products are left upwards */
 
 .rv{opacity:0;transform:translateY(34px);transition:opacity 1.1s var(--ease),transform 1.2s var(--ease)}
 .rv.in{opacity:1;transform:none}
@@ -565,6 +606,24 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
 </section>
 
 <!-- 2. WHAT WE MAKE -->
+
+<!-- WHO WE ARE -->
+<section class="who va" id="who" aria-label="Who we are">
+  <div class="grid" data-cols="4" data-rows="0"></div>
+  <div class="wrap">
+    <figure class="pic rv" data-only="b"><img src="assets/v2/media/workshop-p.jpg?v=11" alt="Carving a teak cabinet in the Charpai workshop, Jodhpur" loading="lazy"><figcaption>Our workshop, Jodhpur</figcaption></figure>
+    <div class="txt">
+      <span class="k rv">Who we are</span>
+      <h2 class="rv">A family of makers <em>from Jodhpur.</em></h2>
+      <div data-only="c"><div class="rule"></div></div>
+      <div class="body rv">
+        <div>
+          <p>Charpai is a family-run furniture and furnishing store in Jodhpur, making furniture since 1962. We help with the whole home: furniture, kitchens, wardrobes, curtains, blinds, flooring and more. We measure your space, make what you need in our own workshop, and fit it with our own team.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 <!-- HIDDEN at Purvi's ask (9 Dec, again 10 Dec): delete the word hidden to bring it back -->
 <section class="make" id="make" hidden>
   <div class="head">
@@ -791,6 +850,7 @@ addEventListener('scroll',()=>requestAnimationFrame(tick),{passive:true});addEve
 /* reveals */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add(e.target.classList.contains('rv')?'in':'lit');io.unobserve(e.target)}}),{threshold:0,rootMargin:'0px 0px -14% 0px'});
 document.querySelectorAll('.rv,.cat,.proc,.site-foot').forEach(el=>io.observe(el));
+{const w=document.getElementById('who');w&&io.observe(w)}   /* who we are: its grid lines draw in */
 
 /* hover photo on the big list (mouse only) */
 const fl=document.getElementById('float'),fi=fl.querySelector('img');
@@ -882,6 +942,12 @@ new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){pickSrc(herV);h
       scrollTo({top:Math.max(0,y),behavior:'smooth'});setTimeout(()=>{leaving=false},900);return}
     scrollTo({top:catSecs[to].getBoundingClientRect().top+scrollY,behavior:'smooth'})},{passive:false});
 })();
+
+/* WHO WE ARE: layout chooser for the preview (?who=a|b|c); on the live page the class in the markup decides */
+(function(){const w=document.getElementById('who');if(!w)return;const m=location.search.match(/[?&]who=([abc])/);if(m){w.classList.remove('va','vb','vc');w.classList.add('v'+m[1])}
+  if(!/preview/.test(location.pathname))return;const cur=(w.className.match(/v([abc])/)||[])[1]||'a';
+  const bar=document.createElement('div');bar.style.cssText='position:fixed;z-index:300;left:50%;top:12px;transform:translateX(-50%);display:flex;gap:6px;padding:6px;border-radius:99px;background:rgba(27,22,18,.88);font:500 13px Jost,sans-serif';
+  bar.innerHTML=[['a','1 Manifesto'],['b','2 Spread'],['c','3 Page']].map(([k,l])=>`<a href="?who=${k}#who" style="padding:8px 14px;border-radius:99px;text-decoration:none;color:${k===cur?'#1B1612':'#F3EDE4'};background:${k===cur?'#F3EDE4':'transparent'}">${l}</a>`).join('');document.body.appendChild(bar)})();
 addEventListener('load',()=>{tick();updatePlayback();procTick();setTimeout(()=>document.querySelector('.hero').classList.add('lit'),250)});
 </script>
 </body>
