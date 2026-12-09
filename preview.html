@@ -165,6 +165,7 @@ h1,h2,h3{font-weight:400}
 @media (max-width:899px) and (max-height:700px){.hero .block{display:none}}
 
 /* ---------- 2. what we make: the big list ---------- */
+.make[hidden]{display:none}
 .make{position:relative;background:var(--stone);color:var(--ink);padding:16svh var(--pad) 14svh}
 .make .head{display:grid;gap:22px;margin-bottom:8svh}
 .make h2{font:300 clamp(38px,5.4vw,88px)/1 var(--sans);letter-spacing:-.03em}
@@ -192,12 +193,15 @@ h1,h2,h3{font-weight:400}
 #cats{position:relative;background:var(--ink);color:var(--text)}
 .hz{display:flex;flex-direction:column;justify-content:center;gap:clamp(16px,3svh,32px);min-height:100svh;overflow:hidden;padding:clamp(76px,11svh,112px) 0 clamp(26px,5svh,56px)}
 .hz-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:0 var(--pad)}
-.hz-head .label{color:var(--soft)}
+.hz-head{align-items:end}.hz-title h2{font:300 clamp(30px,4vw,60px)/1 var(--sans);letter-spacing:-.03em;color:var(--text)}.hz-title h2 em{font:italic 400 1.04em var(--serif)}
+.hz-title .fab{margin-top:8px;font-size:14px;line-height:1.45;color:var(--taupe)}
+@media (max-width:699px){.hz-head{flex-wrap:wrap;row-gap:12px}.hz-title{width:100%}.hz-side{margin-left:auto}}
 .hz-count{font:italic 400 20px var(--serif);white-space:nowrap;color:var(--text)}.hz-count b{font-weight:400;font-size:1.5em;color:var(--or)}
 .hz-track{display:flex;gap:clamp(14px,2.4vw,36px);padding:0 var(--pad)}
 .hz-card{flex:none;width:min(80vw,calc(56svh*.8))}
 .hz-card .ph{position:relative;aspect-ratio:4/5;overflow:hidden;border-radius:6px;background:var(--umber)}
-.hz-card .ph video,.hz-card .ph img{position:absolute;top:0;left:-8%;width:116%;height:100%;object-fit:cover}
+.hz-card .ph video,.hz-card .ph img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
+.hz.drive .hz-card .ph img{left:-8%;width:116%}
 .hz-card .tx{padding-top:14px;display:grid;grid-template-columns:2.2em 1fr;column-gap:4px}
 .hz-card .n{font:italic 400 15px var(--serif);color:var(--taupe);padding-top:6px}
 .hz-card h3{font:400 clamp(24px,2.3vw,34px)/1.1 var(--serif);letter-spacing:-.01em;color:var(--text)}
@@ -217,7 +221,7 @@ h1,h2,h3{font-weight:400}
 .hz.swipe .hz-card{scroll-snap-align:start}
 .hz.swipe .hz-card .ph video,.hz.swipe .hz-card .ph img{left:0;width:100%}
 @media (min-width:900px){.hz-card{width:min(28vw,calc(50svh*.8))}}
-@media (max-height:620px){.hz-card p{display:none}}
+@media (max-height:700px){.hz-card p{display:none}}
 @media (max-width:899px) and (orientation:landscape){.hz-card{width:min(44vw,calc(62svh*.8))}.hz-card p{display:none}}
 html.lenis,html.lenis body{height:auto}.lenis:not(.lenis-autoToggle).lenis-stopped{overflow:clip}.lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain}.lenis.lenis-smooth iframe{pointer-events:none}
 .cat{position:sticky;top:0;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(140px + env(safe-area-inset-top)) var(--pad) calc(40px + env(safe-area-inset-bottom));overflow:hidden;background:var(--umber)}
@@ -486,13 +490,13 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
 
 <header class="bar" id="bar">
   <a class="logo" href="#top" aria-label="Charpai home"><img src="assets/v2/img/charpai-wordmark.png" alt="Charpai"></a>
-  <nav aria-label="Sections"><a href="#make">What we make</a><a href="#house">Where we deliver</a><a href="#process">Process</a></nav>
+  <nav aria-label="Sections"><a href="#products">What we make</a><a href="#house">Where we deliver</a><a href="#process">Process</a></nav>
   <a class="visit" href="#visit">Visit the showroom</a>
   <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menu"><span>Menu</span><i aria-hidden="true"></i></button>
 </header>
 <div class="menu" id="menu" aria-hidden="true">
   <nav class="menu-links" aria-label="Sections">
-    <a href="#make"><span class="n">01</span><span class="nm">What we make</span></a>
+    <a href="#products"><span class="n">01</span><span class="nm">What we make</span></a>
     <a href="#house"><span class="n">02</span><span class="nm">Where we deliver</span></a>
     <a href="#story"><span class="n">03</span><span class="nm">Since 1962</span></a>
     <a href="#process"><span class="n">04</span><span class="nm">How we work</span></a>
@@ -518,13 +522,14 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
     <span class="label">Making in Jodhpur since 1962</span>
     <h1>Furniture &amp; furnishing, <em>made to the room.</em></h1>
     <p class="lede">An interior house for the whole home: furniture, modular, furnishings and surfaces, drawn and made for one interior at a time.</p>
-    <div class="ctas"><a class="pill solid" href="#make">Explore what we make</a><a class="pill ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=Charpai%20Furniture%2C%20E-4%20A%2C%20next%20to%20Medipulse%20Hospital%2C%20Marudhar%20Industrial%20Area%202nd%20Phase%2C%20Basni%2C%20Jodhpur%2C%20Rajasthan%20342005"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Get directions</a></div>
+    <div class="ctas"><a class="pill solid" href="#products">Explore what we make</a><a class="pill ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=Charpai%20Furniture%2C%20E-4%20A%2C%20next%20to%20Medipulse%20Hospital%2C%20Marudhar%20Industrial%20Area%202nd%20Phase%2C%20Basni%2C%20Jodhpur%2C%20Rajasthan%20342005"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Get directions</a></div>
   </div>
   <div class="cue" aria-hidden="true"></div>
 </section>
 
 <!-- 2. WHAT WE MAKE -->
-<section class="make" id="make">
+<!-- HIDDEN 9 Dec at Purvi's ask ("we might need to bring it back"): delete the word hidden to restore -->
+<section class="make" id="make" hidden>
   <div class="head">
     <h2 class="rv">What we <em>make</em></h2>
     <div class="rv"><p class="lede">Thirteen categories under one roof, each specified or made to measure, so a whole room comes from one survey, one drawing and one team.</p><p class="fabrics">Choose from more than 55,000 fabrics for upholstery, curtains and blinds.</p></div>
@@ -535,7 +540,7 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
 
 <!-- 3. CATEGORY PAGES -->
 <div id="cats"><section class="hz" id="products" aria-label="What we make">
-  <div class="hz-head"><span class="label">Browse all thirteen</span><span class="hz-side"><span class="hz-count" aria-hidden="true"><b>01</b> / 13</span><button class="hz-btn" data-go="-1" aria-label="Previous product"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><button class="hz-btn" data-go="1" aria-label="Next product"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button></span></div>
+  <div class="hz-head"><div class="hz-title"><h2>What we <em>make</em></h2><p class="fab">Choose from more than 55,000 fabrics for upholstery, curtains and blinds.</p></div><span class="hz-side"><span class="hz-count" aria-hidden="true"><b>01</b> / 13</span><button class="hz-btn" data-go="-1" aria-label="Previous product"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><button class="hz-btn" data-go="1" aria-label="Next product"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button></span></div>
   <div class="hz-track"><article class="hz-card" id="furniture" data-cat="furniture"><div class="ph"><video data-src-p="assets/v2/media/dining-p.mp4" muted playsinline loop preload="none" poster="assets/v2/media/dining-s.jpg?v=12" aria-hidden="true"></video></div><div class="tx"><span class="n">01</span><h3>Furniture</h3><p>Loose and fixed pieces: storage, tables, beds and seating, made on our own workshop floor.</p></div></article><article class="hz-card" id="mattress" data-cat="mattress"><div class="ph"><video data-src-p="assets/v2/media/mp-p.mp4" muted playsinline loop preload="none" poster="assets/v2/media/mp-s.jpg?v=12" aria-hidden="true"></video></div><div class="tx"><span class="n">02</span><h3>Mattress &amp; pillows</h3><p>Sleepwell mattresses and pillows, sized to the bed you have, in the firmness you choose in the showroom.</p></div></article><article class="hz-card" id="wallpaper" data-cat="wallpaper"><div class="ph"><img src="assets/v2/img/c-wallpaper.jpg?v=2" alt="Wallpaper" loading="lazy"></div><div class="tx"><span class="n">03</span><h3>Wallpaper</h3><p>Papers and panels, surveyed for flatness before ordering, hung by our own team.</p></div></article><article class="hz-card" id="bedbath" data-cat="bedbath"><div class="ph"><video data-src-p="assets/v2/media/bed-p.mp4" muted playsinline loop preload="none" poster="assets/v2/media/bed-s.jpg?v=12" aria-hidden="true"></video></div><div class="tx"><span class="n">04</span><h3>Bed &amp; bath</h3><p>Sheets, quilts, cushions and towels, picked to go with the bed and the bath.</p></div></article><article class="hz-card" id="sofa" data-cat="sofa"><div class="ph"><video data-src-p="assets/v2/media/gsofa-p.mp4" muted playsinline loop preload="none" poster="assets/v2/media/gsofa-s.jpg?v=12" aria-hidden="true"></video></div><div class="tx"><span class="n">05</span><h3>Sofa</h3><p>Fabric or leather, with fill and stitch chosen for how you sit.</p></div></article><article class="hz-card" id="kitchen" data-cat="kitchen"><div class="ph"><video data-src-p="assets/v2/media/kitchen-p.mp4" muted playsinline loop preload="none" poster="assets/v2/media/kitchen-s.jpg?v=12" aria-hidden="true"></video></div><div class="tx"><span class="n">06</span><h3>Modular kitchen</h3><p>Kitchens planned to the wall as built: corner pull-outs, soft-close drawers and the counter you choose.</p></div></article><article class="hz-card" id="blinds" data-cat="blinds"><div class="ph"><img src="assets/v2/img/c-blinds.jpg" alt="Blinds" loading="lazy"></div><div class="tx"><span class="n">07</span><h3>Blinds</h3><p>Blinds for every window, manual or motorised, with custom designs on any blind type.</p></div></article><article class="hz-card" id="windows" data-cat="windows"><div class="ph"><img src="assets/v2/img/c-windows-p.jpg" alt="System windows &amp; doors" loading="lazy"></div><div class="tx"><span class="n">08</span><h3>System windows &amp; doors</h3><p>Slim-frame sliding and casement systems by Vitrum, measured and fitted by our team.</p></div></article><article class="hz-card" id="wardrobes" data-cat="wardrobes"><div class="ph"><video data-src-p="assets/v2/media/modular-p.mp4" muted playsinline loop preload="none" poster="assets/v2/media/modular-s.jpg?v=12" aria-hidden="true"></video></div><div class="tx"><span class="n">09</span><h3>Modular wardrobes &amp; cabinets</h3><p>Wardrobes and storage planned to the wall as built, with the drawers, organisers and pull-outs fitted inside.</p></div></article><article class="hz-card" id="flooring" data-cat="flooring"><div class="ph"><img src="assets/v2/img/c-flooring.jpg" alt="Wooden flooring" loading="lazy"></div><div class="tx"><span class="n">10</span><h3>Wooden flooring</h3><p>Laid with skirting or beading, as the room asks.</p></div></article><article class="hz-card" id="curtain" data-cat="curtain"><div class="ph"><video data-src-p="assets/v2/media/curtain-p.mp4" muted playsinline loop preload="none" poster="assets/v2/media/curtain-s.jpg?v=12" aria-hidden="true"></video></div><div class="tx"><span class="n">11</span><h3>Curtain</h3><p>Sheers, drapes and linings in hundreds of fabrics, stitched to your window, with tracks detailed early.</p></div></article><article class="hz-card" id="rugs" data-cat="rugs"><div class="ph"><img src="assets/v2/img/c-rugs.jpg" alt="Carpet &amp; rugs" loading="lazy"></div><div class="tx"><span class="n">12</span><h3>Carpet &amp; rugs</h3><p>Rugs for under the table, carpets for the whole floor, matched to the sofa.</p></div></article><article class="hz-card" id="planters" data-cat="planters"><div class="ph"><video data-src-p="assets/v2/media/planters-p.mp4" muted playsinline loop preload="none" poster="assets/v2/media/planters-s.jpg?v=12" aria-hidden="true"></video></div><div class="tx"><span class="n">13</span><h3>Artificial planters &amp; grass</h3><p>The finishing layer: planters and grass that stay green through a Jodhpur summer.</p></div></article></div>
   <div class="hz-foot"><div class="hz-bar"><i></i></div></div>
 </section></div>
@@ -613,7 +618,7 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
   <div class="sf-info">
     <div class="rv"><span class="k">Visit</span><p>E-4 A, next to Medipulse Hospital, Marudhar Industrial Area 2nd Phase, Basni, Jodhpur 342005</p><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=Charpai%20Furniture%2C%20E-4%20A%2C%20next%20to%20Medipulse%20Hospital%2C%20Marudhar%20Industrial%20Area%202nd%20Phase%2C%20Basni%2C%20Jodhpur%2C%20Rajasthan%20342005">Get directions</a></div>
     <div class="rv"><span class="k">Talk to us</span><p><a href="tel:+919799170170">Call 97991 70170</a><br><a data-wa="hello">WhatsApp 99827 89789</a></p></div>
-    <div class="rv"><span class="k">On this page</span><p><a href="#make">What we make</a><br><a href="#house">Where we deliver</a><br><a href="#process">Process</a><br><a href="#visit">Visit the showroom</a></p></div>
+    <div class="rv"><span class="k">On this page</span><p><a href="#products">What we make</a><br><a href="#house">Where we deliver</a><br><a href="#process">Process</a><br><a href="#visit">Visit the showroom</a></p></div>
   </div>
   <div class="sf-mark" aria-hidden="true"><img src="assets/v2/img/charpai-wordmark.png" alt=""></div>
   <div class="sf-bot"><span>© 2026 Charpai. A unit of Tatiya Industries, Jodhpur.</span><a href="#top">Back to top</a></div>
@@ -669,7 +674,7 @@ document.getElementById('list').innerHTML=CATS.map((c,k)=>`<a href="#${c.id}" da
 
 /* category pages */
 document.getElementById('cats').innerHTML=`<section class="hz" id="products" aria-label="What we make">
-  <div class="hz-head"><span class="label">Browse all thirteen</span><span class="hz-side"><span class="hz-count" aria-hidden="true"><b>01</b> / ${CATS.length}</span><button class="hz-btn" data-go="-1" aria-label="Previous product"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><button class="hz-btn" data-go="1" aria-label="Next product"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button></span></div>
+  <div class="hz-head"><div class="hz-title"><h2>What we <em>make</em></h2><p class="fab">Choose from more than 55,000 fabrics for upholstery, curtains and blinds.</p></div><span class="hz-side"><span class="hz-count" aria-hidden="true"><b>01</b> / ${CATS.length}</span><button class="hz-btn" data-go="-1" aria-label="Previous product"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><button class="hz-btn" data-go="1" aria-label="Next product"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button></span></div>
   <div class="hz-track">${CATS.map((c,k)=>{
     const media=c.v?`<video data-src-p="assets/v2/media/${c.v}-p.mp4" muted playsinline loop preload="none" poster="assets/v2/media/${c.v}-s.jpg?v=12" aria-hidden="true"></video>`:`<img src="assets/v2/img/${c.i}.jpg${c.q?'?v='+c.q:''}" alt="${esc(c.n)}" loading="lazy">`;
     return `<article class="hz-card" id="${c.id}" data-cat="${c.id}"><div class="ph">${media}</div><div class="tx"><span class="n">${pad(k+1)}</span><h3>${esc(c.n)}</h3><p>${c.d}</p></div></article>`}).join('')}</div>
@@ -682,7 +687,7 @@ document.getElementById('tl').innerHTML=HIST.map(([y,h,t])=>`<div><b>${y}</b><sp
 const NET=navigator.connection||{},SLOW=!!NET.saveData||/(^|-)2g$/.test(NET.effectiveType||''),MID=SLOW||NET.effectiveType==='3g'||(NET.downlink>0&&NET.downlink<3);
 // -s 720 portrait (phones), -p 1080 portrait (tablets, split pages on laptops), -m 1280 wide (most laptops), -l 1920 wide (big screens)
 function cut(v){const paper=v.closest('.cat.paper'),dpr=Math.min(devicePixelRatio||1,3);
-  if(v.closest('.hz-card'))return(!MID&&innerWidth>=600&&dpr>1.5)?'p':'s';   // product cards are portrait
+  if(v.closest('.hz-card'))return's';   // product cards: the light 720p portrait cut is plenty at card size, and decodes easily
   if(wide()&&!paper)return(!MID&&innerWidth*dpr>2000)?'l':'m';
   return(!MID&&(paper?innerWidth>=900:innerWidth>=600)&&innerWidth*dpr>1300)?'p':'s'}
 function pickSrc(v){const base=v.dataset.srcP.replace('-p.mp4',''),c=cut(v),s=`${base}-${c}.mp4`;
@@ -823,17 +828,17 @@ if(!TOUCH&&!RM&&window.Lenis){
   lenis.on('scroll',ScrollTrigger.update);gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0)}
 const hz=document.querySelector('.hz'),track=hz.querySelector('.hz-track'),hzBar=hz.querySelector('.hz-bar i'),hzCnt=hz.querySelector('.hz-count b'),
   btns=[...hz.querySelectorAll('.hz-btn')];
-const DRIVE=!TOUCH&&innerWidth>=900;   // laptops: scroll drives the row; phones and tablets: swipe it
-hz.classList.add(DRIVE?'drive':'swipe');hz.querySelector('.label').textContent=DRIVE?'Scroll to browse all thirteen':'Swipe to browse all thirteen';
+const DRIVE=true;   // every screen: scrolling the page slides the row (9 Dec, her choice). The swipe-row code below stays as a fallback.
+hz.classList.add(DRIVE?'drive':'swipe');
 let cur=0,hzST=null;
 function show(i,p){cur=i;hzCnt.textContent=pad(i+1);hzBar.style.transform=`scaleX(${p.toFixed(4)})`;btns[0].disabled=i<=0;btns[1].disabled=i>=N-1}
 if(DRIVE){
   const dist=()=>Math.max(0,track.scrollWidth-innerWidth);
   const tw=gsap.to(track,{x:()=>-dist(),ease:'none'});
-  hzST=ScrollTrigger.create({trigger:hz,start:'top top',end:()=>'+='+Math.round(dist()*1.1),pin:true,anticipatePin:1,animation:tw,scrub:1,invalidateOnRefresh:true,
+  hzST=ScrollTrigger.create({trigger:hz,start:'top top',end:()=>'+='+Math.round(dist()*1.1),pin:true,anticipatePin:1,animation:tw,scrub:TOUCH?.6:1,invalidateOnRefresh:true,
     onUpdate:s=>show(Math.min(N-1,Math.round(s.progress*(N-1))),s.progress)});
   // each photo drifts a little inside its frame as it crosses the screen
-  cardEls.forEach(c=>gsap.fromTo(c.querySelector('.ph>*'),{xPercent:-5},{xPercent:5,ease:'none',scrollTrigger:{trigger:c,containerAnimation:tw,start:'left right',end:'right left',scrub:true}}));
+  cardEls.forEach(c=>c.querySelector('.ph>img')&&gsap.fromTo(c.querySelector('.ph>img'),{xPercent:-5},{xPercent:5,ease:'none',scrollTrigger:{trigger:c,containerAnimation:tw,start:'left right',end:'right left',scrub:true}}));
 }else{
   let r=0;track.addEventListener('scroll',()=>{cancelAnimationFrame(r);r=requestAnimationFrame(()=>{const max=Math.max(1,track.scrollWidth-track.clientWidth),x=track.scrollLeft;
     let i=0,b=1e9;cardEls.forEach((c,k)=>{const d=Math.abs(c.offsetLeft-track.firstElementChild.offsetLeft-x);if(d<b){b=d;i=k}});show(i,x/max)})},{passive:true});
@@ -848,14 +853,20 @@ function goCard(i,fromLink){i=Math.max(0,Math.min(N-1,i));const c=cardEls[i];
     if(fromLink)scrollTo({top:hz.getBoundingClientRect().top+scrollY-56,behavior:'smooth'});
     track.scrollTo({left,behavior:'smooth'})}}
 btns.forEach(b=>b.addEventListener('click',()=>goCard(cur+ +b.dataset.go)));
-/* the video of every card that is mostly in view plays; the next few get ready */
-const cio=new IntersectionObserver(es=>es.forEach(e=>{const on=e.intersectionRatio>=.55;on?playing.add(e.target):playing.delete(e.target);playCard(e.target,on)}),{threshold:[0,.55]});
-const pio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){prepCard(e.target);pio.unobserve(e.target)}}),DRIVE?{rootMargin:'0px 60% 0px 60%'}:{root:track,rootMargin:'0px 100% 0px 100%'});
-cardEls.forEach(c=>{cio.observe(c);pio.observe(c)});
+/* ONE video plays at a time: the card nearest the middle of the screen. The next two are loaded ahead. */
+const vis=new Set();let onCard=null,pickQ=0;
+function pickPlaying(){pickQ=0;const mid=innerWidth/2;let best=null,bd=1e9;
+  vis.forEach(c=>{const r=c.getBoundingClientRect(),d=Math.abs(r.left+r.width/2-mid);if(d<bd){bd=d;best=c}});
+  if(best===onCard)return;if(onCard){playing.delete(onCard);playCard(onCard,false)}onCard=best;
+  if(best){playing.add(best);playCard(best,true);const k=cardEls.indexOf(best);[k+1,k+2,k-1].forEach(j=>cardEls[j]&&prepCard(cardEls[j]))}}
+const queuePick=()=>{if(!pickQ)pickQ=requestAnimationFrame(pickPlaying)};
+const cio=new IntersectionObserver(es=>{es.forEach(e=>e.intersectionRatio>=.5?vis.add(e.target):vis.delete(e.target));queuePick()},{threshold:[0,.5]});
+cardEls.forEach(c=>cio.observe(c));
+addEventListener('scroll',queuePick,{passive:true});track.addEventListener('scroll',queuePick,{passive:true});
 /* links to a product (the list, the footer) open that card; other # links glide to their section */
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;const id=a.getAttribute('href').slice(1);
   const i=CATS.findIndex(c=>c.id===id);
-  if(i>=0){e.preventDefault();goCard(i,true);return}
+  if(i>=0||id==='products'){e.preventDefault();goCard(Math.max(0,i),true);return}
   const el=id&&document.getElementById(id);if(!el)return;e.preventDefault();const y=id==='top'?0:el.getBoundingClientRect().top+scrollY-70;
   window.__lenis?__lenis.scrollTo(y,{duration:1.4}):scrollTo({top:y,behavior:'smooth'})});
 ScrollTrigger.addEventListener('refresh',()=>{measureAll();frame()});
