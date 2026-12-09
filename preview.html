@@ -594,13 +594,9 @@ window.__H=(function(){var V=document.createElement('video'),mse=!!(window.Media
   v.poster='assets/v2/media/hero-'+(wide?'m':c)+'.jpg?v=12';
   window.__heroGo=new Promise(function(r){v.addEventListener('playing',r,{once:true});setTimeout(r,3500)});
   var nc=navigator.connection||{};if(nc.saveData||/(^|-)2g$/.test(nc.effectiveType||''))return;   // stills only
-  var key='hero-'+(wide?'l':'p'),url='assets/v2/media/hls/'+key+'/master.m3u8?v=13',mp4='assets/v2/media/hero-'+c+'.mp4?v=12';
-  v.dataset.cur='hls:'+key;v.preload='auto';v._wantPlay=true;
-  if(__H.native){v.src=url;v.play().catch(function(){});return}
-  __H.ready.then(function(H){if(!H){v.src=mp4;v.play().catch(function(){});return}
-    var h=new H({capLevelToPlayerSize:true,startLevel:-1,abrEwmaDefaultEstimate:1500000,startFragPrefetch:true,maxBufferLength:30});
-    h.on(H.Events.ERROR,function(e,d){if(d.fatal){h.destroy();v._hls=null;v.src=mp4;v.play().catch(function(){})}});
-    h.loadSource(url);h.attachMedia(v);v._hls=h;v.play().catch(function(){})})})();</script>
+  // the hero is a plain file, requested now: measured faster to first motion than streaming (no player or playlists to fetch first)
+  if(nc.effectiveType==='3g'||(nc.downlink>0&&nc.downlink<1))c=wide?'m':'s';
+  var mp4='assets/v2/media/hero-'+c+'.mp4?v=12';v.dataset.cur=mp4.replace('?v=12','');v.preload='auto';v._wantPlay=true;v.src=mp4;v.play().catch(function(){})})();</script>
 
   <div class="scrim"></div>
   <div class="block" aria-hidden="true"></div>
@@ -786,8 +782,8 @@ function cut(v){const paper=v.closest('.cat.paper'),dpr=Math.min(devicePixelRati
    Each video is cut into 2 s pieces at three qualities (assets/v2/media/hls/<name>-<p|l>/, made by make_hls.py). Playback starts on a
    light piece, so motion begins within about a second, then climbs to the full 1080p as soon as the connection allows; it never
    fetches more pixels than the frame can show. Videos that are coming up load only their first seconds. */
-const HLS_SET=new Set(['dining-p','mp-p','bed-p','gsofa-p','kitchen-p','modular-p','curtain-p','planters-p','hero-p','workshop-p','hero-l','workshop-l']);
-const HLS_CFG={capLevelToPlayerSize:true,startLevel:-1,abrEwmaDefaultEstimate:1500000,startFragPrefetch:true,maxBufferLength:4,maxMaxBufferLength:40,backBufferLength:10};
+const HLS_SET=new Set(['dining-p','mp-p','bed-p','gsofa-p','kitchen-p','modular-p','curtain-p','planters-p','workshop-p','workshop-l']);   // the hero is a plain file (see the boot script)
+const HLS_CFG={capLevelToPlayerSize:true,startLevel:-1,abrEwmaDefaultEstimate:1500000,startFragPrefetch:true,maxBufferLength:2,maxMaxBufferLength:40,backBufferLength:10};
 function pickSrc(v){const base=v.dataset.srcP.replace('-p.mp4',''),name=base.split('/').pop(),c=cut(v),o=(c==='l'||c==='m')?'l':'p',key=name+'-'+o;
   const s=`${base}-${c}.mp4`,id=HLS_SET.has(key)&&!SLOW?'hls:'+key:s;
   if(v.dataset.cur===id)return;v.dataset.cur=id;v.poster=`${base}-${c==='l'||c==='m'?'m':c==='p'?'p':'s'}.jpg?v=12`;
@@ -796,12 +792,12 @@ function pickSrc(v){const base=v.dataset.srcP.replace('-p.mp4',''),name=base.spl
   const url=`assets/v2/media/hls/${key}/master.m3u8?v=13`;
   if(__H.native){v.src=url;return}
   __H.ready.then(H=>{if(v.dataset.cur!==id)return;if(!H){v.src=s+'?v=12';return}
-    if(v._hls)v._hls.destroy();const h=new H(Object.assign({},HLS_CFG,{maxBufferLength:v.preload==='auto'?30:4}));
+    if(v._hls)v._hls.destroy();const h=new H(Object.assign({},HLS_CFG,{maxBufferLength:v.preload==='auto'?30:2}));
     h.on(H.Events.ERROR,(e,d)=>{if(d.fatal){h.destroy();v._hls=null;v.src=s+'?v=12';v.play().catch(()=>{})}});   // any fatal stream error: fall back to the mp4
     h.loadSource(url);h.attachMedia(v);v._hls=h;if(v._wantPlay)v.play().catch(()=>{})})}
 /* a video that is on screen buffers ahead fully; one that is only coming up keeps just its first seconds */
-function bufferFull(v,full){v.preload=full?'auto':'metadata';if(v._hls)v._hls.config.maxBufferLength=full?30:4}
-const heroV=document.querySelector('.hero video');heroV.preload='auto';heroV._wantPlay=true;pickSrc(heroV);heroV.play().catch(()=>{});
+function bufferFull(v,full){v.preload=full?'auto':'metadata';if(v._hls){v._hls.config.maxBufferLength=full?30:2;full?v._hls.startLoad(-1):v._hls.stopLoad()}}
+const heroV=document.querySelector('.hero video');if(!heroV.dataset.cur)pickSrc(heroV);heroV.play().catch(()=>{});
 /* product cards: a card's video plays while most of the card is in view, and is paused otherwise */
 const cardEls=[...document.querySelectorAll('.hz-card')];const playing=new Set();let heroOn=true;
 /* a card that is coming up: its poster frame and the video's first few seconds only, so photos and posters are never stuck behind whole videos */
@@ -813,7 +809,10 @@ document.querySelectorAll('video').forEach(v=>v.addEventListener('canplay',()=>{
 ['touchstart','click','keydown'].forEach(t=>addEventListener(t,resume,{passive:true}));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)resume()});
 function updatePlayback(){const vh=innerHeight;
-  const h=scrollY<vh*.9;if(h!==heroOn){heroOn=h;h?heroV.play().catch(()=>{}):heroV.pause()}}
+  const h=scrollY<vh*.9;if(h!==heroOn){heroOn=h;h?heroBack():heroAway()}}
+/* the hero's file stops downloading once you have scrolled past it (so the products get the connection), and picks up where it was if you come back */
+function heroAway(){heroV.pause();const b=heroV.buffered;if(heroV.src&&heroV.duration&&!(b.length&&b.end(b.length-1)>=heroV.duration-.5)){heroV._t=heroV.currentTime;heroV.removeAttribute('src');heroV.load();heroV._cut=1}}
+function heroBack(){if(heroV._cut){heroV._cut=0;heroV.src=heroV.dataset.cur+'?v=12';try{heroV.currentTime=heroV._t||0}catch(e){}}heroV.play().catch(()=>{})}
 addEventListener('resize',()=>{pickSrc(heroV)});
 
 /* grids */
