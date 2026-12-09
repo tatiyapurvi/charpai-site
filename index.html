@@ -470,7 +470,8 @@ html.reels-on{scroll-snap-type:y mandatory}
 
 /* ---------- WHO WE ARE (10 Dec): between the hero and the products, in plain words. Three editorial layouts for her to choose:
    a = manifesto, b = magazine spread (workshop photo), c = a printed page with a drop cap. The live site keeps one. ---------- */
-.who{position:relative;overflow:hidden;background:var(--stone);color:var(--ink);padding:clamp(88px,15svh,170px) var(--pad)}
+.who{position:relative;overflow:hidden;background:var(--stone);color:var(--ink);min-height:100vh;display:flex;align-items:center;padding:clamp(88px,12svh,140px) var(--pad)}
+.who .wrap{width:100%}
 .who .grid i{background:var(--line-d)}.who .grid b::before,.who .grid b::after{background:var(--ink)}
 .who .k{display:block;font:italic 400 18px var(--serif);color:var(--or);margin-bottom:18px}
 .who h2{font:300 clamp(38px,5.2vw,84px)/1.02 var(--sans);letter-spacing:-.03em;text-wrap:balance}
@@ -614,11 +615,11 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
     <figure class="pic rv" data-only="b"><img src="assets/v2/media/workshop-p.jpg?v=11" alt="Carving a teak cabinet in the Charpai workshop, Jodhpur" loading="lazy"><figcaption>Our workshop, Jodhpur</figcaption></figure>
     <div class="txt">
       <span class="k rv">Who we are</span>
-      <h2 class="rv">A family of makers <em>from Jodhpur.</em></h2>
+      <h2 class="rv">Makers of furniture, <em>in Jodhpur since 1962.</em></h2>
       <div data-only="c"><div class="rule"></div></div>
       <div class="body rv">
         <div>
-          <p>Charpai is a family-run furniture and furnishing store in Jodhpur, making furniture since 1962. We help with the whole home: furniture, kitchens, wardrobes, curtains, blinds, flooring and more. We measure your space, make what you need in our own workshop, and fit it with our own team.</p>
+          <p>Charpai is a furniture and furnishing store in Jodhpur. We help with the whole home: furniture, kitchens, wardrobes, curtains, blinds, flooring and more. We measure your space, make what you need in our own workshop, and fit it with our own team.</p>
         </div>
       </div>
     </div>
