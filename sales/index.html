@@ -7151,6 +7151,25 @@ function showVersion(c, x){
     <div class="dlg-body"><div class="paper-wrap" style="border:0">${paperHTML(x.snap.q, x.snap.house, x.snap.t, false, true)}</div></div>`, true);
   dlg._x = x;
 }
+// 10 Dec (Purvi): the daily WhatsApp report to her father links each quotation as #q/<client>/<version>, so one tap shows that exact
+// sent PDF full screen (no client page, no buttons to find). Same full-screen look as View PDF on phones; tap the page to zoom.
+function showVersionFull(c, x){
+  openDlg(`<div class="qv-top"><button class="qv-x" data-dlg="close" aria-label="Close">✕</button><span id="dlg-title">${esc(c.name)} · v${x.n} · ${rs(x.total)}</span><span style="width:36px"></span></div>
+    <div class="qv-body"><div class="qv-fit" style="margin:0 auto">${paperHTML(x.snap.q, x.snap.house, x.snap.t, false, true)}</div></div>
+    <div class="qv-dock" style="grid-template-columns:1fr"><button data-dlg="pdf" data-label="Download PDF">${DL_ICON}Download PDF</button></div>`);
+  dlg.classList.add('qv'); dlg._x = x;
+  const f = dlg.querySelector('.qv-fit'), w = f.offsetWidth, room = dlg.querySelector('.qv-body').clientWidth - 24;
+  if (w > room) { const fit = room / w; f.style.zoom = fit; f.title = 'Tap to zoom';
+    dlg.querySelector('.qv-top span[id]').insertAdjacentHTML('beforeend', '<small class="qv-hint">Tap the page to zoom</small>');
+    f.addEventListener('click', () => { const big = f.style.zoom !== String(fit); f.style.zoom = big ? fit : 1; dlg.querySelector('.qv-body').classList.toggle('qv-big', !big); }); }
+}
+async function openQLink(cid, n){   // waits for the login (up to 5 min: he may have to sign in first) and the clients
+  for (let i = 0; i < 1200 && !(PF && CL.state === 'ready' && CL.byId.has(cid)); i++) await new Promise(r => setTimeout(r, 250));
+  const c = CL.byId.get(cid); if (!c) { toast("This client isn't open for your login."); return; }
+  cpId = c.id; go('client');
+  const V = await versionsOf(c.id), x = Array.isArray(V) && (V.find(v => v.n === n) || V.find(v => v.n === c.latest) || V[0]);
+  if (x && x.snap) showVersionFull(c, x); else toast('That quotation could not be opened.');
+}
 
 // ---- the client bar above the sheet, and the "no client open" screen
 // The client bar, above everything that belongs to one client: ← Clients / name · status · saved, then the client's tabs.
@@ -8730,7 +8749,8 @@ addEventListener('popstate', async e => {
   navPop = true;
   try {
     if (h === 'clients') cfFromQuery(qs);
-    if (/^doc\/[^/]+\/./.test(h)) { const [, c1, f1] = h.split('/'); cpId = c1; go('client'); docOpenLink(c1, f1); }
+    if (/^q\/[^/]+/.test(h)) { const [, c1, n1] = h.split('/'); openQLink(c1, +n1 || 0); }
+    else if (/^doc\/[^/]+\/./.test(h)) { const [, c1, f1] = h.split('/'); cpId = c1; go('client'); docOpenLink(c1, f1); }
     else if (/^client\/./.test(h)) { const [c1, sub] = h.slice(7).split('/'); cpId = c1; hubNext = sub === 'projects'; go('client'); }
     else if (VIEWS[h] || OLD_VIEW[h]) { const v = OLD_VIEW[h] || h;
       if (shared && GATED.includes(v) && st.cid && st.cid !== state.clientId) await openClient(st.cid, v);   // that page belonged to another client
@@ -12245,15 +12265,17 @@ fillLists(); renderNote(); renderTable(); renderTotals(); renderSide();
 // 26 Oct (Purvi): "anytime the link is opened, first dashboard, similar to how other software open home pages first". The plain link
 // (or one this page doesn't know) opens Home; a link to a page (#clients, #client/…, a reload) still opens that page. Without a login Home falls back to Clients (go).
 let startTab = 'dash';
+let startQ = null;   // 10 Dec: #q/<client>/<version> = one sent quotation, full screen (daily report link)
 let startDoc = null;   // 4 Nov: #doc/<client>/<file> = a document link opened in a new tab
-try { const [h, qs] = decodeURIComponent(location.hash.slice(1)).split('?'); if (h === 'clients') cfFromQuery(qs); if (/^doc\/[^/]+\/./.test(h)) { const [, c1, f1] = h.split('/'); cpId = c1; startTab = 'client'; startDoc = [c1, f1]; } else if (/^client\/./.test(h)) { const [c1, sub] = h.slice(7).split('/'); cpId = c1; hubNext = sub === 'projects'; startTab = 'client'; } else startTab = (VIEWS[h] || OLD_VIEW[h]) ? h : 'dash'; } catch(_){}
+try { const [h, qs] = decodeURIComponent(location.hash.slice(1)).split('?'); if (h === 'clients') cfFromQuery(qs); if (/^q\/[^/]+/.test(h)) { const [, c1, n1] = h.split('/'); cpId = c1; startTab = 'client'; startQ = [c1, +n1 || 0]; } else if (/^doc\/[^/]+\/./.test(h)) { const [, c1, f1] = h.split('/'); cpId = c1; startTab = 'client'; startDoc = [c1, f1]; } else if (/^client\/./.test(h)) { const [c1, sub] = h.slice(7).split('/'); cpId = c1; hubNext = sub === 'projects'; startTab = 'client'; } else startTab = (VIEWS[h] || OLD_VIEW[h]) ? h : 'dash'; } catch(_){}
 go(startTab);
 connectPrices();
 if (startDoc) (async () => { for (let i = 0; i < 60 && !(PF && CL.state === 'ready' && CL.byId.has(startDoc[0])); i++) await new Promise(r => setTimeout(r, 250));   // wait for the login + clients
   if (CL.byId.has(startDoc[0])) { cpId = startDoc[0]; go('client'); docOpenLink(startDoc[0], startDoc[1]); } else toast("This client isn't open for your login."); })();
+if (startQ) openQLink(startQ[0], startQ[1]);
 </script>
 
 </body>
 </html>
 
-<!-- build 20261208-183513 -->
+<!-- build 20261210-162133 -->
