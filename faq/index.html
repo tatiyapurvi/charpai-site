@@ -342,6 +342,7 @@ h1,h2,h3{font-weight:400}
 .hero .copy{position:relative;z-index:5}
 /* a soft shade that travels with the words, so they read on any frame of the video */
 .hero .copy::before{content:"";position:absolute;z-index:-1;left:calc(-1*var(--pad));right:calc(-1*var(--pad));top:-14svh;bottom:calc(-40px - env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(27,22,18,0),rgba(27,22,18,.5) 32%,rgba(27,22,18,.78));pointer-events:none}
+.hero .copy::after{content:"";position:absolute;z-index:-1;left:calc(-1*var(--pad));right:calc(-1*var(--pad));top:calc(100% + 40px + env(safe-area-inset-bottom));height:60svh;background:rgba(27,22,18,.78);pointer-events:none}   /* 11 Dec: continues the shade to the hero bottom (clipped there); without it a lighter strip showed below the buttons on laptops */
 .hero .label{text-shadow:0 1px 14px rgba(0,0,0,.55)}
 .hero .label{display:block;margin-bottom:18px}
 .hero h1{font:300 min(clamp(40px,7.4vw,124px),10.5svh)/.98 var(--sans);letter-spacing:-.035em;max-width:13ch}
