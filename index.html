@@ -934,6 +934,11 @@ new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){pickSrc(herV);h
   new IntersectionObserver(es=>{H.classList.toggle('reels-on',es[0].isIntersecting&&!leaving)},{rootMargin:'-45% 0px -45% 0px'}).observe(catsEl);
   const pio=new IntersectionObserver(es=>es.forEach(e=>{if(e.intersectionRatio>=.6)bi.style.transform=`scaleX(${((catSecs.indexOf(e.target)+1)/N).toFixed(4)})`}),{threshold:[.6]});
   catSecs.forEach(c=>pio.observe(c));
+  // a menu/footer link to a section outside the products (Where we deliver, Process, Visit) turns snapping off first,
+  // otherwise the jump lands on the nearest snap point (.mats) instead of the section (11 Dec)
+  document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;
+    const t=document.getElementById(a.getAttribute('href').slice(1));if(!t||catsEl.contains(t))return;
+    leaving=true;H.classList.remove('reels-on');setTimeout(()=>{leaving=false},1200)},true);
   if(TOUCH)return;
   // laptops: a wheel scroll or trackpad swipe moves exactly one product; a trackpad's leftover momentum never skips one.
   // Leaving (above the first / below the last) switches snapping off first, so the glide out is never pulled back.
