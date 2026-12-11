@@ -942,15 +942,27 @@ new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){pickSrc(herV);h
   if(TOUCH)return;
   // laptops: a wheel scroll or trackpad swipe moves exactly one product; a trackpad's leftover momentum never skips one.
   // Leaving (above the first / below the last) switches snapping off first, so the glide out is never pulled back.
-  let busyUntil=0,lastWheel=0;
-  addEventListener('wheel',e=>{if(!H.classList.contains('reels-on')||Math.abs(e.deltaY)<2)return;const now=performance.now();
-    let k=0,best=1e9;catSecs.forEach((c,i)=>{const d=Math.abs(c.getBoundingClientRect().top);if(d<best){best=d;k=i}});
-    const to=k+Math.sign(e.deltaY);e.preventDefault();const quiet=now-lastWheel>220;lastWheel=now;
-    if(now<busyUntil||!quiet)return;busyUntil=now+800;
-    if(to<0||to>=N){leaving=true;H.classList.remove('reels-on');
+  // 11 Dec: a new swipe is accepted even while the last one's momentum is still coasting: it starts with a burst
+  // stronger than the fading tail (or after a 160 ms pause). Before, it needed 220 ms of total quiet, so a swipe made
+  // during the coast was swallowed and it took 1 to 3+ scrolls to move.
+  // How a new gesture is told apart from the last one's coasting momentum: a pause of 160 ms, or a burst that rises
+  // again after the deltas have fallen (a coasting tail only ever fades). One extra gesture made during a glide is
+  // remembered and done when the glide ends, so no scroll is lost; a tail can never skip a product.
+  let busyUntil=0,lastWheel=0,lastAbs=0,peak=0,fallen=false,cur=-1,pending=0;
+  const nearest=()=>{let k=0,best=1e9;catSecs.forEach((c,i)=>{const d=Math.abs(c.getBoundingClientRect().top);if(d<best){best=d;k=i}});return k};
+  function go(dir){const now=performance.now(),k=(cur>=0&&now<busyUntil+150)?cur:nearest(),to=k+dir;busyUntil=now+650;
+    if(to<0||to>=N){cur=-1;pending=0;leaving=true;H.classList.remove('reels-on');
       const y=to>=N?document.querySelector('.mats').getBoundingClientRect().top+scrollY:catsEl.getBoundingClientRect().top+scrollY-innerHeight*.8;
       scrollTo({top:Math.max(0,y),behavior:'smooth'});setTimeout(()=>{leaving=false},900);return}
-    scrollTo({top:catSecs[to].getBoundingClientRect().top+scrollY,behavior:'smooth'})},{passive:false});
+    cur=to;scrollTo({top:catSecs[to].getBoundingClientRect().top+scrollY,behavior:'smooth'});
+    setTimeout(()=>{if(pending&&H.classList.contains('reels-on')){const d=pending;pending=0;go(d)}},660)}
+  addEventListener('wheel',e=>{if(!H.classList.contains('reels-on')||Math.abs(e.deltaY)<2)return;e.preventDefault();
+    const now=performance.now(),abs=Math.abs(e.deltaY),dir=Math.sign(e.deltaY);
+    const fresh=now-lastWheel>160||(fallen&&abs>lastAbs*1.6&&abs>=12);lastWheel=now;lastAbs=abs;
+    if(fresh){peak=abs;fallen=false}else{peak=Math.max(peak,abs);if(abs<peak*.6)fallen=true}
+    if(!fresh)return;
+    if(now<busyUntil){pending=dir;return}
+    go(dir)},{passive:false});
 })();
 
 /* WHO WE ARE: layout chooser for the preview (?who=a|b|c); on the live page the class in the markup decides */
