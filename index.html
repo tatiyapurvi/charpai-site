@@ -111,7 +111,7 @@ h1,h2,h3{font-weight:400}
   .menu-links .n{font:italic 400 14px var(--serif);color:var(--taupe)}
   .menu-links .nm{display:block;font:400 clamp(30px,8.6vw,40px)/1.08 var(--serif);letter-spacing:-.01em;transform:translateY(110%);transition:transform .9s var(--ease)}
   .menu-open .menu-links .nm{transform:none}
-  .menu-links a:nth-child(1) .nm{transition-delay:.18s}.menu-links a:nth-child(2) .nm{transition-delay:.24s}.menu-links a:nth-child(3) .nm{transition-delay:.3s}.menu-links a:nth-child(4) .nm{transition-delay:.36s}.menu-links a:nth-child(5) .nm{transition-delay:.42s}
+  .menu-links a:nth-child(1) .nm{transition-delay:.18s}.menu-links a:nth-child(2) .nm{transition-delay:.24s}.menu-links a:nth-child(3) .nm{transition-delay:.3s}.menu-links a:nth-child(4) .nm{transition-delay:.36s}.menu-links a:nth-child(5) .nm{transition-delay:.42s}.menu-links a:nth-child(6) .nm{transition-delay:.48s}
   .menu-links a:active .nm{color:var(--or)}
   .menu-foot{position:relative;z-index:2;display:grid;gap:10px;margin-top:auto;padding-top:30px;opacity:0;transform:translateY(16px);transition:opacity .8s var(--ease) .45s,transform .9s var(--ease) .45s}
   .menu-open .menu-foot{opacity:1;transform:none}
@@ -545,7 +545,7 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
 
 <header class="bar" id="bar">
   <a class="logo" href="#top" aria-label="Charpai home"><img src="assets/v2/img/charpai-wordmark.png" alt="Charpai"></a>
-  <nav aria-label="Sections"><a href="#furniture">What we make</a><a href="#house">Where we deliver</a><a href="#process">Process</a></nav>
+  <nav aria-label="Sections"><a href="#furniture">What we make</a><a href="#house">Where we deliver</a><a href="#process">Process</a><a href="/faq/">FAQs</a></nav>
   <a class="visit" href="#visit">Visit the showroom</a>
   <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menu"><span>Menu</span><i aria-hidden="true"></i></button>
 </header>
@@ -556,6 +556,7 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
     <a href="#story"><span class="n">03</span><span class="nm">Since 1962</span></a>
     <a href="#process"><span class="n">04</span><span class="nm">How we work</span></a>
     <a href="#visit"><span class="n">05</span><span class="nm">Visit the showroom</span></a>
+    <a href="/faq/"><span class="n">06</span><span class="nm">FAQs</span></a>
   </nav>
   <div class="menu-foot">
     <span class="k">Visit us</span>
