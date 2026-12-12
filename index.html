@@ -261,8 +261,9 @@ h1,h2,h3{font-weight:400}
 
 
 /* ---------- 5. reach: India map ---------- */
-.reach{position:relative;height:340svh;background:var(--ink)}
-@media (max-width:899px){.reach{height:auto}.reach .pin{position:relative;height:100svh}}
+.reach{position:relative;height:auto;background:var(--ink)}
+@media (max-width:899px){.reach .pin{height:100svh}}
+.reach .pin{position:relative}
 .reach .pin{position:sticky;top:0;height:100svh;min-height:640px;overflow:hidden;display:grid;grid-template-rows:auto 1fr;padding:calc(84px + env(safe-area-inset-top)) var(--pad) calc(90px + env(safe-area-inset-bottom));gap:10px}
 .reach .pin::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 62% 55%,rgba(233,115,2,.10),transparent 70%);pointer-events:none}
 .reach h2{font:300 clamp(34px,4.6vw,76px)/1 var(--sans);letter-spacing:-.03em;margin-top:10px}
@@ -329,8 +330,8 @@ h1,h2,h3{font-weight:400}
 .ptitle .w>span{display:inline-block;transform:translateY(105%);transition:transform 1.2s var(--ease)}
 .ptitle .w:nth-child(2)>span{transition-delay:.12s}
 .proc.lit .ptitle .w>span{transform:none}
-.steps{position:relative;transform:translateY(calc(var(--p,.5) * -6svh))}
-.pline{position:absolute;left:0;top:0;width:2px;height:100%;background:var(--or);transform-origin:top;transform:scaleY(var(--q,0));z-index:1}
+.steps{position:relative}
+.pline{position:absolute;left:0;top:0;width:2px;height:100%;background:var(--or);transform-origin:top;transform:scaleY(var(--q,0));z-index:1;transition:transform 2.8s cubic-bezier(.5,0,.25,1)}
 .step{position:relative;opacity:.28;transform:translateY(18px);transition:opacity .8s var(--ease),transform .9s var(--ease)}
 .step.on{opacity:1;transform:none}
 .step b{transition:transform .6s cubic-bezier(.3,1.6,.5,1)}
@@ -363,6 +364,7 @@ h1,h2,h3{font-weight:400}
 .btns .call{background:var(--paper);color:var(--ink)}
 @media (min-width:900px){.visit .wrap{grid-template-columns:1fr 1fr;align-items:center;gap:6vw}.btns{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}.btns .dir{grid-column:1/-1}}
 .pill{white-space:nowrap}
+.addr-more{margin-top:18px;font-size:17px;color:var(--soft)}.addr-more a{text-decoration:underline;text-decoration-color:rgba(233,115,2,.7);text-underline-offset:4px}
 .foot{padding:56px var(--pad) 0;display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;color:var(--soft);font-size:14px}
 .foot img{width:170px;filter:brightness(0) invert(1)}
 
@@ -429,6 +431,48 @@ h1,h2,h3{font-weight:400}
   .reach .nums div:nth-child(n){padding:12px 12px;border-right:1px solid var(--line)}
   .visit .pic{aspect-ratio:16/10}
 }
+
+/* ---------- 8. enquiry form (12 Dec) ---------- */
+.enq{position:relative;background:var(--paper);color:var(--ink);padding:14svh var(--pad)}
+.enq .wrap{display:grid;gap:44px;max-width:1280px;margin:0 auto}
+.enq .label{color:#6B5D50}
+.enq h2{font:300 clamp(36px,4.6vw,72px)/1 var(--sans);letter-spacing:-.03em;margin-top:12px}
+.enq h2 em{font:italic 400 1.04em var(--serif)}
+.enq .lede{color:#4B4038;margin-top:20px}
+.enq .alt{margin-top:26px;font-size:17px;color:#4B4038}
+.enq .alt a{color:var(--ink);text-decoration:underline;text-decoration-color:rgba(233,115,2,.6);text-underline-offset:4px}
+.ef{display:grid;gap:18px}
+.ef .two{display:grid;gap:18px}
+.ef label{display:grid;gap:8px;font:500 14px/1.3 var(--sans);letter-spacing:.02em;color:#4B4038}
+.ef label i{font-style:normal;font-weight:400;color:#8E7F70}
+.ef input,.ef textarea{width:100%;font:400 17px/1.4 var(--sans);color:var(--ink);background:#fff;border:1px solid var(--line-d);border-radius:14px;padding:15px 16px;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none;appearance:none}
+.ef textarea{min-height:120px;resize:vertical}
+.ef input:focus,.ef textarea:focus{outline:none;border-color:var(--or);box-shadow:0 0 0 3px rgba(233,115,2,.16)}
+.ef input::placeholder,.ef textarea::placeholder{color:#A99B8C}
+.ef .bad input{border-color:#B3261E}
+.ef .err{display:none;font-weight:400;font-size:14px;color:#B3261E}
+.ef .bad .err{display:block}
+.ef fieldset{border:0;display:grid;gap:10px}
+.ef legend{font:500 14px/1.3 var(--sans);letter-spacing:.02em;color:#4B4038;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:block;cursor:pointer}
+.chips input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.chips span{display:inline-block;font:400 15px/1 var(--sans);color:var(--ink);padding:11px 15px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1px var(--line-d);transition:background .2s,color .2s,box-shadow .2s}
+.chips input:checked+span{background:var(--ink);color:var(--paper);box-shadow:none}
+.chips input:focus-visible+span{outline:2px solid var(--or);outline-offset:2px}
+.ef .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.ef button{justify-self:start;border:0;cursor:pointer;height:56px;padding:0 34px}
+.ef button[disabled]{opacity:.6;cursor:wait}
+.ef .note{font-size:14px;color:#8E7F70}
+.ef .fail{display:none;font-size:15px;color:#B3261E}
+.ef.failed .fail{display:block}
+.ef-done{display:none;align-content:start;gap:16px;padding:36px;border-radius:22px;background:#fff;box-shadow:inset 0 0 0 1px var(--line-d)}
+.ef-done h3{font:400 clamp(28px,2.6vw,38px)/1.15 var(--serif)}
+.ef-done p{color:#4B4038;max-width:44ch}
+.ef-done .pill{justify-self:start;margin-top:6px}
+.enq.sent .ef{display:none}.enq.sent .ef-done{display:grid}
+@media (min-width:700px){.ef .two{grid-template-columns:1fr 1fr}}
+@media (min-width:1000px){.enq .wrap{grid-template-columns:.8fr 1.2fr;gap:7vw;align-items:start}.enq .intro{position:sticky;top:120px}}
 
 /* ---------- the opening (while the page loads) ----------
    Ink screen, the brand's hairline grid draws itself, the wordmark rises, an orange counter follows the real
@@ -738,13 +782,49 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
   <div class="wrap">
     <div class="pic rv"><img src="assets/v2/img/visit.jpg" alt="Dining table and upholstered chairs set in the Charpai courtyard" loading="lazy"></div>
     <div class="rv">
-      <h2>Come and judge the <em>finish yourself.</em></h2>
+      <h2>Experience the <em>finish.</em></h2>
       <p class="lede">Open a drawer, run a hand along a polish, sit in something long enough to know. Bring a plan if you have one.</p>
       <p class="addr">E-4 A, next to Medipulse Hospital,<br>Marudhar Industrial Area 2nd Phase, Basni, Jodhpur 342005<small>Open Monday to Saturday, 10 am to 8 pm. Walk in any time, or message us first and we'll have the room ready for you.</small></p>
       <div class="btns">
         <a class="pill solid" data-wa="visit"><svg aria-hidden="true"><use href="#i-wa"/></svg>Book a visit on WhatsApp</a>
         <a class="pill call" href="tel:+919799170170"><svg aria-hidden="true"><use href="#i-call"/></svg>Call 97991 70170</a>
         <a class="pill ghost dir" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=Charpai%20Furniture%2C%20E-4%20A%2C%20next%20to%20Medipulse%20Hospital%2C%20Marudhar%20Industrial%20Area%202nd%20Phase%2C%20Basni%2C%20Jodhpur%2C%20Rajasthan%20342005">Get directions</a>
+      </div>
+      <p class="addr-more"><a href="#enquire">Or send us an enquiry &rarr;</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- 8. ENQUIRY (12 Dec): saved to the Google Form "Charpai website enquiries" (Purvi's Drive, email on each one) -->
+<section class="enq" id="enquire">
+  <div class="wrap">
+    <div class="intro rv">
+      <span class="label">Send an enquiry</span>
+      <h2>Tell us about <em>your room.</em></h2>
+      <p class="lede">Leave your number and what you are planning. Someone from the showroom will call you back.</p>
+      <p class="alt">In a hurry? <a href="tel:+919799170170">Call 97991 70170</a> or <a data-wa="hello">WhatsApp us</a>.</p>
+    </div>
+    <div class="rv">
+      <form class="ef" id="enqForm" novalidate>
+        <div class="two">
+          <label id="fName">Your name<input name="name" autocomplete="name" required maxlength="80" placeholder="Full name"><span class="err">Please tell us your name.</span></label>
+          <label id="fPhone">Phone / WhatsApp<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" placeholder="10-digit mobile number"><span class="err">Please enter a 10-digit mobile number.</span></label>
+        </div>
+        <div class="two">
+          <label id="fEmail"><span>Email <i>(optional)</i></span><input name="email" type="email" autocomplete="email" maxlength="120" placeholder="you@example.com"><span class="err">This email doesn't look right.</span></label>
+          <label><span>City or area <i>(optional)</i></span><input name="city" autocomplete="address-level2" maxlength="80" placeholder="e.g. Shastri Nagar, Jodhpur"></label>
+        </div>
+        <fieldset><legend>What are you looking for? <i style="font-style:normal;font-weight:400;color:#8E7F70">(pick any)</i></legend><div class="chips"><label><input type="checkbox" name="need" value="Furniture"><span>Furniture</span></label><label><input type="checkbox" name="need" value="Sofa"><span>Sofa</span></label><label><input type="checkbox" name="need" value="Modular kitchen"><span>Modular kitchen</span></label><label><input type="checkbox" name="need" value="Wardrobes"><span>Wardrobes</span></label><label><input type="checkbox" name="need" value="Mattress"><span>Mattress</span></label><label><input type="checkbox" name="need" value="Curtains"><span>Curtains</span></label><label><input type="checkbox" name="need" value="Blinds"><span>Blinds</span></label><label><input type="checkbox" name="need" value="Wallpaper"><span>Wallpaper</span></label><label><input type="checkbox" name="need" value="Wooden flooring"><span>Wooden flooring</span></label><label><input type="checkbox" name="need" value="Carpet & rugs"><span>Carpet &amp; rugs</span></label><label><input type="checkbox" name="need" value="Bed & bath"><span>Bed &amp; bath</span></label><label><input type="checkbox" name="need" value="Windows & doors"><span>Windows &amp; doors</span></label><label><input type="checkbox" name="need" value="Whole home"><span>Whole home</span></label></div></fieldset>
+        <label><span>Your requirement <i>(optional)</i></span><textarea name="msg" maxlength="2000" placeholder="The room, rough sizes, when you need it, anything that helps."></textarea></label>
+        <label class="hp" aria-hidden="true">Company<input name="company" tabindex="-1" autocomplete="off"></label>
+        <button class="pill solid" type="submit">Send enquiry</button>
+        <p class="fail" role="alert">That didn't go through. Please check your internet and try again, or WhatsApp us on 99827 89789.</p>
+        <p class="note">We use your details only to reply to this enquiry.</p>
+      </form>
+      <div class="ef-done" role="status" aria-live="polite">
+        <h3>Thank you<span id="doneName"></span>.</h3>
+        <p>We have your enquiry. Someone from the showroom will call you on <b id="donePhone"></b>.</p>
+        <a class="pill solid" id="doneWa" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-wa"/></svg>Also send it on WhatsApp</a>
       </div>
     </div>
   </div>
@@ -759,7 +839,7 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
   <div class="sf-info">
     <div class="rv"><span class="k">Visit</span><p>E-4 A, next to Medipulse Hospital, Marudhar Industrial Area 2nd Phase, Basni, Jodhpur 342005</p><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=Charpai%20Furniture%2C%20E-4%20A%2C%20next%20to%20Medipulse%20Hospital%2C%20Marudhar%20Industrial%20Area%202nd%20Phase%2C%20Basni%2C%20Jodhpur%2C%20Rajasthan%20342005">Get directions</a></div>
     <div class="rv"><span class="k">Talk to us</span><p><a href="tel:+919799170170">Call 97991 70170</a><br><a data-wa="hello">WhatsApp 99827 89789</a><br><a href="https://www.instagram.com/charpai.co.in/" target="_blank" rel="noopener me">Instagram @charpai.co.in</a></p></div>
-    <div class="rv"><span class="k">On this page</span><p><a href="#furniture">What we make</a><br><a href="#house">Where we deliver</a><br><a href="#process">Process</a><br><a href="#visit">Visit the showroom</a><br><a href="/faq/">FAQs</a><br><a href="/awards/">Awards</a></p></div>
+    <div class="rv"><span class="k">On this page</span><p><a href="#furniture">What we make</a><br><a href="#house">Where we deliver</a><br><a href="#process">Process</a><br><a href="#visit">Visit the showroom</a><br><a href="#enquire">Send an enquiry</a><br><a href="/faq/">FAQs</a><br><a href="/awards/">Awards</a></p></div>
   </div>
   <div class="sf-mark" aria-hidden="true"><img src="assets/v2/img/charpai-wordmark.png" alt=""></div>
   <div class="sf-bot"><span>© 2026 Charpai. A unit of Tatiya Industries, Jodhpur.</span><a href="#top">Back to top</a></div>
@@ -893,7 +973,7 @@ fetch('assets/v2/india.json').then(r=>r.json()).then(M=>{
   const outl=[...svg.querySelectorAll('.ol')];outl.forEach(o=>{const L=o.getTotalLength();o.style.strokeDasharray=L;o.style.strokeDashoffset=L;o._L=L});
   const sec=document.querySelector('.reach'),nums=[...sec.querySelectorAll('.nums b')],now=document.getElementById('nowCity');
   const ease=t=>1-Math.pow(1-t,3),cl=(v,a,b)=>Math.min(1,Math.max(0,(v-a)/(b-a)));
-  const AUTO=matchMedia('(max-width:899px)').matches;   // phones: a timed intro instead of scroll
+  const AUTO=true;   // every screen: a timed intro (12 Dec: no scroll animation on laptops either)
   function setRoutes(p){let last='Jodhpur';
     items.forEach((it,k)=>{const s0=.04+k*(.82/items.length),f=ease(cl(p,s0,s0+.07));it.a.style.strokeDashoffset=it.len*(1-f);
       const on=f>=.98;if(on!==it.c.classList.contains('on')){it.c.classList.toggle('on',on);it.t&&it.t.classList.toggle('on',on)}
@@ -908,7 +988,7 @@ fetch('assets/v2/india.json').then(r=>r.json()).then(M=>{
       it.a.style.opacity=on?.45:1;if(f>0)last=it.n});
     now.textContent=last;
   }
-  addEventListener('scroll',()=>requestAnimationFrame(draw),{passive:true});addEventListener('resize',draw);draw();
+  
   // opening of the section: numbers race up to their values once, staggered, then settle
   const show=(b,q)=>{const v=Math.round(+b.dataset.to*q);b.textContent=(b.dataset.yr?v:v.toLocaleString('en-IN'))+(b.dataset.plus&&q>=1?'+':'')};
   function countUp(){if(AUTO)playRoutes();
@@ -926,9 +1006,10 @@ menuEl.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setMenu(f
 addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
 /* opening */
 const procEl=document.getElementById('process'),stepEls=[...procEl.querySelectorAll('.step')],stepsEl=document.getElementById('steps');
-function procTick(){const r=stepsEl.getBoundingClientRect(),vh=innerHeight;const q=Math.min(1,Math.max(0,(vh*.8-r.top)/(r.height+vh*.25)));
-  stepsEl.style.setProperty('--q',q.toFixed(3));stepEls.forEach((el,k)=>el.classList.toggle('on',q>=k/stepEls.length+.02))}
-addEventListener('scroll',()=>requestAnimationFrame(procTick),{passive:true});
+/* 12 Dec: a timed reveal, not scroll-driven. Once the steps are on screen, the orange line runs and the steps light up one by one. */
+function procTick(){}
+new IntersectionObserver((es,o)=>{if(!es[0].isIntersecting)return;o.disconnect();
+  setTimeout(()=>{stepsEl.style.setProperty('--q',1);stepEls.forEach((el,k)=>setTimeout(()=>el.classList.add('on'),k*520))},400)},{threshold:.25}).observe(stepsEl);
 const herV=document.querySelector('.her video');
 new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){pickSrc(herV);herV.play().catch(()=>{})}else herV.pause()}),{threshold:.15}).observe(document.querySelector('.her'));
 
@@ -956,6 +1037,40 @@ new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){pickSrc(herV);h
       const y=to>=N?document.querySelector('.mats').getBoundingClientRect().top+scrollY:catsEl.getBoundingClientRect().top+scrollY-innerHeight*.8;
       scrollTo({top:Math.max(0,y),behavior:'smooth'});setTimeout(()=>{leaving=false},900);return}
     scrollTo({top:catSecs[to].getBoundingClientRect().top+scrollY,behavior:'smooth'})},{passive:false});
+})();
+
+/* ---------- Visit the showroom: land on the Book a visit / Call / Directions block, not the big "Visit us." heading (12 Dec) ---------- */
+function goVisit(smooth){const w=visitEl.querySelector('.wrap'),t=innerWidth>=900?w:w.lastElementChild;
+  t.querySelectorAll('.rv').forEach(el=>el.classList.add('in'));if(t.classList.contains('rv'))t.classList.add('in');
+  const r=t.getBoundingClientRect(),y=r.top+scrollY-Math.max(76,(innerHeight-r.height)/2);scrollTo({top:Math.max(0,y),behavior:smooth?'smooth':'auto'})}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href="#visit"]');if(!a)return;e.preventDefault();
+  history.replaceState(null,'','#visit');setTimeout(()=>goVisit(true),30)});
+addEventListener('load',()=>{if(location.hash==='#visit')setTimeout(()=>goVisit(false),350)});
+
+/* ---------- enquiry form -> Google Form "Charpai website enquiries" (responses sheet + email to Purvi) ---------- */
+(function(){const f=document.getElementById('enqForm');if(!f)return;const sec=document.getElementById('enquire'),t0=Date.now();
+  const GF='https://docs.google.com/forms/d/e/1FAIpQLSfHUkMBP5yByZhVPFxejSpY70DmtjD8BsBa-regty3bhgP6bQ/formResponse';
+  const E={name:'entry.302831109',phone:'entry.1343356625',email:'entry.2101258947',city:'entry.120247877',need:'entry.2110645391',msg:'entry.1596115532',page:'entry.2077906283'};
+  const v=n=>(f.elements[n].value||'').trim(),mark=(id,bad)=>document.getElementById(id).classList.toggle('bad',bad);
+  const phoneOk=p=>{const d=p.replace(/\D/g,'').replace(/^(91|0)(?=\d{10}$)/,'');return /^[6-9]\d{9}$/.test(d)};
+  f.addEventListener('input',e=>{const l=e.target.closest('label');l&&l.classList.remove('bad')});
+  f.addEventListener('submit',async e=>{e.preventDefault();f.classList.remove('failed');
+    const name=v('name'),phone=v('phone'),email=v('email');
+    const bad={fName:!name,fPhone:!phoneOk(phone),fEmail:!!email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)};
+    Object.entries(bad).forEach(([k,b])=>mark(k,b));const first=Object.keys(bad).find(k=>bad[k]);
+    if(first){document.querySelector('#'+first+' input').focus();return}
+    const need=[...f.querySelectorAll('input[name=need]:checked')].map(i=>i.value).join(', ');
+    const done=()=>{document.getElementById('doneName').textContent=', '+name.split(' ')[0];document.getElementById('donePhone').textContent=phone;
+      const wa=`Hi Charpai, I just sent an enquiry on your website.\nName: ${name}\nPhone: ${phone}`+(need?`\nLooking for: ${need}`:'')+(v('city')?`\nArea: ${v('city')}`:'')+(v('msg')?`\n${v('msg')}`:'');
+      document.getElementById('doneWa').href='https://wa.me/919982789789?text='+encodeURIComponent(wa);
+      sec.classList.add('sent');const r=sec.querySelector('.ef-done').getBoundingClientRect();if(r.top<70||r.top>innerHeight*.7)scrollTo({top:r.top+scrollY-120,behavior:'smooth'});
+      typeof gtag==='function'&&gtag('event','enquiry_submit',{link_location:'enquiry_form'})};
+    if(v('company')||Date.now()-t0<2500){done();return}   // a bot: pretend it went
+    const b=f.querySelector('button');b.disabled=true;b.textContent='Sending…';
+    const body=new URLSearchParams({[E.name]:name,[E.phone]:phone,[E.email]:email,[E.city]:v('city'),[E.need]:need,[E.msg]:v('msg'),[E.page]:location.href.split('#')[0]});
+    try{await fetch(GF,{method:'POST',mode:'no-cors',body});done()}
+    catch(err){f.classList.add('failed')}
+    finally{b.disabled=false;b.textContent='Send enquiry'}});
 })();
 
 /* WHO WE ARE: layout chooser for the preview (?who=a|b|c); on the live page the class in the markup decides */
