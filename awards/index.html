@@ -349,8 +349,9 @@ h1,h2,h3{font-weight:400}
 
 
 /* ---------- 5. reach: India map ---------- */
-.reach{position:relative;height:340svh;background:var(--ink)}
-@media (max-width:899px){.reach{height:auto}.reach .pin{position:relative;height:100svh}}
+.reach{position:relative;height:auto;background:var(--ink)}
+@media (max-width:899px){.reach .pin{height:100svh}}
+.reach .pin{position:relative}
 .reach .pin{position:sticky;top:0;height:100svh;min-height:640px;overflow:hidden;display:grid;grid-template-rows:auto 1fr;padding:calc(84px + env(safe-area-inset-top)) var(--pad) calc(90px + env(safe-area-inset-bottom));gap:10px}
 .reach .pin::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 62% 55%,rgba(233,115,2,.10),transparent 70%);pointer-events:none}
 .reach h2{font:300 clamp(34px,4.6vw,76px)/1 var(--sans);letter-spacing:-.03em;margin-top:10px}
@@ -417,8 +418,8 @@ h1,h2,h3{font-weight:400}
 .ptitle .w>span{display:inline-block;transform:translateY(105%);transition:transform 1.2s var(--ease)}
 .ptitle .w:nth-child(2)>span{transition-delay:.12s}
 .proc.lit .ptitle .w>span{transform:none}
-.steps{position:relative;transform:translateY(calc(var(--p,.5) * -6svh))}
-.pline{position:absolute;left:0;top:0;width:2px;height:100%;background:var(--or);transform-origin:top;transform:scaleY(var(--q,0));z-index:1}
+.steps{position:relative}
+.pline{position:absolute;left:0;top:0;width:2px;height:100%;background:var(--or);transform-origin:top;transform:scaleY(var(--q,0));z-index:1;transition:transform 2.8s cubic-bezier(.5,0,.25,1)}
 .step{position:relative;opacity:.28;transform:translateY(18px);transition:opacity .8s var(--ease),transform .9s var(--ease)}
 .step.on{opacity:1;transform:none}
 .step b{transition:transform .6s cubic-bezier(.3,1.6,.5,1)}
@@ -451,6 +452,7 @@ h1,h2,h3{font-weight:400}
 .btns .call{background:var(--paper);color:var(--ink)}
 @media (min-width:900px){.visit .wrap{grid-template-columns:1fr 1fr;align-items:center;gap:6vw}.btns{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}.btns .dir{grid-column:1/-1}}
 .pill{white-space:nowrap}
+.addr-more{margin-top:18px;font-size:17px;color:var(--soft)}.addr-more a{text-decoration:underline;text-decoration-color:rgba(233,115,2,.7);text-underline-offset:4px}
 .foot{padding:56px var(--pad) 0;display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;color:var(--soft);font-size:14px}
 .foot img{width:170px;filter:brightness(0) invert(1)}
 
@@ -517,6 +519,48 @@ h1,h2,h3{font-weight:400}
   .reach .nums div:nth-child(n){padding:12px 12px;border-right:1px solid var(--line)}
   .visit .pic{aspect-ratio:16/10}
 }
+
+/* ---------- 8. enquiry form (12 Dec) ---------- */
+.enq{position:relative;background:var(--paper);color:var(--ink);padding:14svh var(--pad)}
+.enq .wrap{display:grid;gap:44px;max-width:1280px;margin:0 auto}
+.enq .label{color:#6B5D50}
+.enq h2{font:300 clamp(36px,4.6vw,72px)/1 var(--sans);letter-spacing:-.03em;margin-top:12px}
+.enq h2 em{font:italic 400 1.04em var(--serif)}
+.enq .lede{color:#4B4038;margin-top:20px}
+.enq .alt{margin-top:26px;font-size:17px;color:#4B4038}
+.enq .alt a{color:var(--ink);text-decoration:underline;text-decoration-color:rgba(233,115,2,.6);text-underline-offset:4px}
+.ef{display:grid;gap:18px}
+.ef .two{display:grid;gap:18px}
+.ef label{display:grid;gap:8px;font:500 14px/1.3 var(--sans);letter-spacing:.02em;color:#4B4038}
+.ef label i{font-style:normal;font-weight:400;color:#8E7F70}
+.ef input,.ef textarea{width:100%;font:400 17px/1.4 var(--sans);color:var(--ink);background:#fff;border:1px solid var(--line-d);border-radius:14px;padding:15px 16px;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none;appearance:none}
+.ef textarea{min-height:120px;resize:vertical}
+.ef input:focus,.ef textarea:focus{outline:none;border-color:var(--or);box-shadow:0 0 0 3px rgba(233,115,2,.16)}
+.ef input::placeholder,.ef textarea::placeholder{color:#A99B8C}
+.ef .bad input{border-color:#B3261E}
+.ef .err{display:none;font-weight:400;font-size:14px;color:#B3261E}
+.ef .bad .err{display:block}
+.ef fieldset{border:0;display:grid;gap:10px}
+.ef legend{font:500 14px/1.3 var(--sans);letter-spacing:.02em;color:#4B4038;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:block;cursor:pointer}
+.chips input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.chips span{display:inline-block;font:400 15px/1 var(--sans);color:var(--ink);padding:11px 15px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1px var(--line-d);transition:background .2s,color .2s,box-shadow .2s}
+.chips input:checked+span{background:var(--ink);color:var(--paper);box-shadow:none}
+.chips input:focus-visible+span{outline:2px solid var(--or);outline-offset:2px}
+.ef .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.ef button{justify-self:start;border:0;cursor:pointer;height:56px;padding:0 34px}
+.ef button[disabled]{opacity:.6;cursor:wait}
+.ef .note{font-size:14px;color:#8E7F70}
+.ef .fail{display:none;font-size:15px;color:#B3261E}
+.ef.failed .fail{display:block}
+.ef-done{display:none;align-content:start;gap:16px;padding:36px;border-radius:22px;background:#fff;box-shadow:inset 0 0 0 1px var(--line-d)}
+.ef-done h3{font:400 clamp(28px,2.6vw,38px)/1.15 var(--serif)}
+.ef-done p{color:#4B4038;max-width:44ch}
+.ef-done .pill{justify-self:start;margin-top:6px}
+.enq.sent .ef{display:none}.enq.sent .ef-done{display:grid}
+@media (min-width:700px){.ef .two{grid-template-columns:1fr 1fr}}
+@media (min-width:1000px){.enq .wrap{grid-template-columns:.8fr 1.2fr;gap:7vw;align-items:start}.enq .intro{position:sticky;top:120px}}
 
 /* ---------- the opening (while the page loads) ----------
    Ink screen, the brand's hairline grid draws itself, the wordmark rises, an orange counter follows the real
@@ -751,7 +795,7 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
   <div class="sf-info">
     <div class="rv"><span class="k">Visit</span><p>E-4 A, next to Medipulse Hospital, Marudhar Industrial Area 2nd Phase, Basni, Jodhpur 342005</p><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=Charpai%20Furniture%2C%20E-4%20A%2C%20next%20to%20Medipulse%20Hospital%2C%20Marudhar%20Industrial%20Area%202nd%20Phase%2C%20Basni%2C%20Jodhpur%2C%20Rajasthan%20342005">Get directions</a></div>
     <div class="rv"><span class="k">Talk to us</span><p><a href="tel:+919799170170">Call 97991 70170</a><br><a data-wa="hello">WhatsApp 99827 89789</a><br><a href="https://www.instagram.com/charpai.co.in/" target="_blank" rel="noopener me">Instagram @charpai.co.in</a></p></div>
-    <div class="rv"><span class="k">On this page</span><p><a href="/#furniture">What we make</a><br><a href="/#house">Where we deliver</a><br><a href="/#process">Process</a><br><a href="/#visit">Visit the showroom</a><br><a href="/faq/">FAQs</a><br><a href="/awards/">Awards</a></p></div>
+    <div class="rv"><span class="k">On this page</span><p><a href="/#furniture">What we make</a><br><a href="/#house">Where we deliver</a><br><a href="/#process">Process</a><br><a href="/#visit">Visit the showroom</a><br><a href="/#enquire">Send an enquiry</a><br><a href="/faq/">FAQs</a><br><a href="/awards/">Awards</a></p></div>
   </div>
   <div class="sf-mark" aria-hidden="true"><img src="/assets/v2/img/charpai-wordmark.png" alt=""></div>
   <div class="sf-bot"><span>© 2026 Charpai. A unit of Tatiya Industries, Jodhpur.</span><a href="#top">Back to top</a></div>
