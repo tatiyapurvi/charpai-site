@@ -178,7 +178,7 @@ function showroomOpen(fs, me){
     const card = Object.assign({latest: 0, sig: '', at: '', created: at, by: me.uid, ownerEmail: who, name, no: '', exec, phone, addr, edited: at, dsig: '', total: 0, cats: [],
       interest: f.interest.slice(), refHow: f.refHow || '', src: 'showroom'}, city ? {city} : {}, place ? {adr: {place}} : {}, co ? {ctype: 'company', contact: f.contact.trim()} : {},
       f.remarks.trim() ? {remarks: f.remarks.trim()} : {}, f.refBy.trim() ? {refBy: f.refBy.trim()} : {}, f.refPhone.trim() ? {refPhone: f.refPhone.trim()} : {}, stamp);
-    const row = {id: 1, room: '', layer: 'Main', sup: '', key: '', fabric: '', lining: '', roll: 140, rollOwn: '', repeat: '', turn: 'Yes', style: 'American Pleat', W: '', H: '', track: '', remote: '', motor: '', extras: [], fixing: '', stitchBy: 'Local', parts: '', remarks: '', panelTxt: '', allowTxt: '', hand: '', turn300: ''};   // = blank() in the page
+    const row = {id: 1, room: '', layer: 'Main', sup: '', key: '', fabric: '', lining: '', roll: '', rollOwn: '', repeat: '', turn: 'Yes', style: 'American Pleat', W: '', H: '', track: '', remote: '', motor: '', extras: [], fixing: '', stitchBy: 'Local', parts: '', remarks: '', panelTxt: '', allowTxt: '', hand: '', turn300: ''};   // = blank() in the page
     const draft = Object.assign({cid, at, dev: 'showroom', by: me.uid, ownerEmail: who, sheet: {house: name, rows: [row], blinds: [], quote: Object.assign({phone, addr, city, exec}, co ? {contact: f.contact.trim()} : {})}}, stamp);
     const due = new Date(now); due.setDate(due.getDate() + 2);
     const todo = {cid, cname: name, type: 'make', due: ymd(due), time: '', dueTo: '', timeTo: '', note: 'Measure and send the quotation', ownerEmail: who, by: me.email, byName: me.name, at, state: 'todo', doneAt: '', auto: 'new', cphone: '', caddr: ''};
@@ -901,7 +901,7 @@ tr.row.dragging .idx.grip{cursor:grabbing;background:var(--tape);color:var(--tap
 .sugg .it.blank b{font-weight:500;color:var(--muted)}
 .sugg.big .it{padding:15px 16px;min-height:54px;align-items:center}.sugg.big .it b{font-size:18px}.sugg.big .it small{font-size:14px}
 .sugg .q{padding:7px 12px;font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--line)}
-.sheet select.todo{border:2px dashed var(--warn)}
+.sheet select.todo,.sheet input.todo{border:2px dashed var(--warn)}
 .sheet input.bad{border:2px dashed var(--warn)}
 .sheet input.picked{border-color:var(--good)}
 textarea.copyfall{width:100%;height:180px;margin:8px 0}
@@ -2979,14 +2979,23 @@ const ROLLS = [140, 150, 280, 300];   // linings on the Prices page
 // (137, 140, 300, 315…), and that is the only choice. No width in the list (≈12,900 D'Decor / AP rows), typed-in or not
 // yet picked: standard widths; 140 is the default. In every case "Type a width…" lets the team type their own
 // (row.rollOwn), shown orange as edited, with ↺ to go back (Purvi, 2 Oct).
-const ROLL_STD = [140, 150, 280, 300, 320];
-const listedRoll = r => { const x = catRow(r); return x && +x.w > 0 ? +x.w : 0; };
-const rollOf = r => +r.rollOwn || listedRoll(r) || +r.roll || 140;
-function rollOpts(r){
-  const w = listedRoll(r); if (w) return [w];
-  const o = [...ROLL_STD]; if (+r.roll && !o.includes(+r.roll)) o.push(+r.roll);
-  return o.sort((a, b) => a - b);
-}
+// 15 Dec 2026 (Purvi) replaces the standard list above: "only where there are multiple listed widths then the default
+// should be 300"; "if there is no listed width, then the list also has to be empty, they need to type the width manually".
+//  · one listed width  → that width (as before)
+//  · several listed widths → a choice of those widths, starting on the one nearest 300 cm (they change it to ~140 themselves)
+//  · no listed width (or typed-in fabric) → no list at all, an empty box: the width is typed (row.rollOwn). Until it is
+//    typed the row is not worked out (calc ok:false) and the box shows as still to fill in.
+// Rows saved before 15 Dec keep the width they had (row.roll), so no old quotation changes.
+const itemRolls = x => { if (!x) return [];   // a list row's widths: 300, or several as [140, 300] / '140/300'
+  const w = Array.isArray(x.w) ? x.w : String(x.w ?? '').split(/[\/,&|]+/);
+  return [...new Set(w.map(v => parseFloat(v)).filter(v => v >= 20))].sort((a, b) => a - b); };
+const listedRolls = r => itemRolls(catRow(r));
+const rollDefault = L => L.length > 1 ? (L.filter(v => v >= 250 && v <= 350).sort((a, b) => Math.abs(a - 300) - Math.abs(b - 300))[0] || L[0]) : (L[0] || 0);
+const listedRoll = r => { const L = listedRolls(r); return !L.length ? 0 : L.includes(+r.roll) ? +r.roll : rollDefault(L); };
+const rollOf = r => +r.rollOwn || listedRoll(r) || +r.roll || 0;
+const rollTypeOnly = r => !listedRolls(r).length;   // no listed width: the box to type in, no list
+const rollTypeHTML = r => `<input data-f="rollTyping" data-perm="1" class="n${rollOf(r) ? '' : ' todo'}" inputmode="decimal" placeholder="cm" value="${rollOf(r) || ''}" aria-label="Roll width in cm, type it" title="No width in the company list: type the roll width in cm" style="width:70px">`;
+function rollOpts(r){ return listedRolls(r); }
 const rollOptHTML = r => (+r.rollOwn ? `<option value="own" data-full="${cpF(+r.rollOwn)} cm · edited" selected>${cpF(+r.rollOwn)}</option>` : '') +
   rollOpts(r).map(v => `<option value="${v}" data-full="${cpF(v)} cm"${!+r.rollOwn && +v === rollOf(r) ? ' selected' : ''}>${cpF(v)}</option>`).join('') + '<option value="other">Type a width…</option>';
 const KEY = 'charpai-curtain-sheet-v1', PKEY = 'charpai-curtain-prices-v1', TKEY = 'charpai-curtain-tab';
@@ -3018,7 +3027,7 @@ const findFabric = name => prices.fabrics.find(f => f.n.toLowerCase() === String
 // number per device, so two devices never make the same one) and the two copies are merged row by row, box by box (sheetMerge).
 let uid = Math.floor(Math.random() * 9e5 + 1e5) * 1e6;
 const keepId = (x, seen) => { if (!(+x.id > 0) || seen.has(+x.id)) x.id = uid++; else x.id = +x.id; seen.add(x.id); };
-function blank(){ return {id: uid++, room:'', layer:'Main', sup:'', key:'', fabric:'', lining:'', roll:140, rollOwn:'', repeat:'', turn:'Yes', style:'American Pleat', W:'', H:'', track:'', remote:'', motor:'', extras:[], fixing:'', stitchBy:'Local', parts:'', remarks:'', panelTxt:'', allowTxt:'', hand:'', turn300:''}; }
+function blank(){ return {id: uid++, room:'', layer:'Main', sup:'', key:'', fabric:'', lining:'', roll:'', rollOwn:'', repeat:'', turn:'Yes', style:'American Pleat', W:'', H:'', track:'', remote:'', motor:'', extras:[], fixing:'', stitchBy:'Local', parts:'', remarks:'', panelTxt:'', allowTxt:'', hand:'', turn300:''}; }
 function fillFabric(row){
   const f = findFabric(row.fabric);
   if (!f) return false;
@@ -3037,7 +3046,7 @@ function sample(){
 }
 function migSheet(){ migrate.seen = new Set(); bMigrate.seen = new Set(); state.rows.forEach(migrate); state.blinds.forEach(bMigrate); migrate.seen = bMigrate.seen = null; }
 function migrate(r){
-  if (!(+r.roll > 0)) r.roll = 140;
+  if (r.roll === undefined || r.roll === null) r.roll = 140;   // only sheets older than roll widths; new rows start empty (15 Dec)
   if (r.rollOwn === undefined) r.rollOwn = '';
   if (r.style === 'APT / Double Height') r.style = 'American Pleat Double Height';
   if (!STYLES.includes(r.style)) r.style = 'American Pleat';
@@ -3183,7 +3192,7 @@ function calc(row){
   d.hem = R.curtain_turn_hems_in ?? 8;
   d.maxH = R.curtain_turn_max_h_300 || 109;
   d.drops = n => d.wide ? n / 2 : n;   // a 300 cm width is cut into 2 panels
-  if (!W || !H) return {res, d, ok:false, lin:null};
+  if (!W || !H || !fab.r) return {res, d, ok:false, lin:null};   // !fab.r: roll width still to type (15 Dec)
   d.override = !!cpNum(row.allowTxt);
   d.extra = cpNum(row.allowTxt) || ((R.curtain_fold_in ?? 10) + (R.curtain_heading_in ?? 4));
   d.cut0 = H + d.extra;
@@ -3262,7 +3271,7 @@ const FAB_PAGE = 60;
 function fabItemsHTML(from){
   const end = Math.min(suggItems.length, from + FAB_PAGE);
   return suggItems.slice(from, end).map((x, j) => { const i = from + j;
-      const who = x.own ? 'Our own list' : SUPS[x.sup], roll = x.w >= 100 ? `${x.w} cm roll` : 'roll width not listed';
+      const who = x.own ? 'Our own list' : SUPS[x.sup], roll = itemRolls(x).length ? `${itemRolls(x).join(' / ')} cm roll` : 'roll width not listed: type it';
       const cost = !x.own && canSeeCost && CAT.cost.has(x.sup + '|' + x.k) ? `<small>dealer ₹${Math.round(CAT.cost.get(x.sup + '|' + x.k)).toLocaleString('en-IN')}</small>` : '';
       const price = has(x.r) ? (x.own ? `₹${Math.round(x.r).toLocaleString('en-IN')}/m` : `MRP ₹${mrpOf(x.r).toLocaleString('en-IN')}/m`) : 'no price';
       return `<div class="it${i ? '' : ' on'}" data-i="${i}"><span><b>${esc(x.n)}</b><br><small>${esc(who)} · ${roll}</small></span><span class="pr">${price}${cost}</span></div>`;
@@ -3404,7 +3413,7 @@ function pickSugg(i){
   if (suggFor.pick) { const f = suggFor.pick; closeSugg(); f(x); return; }
   if (suggFor.mp) { const {input, val} = suggFor; closeSugg(); input.value = val(x); input.dispatchEvent(new Event('input', {bubbles: true})); return; }   // the sheet's own input handler fills the row
   const {input, row} = suggFor, tr = input.closest('tr');
-  { if (!row.sup) row.supAuto = true; row.sup = x.sup; row.key = x.k; row.fabric = x.n; row.roll = listedRoll(row) || 140; row.rollOwn = ''; row.repeat = ''; row.turn = 'Yes'; }
+  { if (!row.sup) row.supAuto = true; row.sup = x.sup; row.key = x.k; row.fabric = x.n; row.roll = listedRoll(row) || ''; row.rollOwn = ''; row.repeat = ''; row.turn = 'Yes'; }
   input.value = row.fabric; input.className = fabricState(row);
   tr.querySelector('[data-f=sup]').value = row.sup;
   const sel = tr.querySelector('[data-f=roll]');
@@ -3509,7 +3518,7 @@ function rowHTML(r, i){
     <td><select id="${id('sup')}" data-f="sup" style="width:80px" aria-label="Company"><option value="" data-full="Any company">Any</option>${Object.entries(SUPS).map(([k, n]) => `<option value="${k}" data-full="${esc(n)}"${r.sup === k ? ' selected' : ''}>${esc(QCODE[k] || k)}</option>`).join('')}</select></td>
     <td><input id="${id('fabric')}" data-f="fabric" autocomplete="off" value="${esc(r.fabric)}" placeholder="Type to search" style="width:178px" class="${fabricState(r)}" aria-label="Curtain fabric" title="${esc(r.fabric)}"></td>
     <td><input id="${id('lining')}" data-f="lining" list="linlist" value="${esc(linShort(r.lining))}" placeholder="None" style="width:92px" aria-label="Lining" title="${esc(r.lining)}"></td>
-    <td class="soft"><div class="auto-wrap"><select id="${id('roll')}" data-f="roll" style="width:70px" aria-label="Roll width in cm">${rollOptHTML(r)}</select><button class="reset" data-reset="rollOwn" title="Go back to the list's width" aria-label="Reset roll width">↺</button></div></td>
+    <td class="soft"><div class="auto-wrap"><select id="${id('roll')}" data-f="roll" style="width:70px" aria-label="Roll width in cm"${rollTypeOnly(r) ? ' hidden' : ''}>${rollOptHTML(r)}</select>${rollTypeOnly(r) ? rollTypeHTML(r) : ''}<button class="reset" data-reset="rollOwn" title="Go back to the list's width" aria-label="Reset roll width">↺</button></div></td>
     <td><select id="${id('style')}" data-f="style" style="width:100px" aria-label="Style">${optS(STYLES, r.style, styleShort)}</select></td>
     <td><input id="${id('H')}" data-f="H" class="n key" inputmode="decimal" value="${esc(r.H)}" placeholder="0" style="width:66px" aria-label="Height in inches"></td>
     <td><input id="${id('W')}" data-f="W" class="n key" inputmode="decimal" value="${esc(r.W)}" placeholder="0" style="width:66px" aria-label="Width in inches"></td>
@@ -3606,7 +3615,11 @@ function updateRow(r){
   // The list's width wins once the supplier lists have loaded; the choices are redrawn when they change.
   if (listedRoll(r) && +r.roll !== listedRoll(r)) r.roll = listedRoll(r);
   const rs_ = tr.querySelector('[data-f=roll]'), rh = rollOptHTML(r); if (rs_ !== document.activeElement && rs_.dataset.h !== rh) { rs_.innerHTML = rh; rs_.dataset.h = rh; }
-  rs_.classList.toggle('ovr', !!+r.rollOwn); tr.querySelector('[data-reset=rollOwn]').classList.toggle('on', !!+r.rollOwn);
+  { const own = rollTypeOnly(r), ti = tr.querySelector('[data-f=rollTyping][data-perm]');   // no listed width: the typing box instead of the list (15 Dec)
+    if (own && !ti) { rs_.hidden = true; rs_.insertAdjacentHTML('afterend', rollTypeHTML(r)); }
+    else if (!own && ti && ti !== document.activeElement) { ti.remove(); rs_.hidden = false; }
+    else if (own && ti) { ti.classList.toggle('todo', !rollOf(r)); if (ti !== document.activeElement && +ti.value !== rollOf(r)) ti.value = rollOf(r) || ''; } }
+  rs_.classList.toggle('ovr', !!+r.rollOwn); tr.querySelector('[data-reset=rollOwn]').classList.toggle('on', !!+r.rollOwn && !rollTypeOnly(r));
   // The supplier lists load after the table first draws, so the picked / not-on-list colour is refreshed here.
   const fi = tr.querySelector('[data-f=fabric]');
   if (fi !== document.activeElement) { fi.className = fabricState(r); fi.title = r.fabric || ''; }
@@ -3631,7 +3644,9 @@ tb.addEventListener('focusin', e => {
 tb.addEventListener('mouseup', e => { const t = e.target; if (t._sel) { e.preventDefault(); t._sel = false; } });
 tb.addEventListener('focusout', e => {
   if (e.target.dataset && e.target.dataset.f === 'rollTyping') {   // typed width done: back to the list, with the typed width chosen
-    const t = e.target, r = rowById(t.closest('tr').dataset.id), sel = t.previousElementSibling; t.remove();
+    const t = e.target, r = rowById(t.closest('tr').dataset.id), sel = t.previousElementSibling;
+    if (t.dataset.perm) { updateRow(r); return; }   // no listed width: the box stays
+    t.remove();
     sel.hidden = false; sel.innerHTML = sel.dataset.h = rollOptHTML(r); updateRow(r); return;
   }
   const t = e.target; if (!t.dataset || !(t.dataset.auto || t.dataset.f === 'lining')) return;
@@ -3649,7 +3664,10 @@ tb.addEventListener('input', e => {
   }
   if (f === 'roll' && t.value === 'own') return;
   if (f === 'roll') { r.rollOwn = ''; r.roll = +t.value; changed(r); return; }
-  if (f === 'rollTyping') { const v = parseFloat(t.value); if (v >= 20 && v <= 400) { r.rollOwn = v; changed(r); } return; }
+  if (f === 'rollTyping') { const v = parseFloat(t.value);
+    if (v >= 20 && v <= 400) { r.rollOwn = v; changed(r); }
+    else if (t.dataset.perm && !t.value.trim()) { r.rollOwn = ''; r.roll = ''; changed(r); }   // emptied: not worked out until typed
+    return; }
   if (t.dataset.auto) {
     const v = t.value.trim();
     r[f] = (!v || (!String(r[f] || '').trim() && v === t.dataset.start)) ? '' : v;
@@ -3661,7 +3679,7 @@ tb.addEventListener('input', e => {
     r.supAuto = false;
     const fi = tr.querySelector('[data-f=fabric]'), was = !!r.key;
     r.key = ''; r.fabric = ''; fi.value = ''; fi.className = fabricState(r);
-    if (was) { if (!+r.rollOwn) { r.roll = 140; const sel = tr.querySelector('[data-f=roll]'); if (sel) sel.innerHTML = rollOptHTML(r); } r.repeat = ''; const rp = tr.querySelector('[data-f=repeat]'); if (rp) rp.value = ''; }
+    if (was) { if (!+r.rollOwn) { r.roll = ''; const sel = tr.querySelector('[data-f=roll]'); if (sel) sel.innerHTML = rollOptHTML(r); } r.repeat = ''; const rp = tr.querySelector('[data-f=repeat]'); if (rp) rp.value = ''; }
   }
   if (false) {
     const sel = tr.querySelector('[data-f=roll]');
@@ -4101,7 +4119,7 @@ function renderSide(){
       ${line('Stitched', r.stitchBy === 'Company' ? 'Company stitched' : 'Locally stitched')}
       ${String(r.remarks || '').trim() ? line('Remarks', esc(r.remarks), 'note') : ''}
     </dl>`;
-  if (!ok) { $('#side').innerHTML = `<div class="s-top">${head}<div class="empty">Type the height and the width in inches to see the drawing.</div></div>${spec}`; return; }
+  if (!ok) { $('#side').innerHTML = `<div class="s-top">${head}<div class="empty">${(+r.W && +r.H) ? 'This fabric has no width in the company list: type the roll width (cm) to see the drawing.' : 'Type the height and the width in inches to see the drawing.'}</div></div>${spec}`; return; }
   const el = elevation(r, res, d, lin);
   const fcls = r.layer === 'Sheer' ? 'f-sheer' : 'f-main';
   const linHow = linHowOf(lin), amt = rowAmount(r, {res, lin});
@@ -8770,7 +8788,7 @@ if ($('#copy')) $('#copy').onclick = () => {
   const L = [`*Curtains · ${state.house || 'house'}*`];
   state.rows.forEach((r, i) => {
     const {res, ok, lin} = calc(r); if (!ok) return;
-    L.push(`${i+1}. ${r.room || 'Opening'} (${r.layer}) · ${r.style}\n   ${r.fabric || 'fabric not named'}, ${cpF(rollOf(r))} cm${lin ? '\n   Lining: ' + lin.name : ''}\n   H ${fmt(r.H)}″ × W ${fmt(r.W)}″ → ${res.panels} panels · *${cpF(res.qty)} m*${(rollOf(r) >= 250 ? res.rotated : res.turned) ? ' (turned)' : ''}${lin ? ' · lining ' + cpF(lin.m) + ' m' : ''}${res.track ? ' · track ' + trackStr(res) : ''}${res.track && motorsFor(r) ? ' · motor: ' + (r.motor || 'not picked') : ''}${res.track && remotesFor(r) && r.remote && r.remote !== NO_REMOTE ? ' · remote: ' + r.remote : ''}${r.fixing ? '\n   ' + r.fixing : ''}${r.fixing ? ' · ' : '\n   '}${String(r.parts || '').trim() || PARTS_DEFAULT} parts${String(r.remarks || '').trim() ? '\n   Remarks: ' + r.remarks.trim() : ''}`);
+    L.push(`${i+1}. ${r.room || 'Opening'} (${r.layer}) · ${r.style}\n   ${r.fabric || 'fabric not named'}, ${rollOf(r) ? cpF(rollOf(r)) + ' cm' : 'roll width not typed'}${lin ? '\n   Lining: ' + lin.name : ''}\n   H ${fmt(r.H)}″ × W ${fmt(r.W)}″ → ${res.panels} panels · *${cpF(res.qty)} m*${(rollOf(r) >= 250 ? res.rotated : res.turned) ? ' (turned)' : ''}${lin ? ' · lining ' + cpF(lin.m) + ' m' : ''}${res.track ? ' · track ' + trackStr(res) : ''}${res.track && motorsFor(r) ? ' · motor: ' + (r.motor || 'not picked') : ''}${res.track && remotesFor(r) && r.remote && r.remote !== NO_REMOTE ? ' · remote: ' + r.remote : ''}${r.fixing ? '\n   ' + r.fixing : ''}${r.fixing ? ' · ' : '\n   '}${String(r.parts || '').trim() || PARTS_DEFAULT} parts${String(r.remarks || '').trim() ? '\n   Remarks: ' + r.remarks.trim() : ''}`);
   });
   copyText(L.join('\n'), $('#m-panel'));
 };
@@ -12278,4 +12296,4 @@ if (startQ) openQLink(startQ[0], startQ[1]);
 </body>
 </html>
 
-<!-- build 20261210-162133 -->
+<!-- build 20261215-112107 -->
