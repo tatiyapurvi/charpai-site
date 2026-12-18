@@ -11296,7 +11296,7 @@ const puNextSno = () => { let mx = 0; for (const d of PU.docs || []) for (const 
 const puLeft = it => Math.max(0, Math.round(((+it.qty || 0) - it.got) * 100) / 100);
 // ---- receiving: one delivery at a time (a parcel rarely brings all of an order), qty counted first (the ₹35,000 roll nobody counted)
 function puReceive(it){
-  const left = puLeft(it), cards = [['Use', it.area || '—'], ['Item', it.product], ['Details', it.what || '—'], ['Supplier', it.co], ['Ordered', puQty(it.qty, it.unit)]];
+  const left = puLeft(it), cards = puRows(it, puQty(it.qty, it.unit)).map(([k, v]) => [k === 'Qty' ? 'Ordered' : k, v]);
   if (it.rec.length) cards.push(['Came so far', `${puQty(it.got, it.unit)} · ${it.rec.map(x => `${x.sno} (${puQty(x.qty, it.unit)}, ${cardDay(x.at)})`).join(', ')}`], ['Still to come', puQty(left, it.unit)]);
   const u = (PU_U[String(it.unit).toUpperCase()] || [, String(it.unit).toLowerCase()])[1] || '';
   openDlg(`<div class="dlg-in pu-dlg"><h2 id="dlg-title">${it.rec.length ? 'The rest came?' : 'Received in the store?'}</h2><p class="sub">Count what came, then mark it received. It gets the next store number (${puNextSno()}) and its own sticker.</p>
@@ -11330,19 +11330,39 @@ function puStickers(it){
 dlg.addEventListener('click', e => { const b = e.target.closest('[data-pusno]'); if (!b || !dlg._pus) return; const it = dlg._pus, x = it.rec.find(y => y.sno === b.dataset.pusno); if (x) puSticker(it, x); });
 // ---- the sticker: 100 × 70 mm, as the Odoo store sticker; a part delivery says which part ("2 m of 10 m")
 const puLibs = async () => { await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'); await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js'); };
+// Sleepwell (Purvi, 18 Dec 2026: "Sleepwell Sticker – Mandatory Information … Customer Name, Model Name, Size"): a mattress / pillow line
+// keeps them in one text ("Sleepwell Ortho Pro 6″ · 72 × 36″ · 10 years warranty"); the sticker gives Model and Size rows of their own.
+const puSW = it => it.sec === 'mattress';   // mattresses, pillows, protectors; Sleepwell upholstery foam keeps the usual sticker
+function puSWParts(it){
+  const parts = String(it.what || '').split(' · ').map(x => x.trim()).filter(Boolean);
+  let model = (parts[0] || '').replace(/^sleepwell\s+/i, ''), thick = '';
+  const t = model.match(/\s(\d+(?:\.\d+|½)?\s*″)$/); if (t && parts.some(x => /×/.test(x))) { thick = t[1].replace(/\s/g, ''); model = model.slice(0, t.index).trim(); }
+  const sz = parts.slice(1).find(x => /×/.test(x)) || (/×/.test(parts[0] || '') ? '' : '');
+  return {model: model || it.product || '—', size: sz ? sz + (thick ? ' · ' + thick + ' thick' : '') : '—'};
+}
+// the rows of a sticker (the PDF and the "Received in the store?" card use the same ones): [label, value, bold]
+function puRows(it, qtyTxt, part){
+  if (puSW(it)) { const {model, size} = puSWParts(it);
+    return [['Use', it.area || '—', true], ['Model', model, true], ['Size', size, true], ['Item', `${it.product || 'Mattress'} · ${it.co || 'Sleepwell'}`, false], ['Qty', qtyTxt, !!part]]; }
+  return [['Use', it.area || '—', true], ['Item', it.product, false], ['Details', it.what || '—', true], ['Supplier', it.co, false], ['Qty', qtyTxt, !!part]];
+}
 // draws one sticker with its top-left corner at (X, Y) mm: the single sticker page and the A4 sheet of 8 use the same drawing
 function puDraw(doc, it, r, X = 0, Y = 0){
-  const W = 100, M = 4, fit = (t, size, w) => { doc.setFontSize(size); const full = String(t || ''); let s = full; while (s.length > 3 && doc.getTextWidth(s + '…') > w) s = s.slice(0, -1); return s === full ? s : s.trim() + '…'; };
+  // the PDF's own Helvetica has no ″ / ′ (18 Dec: "72 × 36″" printed as "72 × 363"): plain " and ' instead, and anything else it lacks dropped
+  const pdfTxt = t => String(t || '').replace(/[″“”]/g, '"').replace(/[′‘’]/g, "'").replace(/[–—]/g, '-').replace(/[^\x20-\x7E\u00A0-\u00FF•…]/g, '');
+  const W = 100, M = 4, fit = (t, size, w) => { doc.setFontSize(size); const full = pdfTxt(t); let s = full; while (s.length > 3 && doc.getTextWidth(s + '…') > w) s = s.slice(0, -1); return s === full ? s : s.trim() + '…'; };
   const partOf = (+r.qty || 0) < (+it.qty || 0) - 0.005 ? ` of ${puQty(it.qty, it.unit)}` : '';
   doc.setDrawColor(0); doc.setLineWidth(.4); doc.rect(X + 1.5, Y + 1.5, W - 3, 67);
   doc.setFont('helvetica', 'bold'); doc.setTextColor(0); doc.text(fit(String(it.name).toUpperCase(), 17, W - 2 * M), X + M, Y + 10);
   doc.setFont('helvetica', 'normal'); doc.text(fit(`Quotation v${it.v}${it.owner ? ' · ' + it.owner : ''}`, 8.5, W - 2 * M), X + M, Y + 15);
-  const rows = [['Use', it.area || '—', true], ['Item', it.product, false], ['Details', it.what || '—', true], ['Supplier', it.co, false], ['Qty', puQty(r.qty || it.qty, it.unit) + partOf, !!partOf],
+  const rows = [...puRows(it, puQty(r.qty || it.qty, it.unit) + partOf, partOf),
     ['Received', new Date(r.at || Date.now()).toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'}), false], ['S. No.', r.sno || '', true]];
   let y = Y + 18; const vx = X + 25, rh = 5.6;
   rows.forEach(([k, v, b]) => { doc.setDrawColor(0); doc.setLineWidth(.15); doc.rect(X + M, y, W - 2 * M, rh); doc.line(vx - 1.5, y, vx - 1.5, y + rh);
     doc.setFont('helvetica', 'normal'); doc.setTextColor(90); doc.setFontSize(8.5); doc.text(k, X + M + 1.2, y + 4);
-    doc.setTextColor(0); doc.setFont('helvetica', b ? 'bold' : 'normal'); doc.text(fit(v, b ? 10 : 9, X + W - M - vx - 1), vx, y + 4); y += rh; });
+    doc.setTextColor(0); doc.setFont('helvetica', b ? 'bold' : 'normal'); const w = X + W - M - vx - 1;
+    let fs = b ? 10 : 9; if (k === 'Model' || k === 'Size') { doc.setFontSize(fs); while (fs > 7 && doc.getTextWidth(pdfTxt(v)) > w) { fs -= .5; doc.setFontSize(fs); } }   // Sleepwell's must-haves get smaller before they get cut
+    doc.text(fit(v, fs, w), vx, y + 4); y += rh; });
   if (r.sno && window.JsBarcode) { const cv = document.createElement('canvas'); JsBarcode(cv, r.sno, {format: 'CODE128', displayValue: false, margin: 0, height: 40, width: 2});
     doc.addImage(cv.toDataURL('image/png'), 'PNG', X + M + 4, y + 1.5, 52, 7.5); }
 }
@@ -12380,4 +12400,4 @@ if (startQ) openQLink(startQ[0], startQ[1]);
 </body>
 </html>
 
-<!-- build 20261218-185722 -->
+<!-- build 20261218-190424 -->
