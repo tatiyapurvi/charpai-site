@@ -1143,7 +1143,6 @@ tr.dash-r:hover td{background:var(--sel)}
 /* 21 Dec: hand over + trail. The item name and the dots open the trail; the hand-over window lists past people to tap */
 .pu-tr{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer}.pu-tr:hover{text-decoration:underline;text-underline-offset:3px}.pu-trk[data-putr]{cursor:pointer}
 .pu-hand .f{display:block;margin:12px 0 5px;font-size:13px;color:var(--muted)}.pu-hand input[type=text],.pu-hand input[type=tel]{width:100%}.pu-hand input.todo{border:2px dashed var(--warn)}
-.pu-ppl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pu-ppl[hidden]{display:none}.pu-pp{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;padding:6px 10px;text-align:left;cursor:pointer;font:inherit}.pu-pp:hover{border-color:var(--faint)}.pu-pp b{display:block;font-weight:600;font-size:13.5px}.pu-pp small{display:block;color:var(--muted);font-size:12px}
 .pu-roles{display:flex;flex-wrap:wrap;gap:6px}.pu-hand #pu-hr{margin-top:8px}
 .pu-trail{list-style:none;margin:6px 0 14px;padding:0}.pu-trail li{display:grid;grid-template-columns:14px 1fr;gap:10px;position:relative;padding:0 0 14px}.pu-trail li:not(:last-child)::before{content:'';position:absolute;left:4px;top:12px;bottom:0;width:1.5px;background:var(--line)}
 .pu-trail .pu-td{width:10px;height:10px;border-radius:50%;background:var(--good);margin-top:4px}.pu-trail li.next .pu-td{background:var(--field);border:1.5px solid var(--faint);box-sizing:border-box}.pu-trail li.next div{color:var(--muted)}
@@ -11400,8 +11399,8 @@ function puHand(it){
   const sn = it.rec.map(x => x.sno).join(', '), P = puPeople();
   const roles = [...new Set([...PU_ROLES, ...P.map(p => p.role).filter(r => r && !/^other$/i.test(r))])];
   openDlg(`<div class="dlg-in pu-dlg pu-hand"><h2 id="dlg-title">Hand over</h2><p class="sub">${esc(it.name)} · ${esc(it.product)}${it.what ? ' · ' + esc(it.what) : ''} · ${puQty(it.got || it.qty, it.unit)}${sn ? ' · ' + esc(sn) : ''}</p>
-    <label class="f" for="pu-hn">Handed over to</label><input type="text" id="pu-hn" autocomplete="off" placeholder="Name"${P.length && matchMedia('(pointer: coarse)').matches ? '' : ' autofocus'}>
-    <div class="pu-ppl" id="pu-ppl"></div>
+    <label class="f" for="pu-hn">Handed over to</label><input type="text" id="pu-hn" list="pu-plist" autocomplete="off" placeholder="Name"${matchMedia('(pointer: coarse)').matches ? '' : ' autofocus'}>
+    <datalist id="pu-plist">${P.map(p => `<option value="${esc(p.to)}" label="${esc([p.role, p.ph].filter(Boolean).join(' · ') || p.to)}"></option>`).join('')}</datalist>
     <label class="f" for="pu-hp">Number</label><input type="tel" id="pu-hp" inputmode="tel" autocomplete="off" placeholder="Mobile number">
     <span class="f">Who is it?</span><div class="pu-roles">${roles.map(r => `<button type="button" class="pu-chip" data-purole="${esc(r)}">${esc(r)}</button>`).join('')}<button type="button" class="pu-chip" data-purole="*">Other</button></div>
     <input type="text" id="pu-hr" autocomplete="off" placeholder="Who is it? e.g. Polisher" hidden>
@@ -11413,24 +11412,25 @@ function puHand(it){
     await puWrite(it, {hand: {['h' + Date.now()]: Object.assign(puStamp(), {to, ph, role})}});
     toast(`${it.name}: ${it.product} handed over to ${to}${role ? ' (' + role + ')' : ''}. Tap the item to see its trail.`);
   });
-  dlg._put = null; dlg._puh = {it, P}; puPpl('');
+  dlg._put = null; dlg._puh = {it, P};
 }
-// the people list under the name: recent ones when empty, else the names that match; a tap fills name, number and who it is
-function puPpl(q){
-  const box = $('#pu-ppl'); if (!box || !dlg._puh) return; q = q.trim().toLowerCase();
-  const L = dlg._puh.P.filter(p => !q || p.to.toLowerCase().includes(q) || String(p.ph).includes(q)).filter(p => p.to.toLowerCase() !== q).slice(0, 6);
-  box.innerHTML = L.map((p, i) => `<button type="button" class="pu-pp" data-pupp="${i}"><b>${esc(p.to)}</b><small>${esc([p.role, p.ph].filter(Boolean).join(' · '))}</small></button>`).join('');
-  box._L = L; box.hidden = !L.length;
+// 21 Dec (Purvi: "typing here should open the list of past handover recipients … with details filled in. just like in new enquiry
+// reference list gets built over time … no system lists, just the list and design that you show"): the name box has a datalist of
+// everyone handed anything before, which the app shows as its own list (dlOpen, as Reference); picking a name fills the number and who it is.
+function puFill(n){
+  const P = (dlg._puh || {}).P || [], p = P.find(x => x.to.toLowerCase() === String(n.value || '').trim().toLowerCase()), ph = $('#pu-hp');
+  const H = dlg._puh || {}, on = () => (dlg.querySelector('[data-purole].on') || {dataset: {}}).dataset.purole, typedRole = () => (($('#pu-hr') || {}).value || '').trim();
+  if (!p) { if (ph && ph.dataset.auto && ph.value === ph.dataset.auto) { ph.value = ''; delete ph.dataset.auto; }   // a filled-in number and role leave with their name
+    if (H.autoRole && (on() === H.autoRole || (on() === '*' && typedRole() === H.autoRole))) { puRole(''); const o = $('#pu-hr'); if (o) o.value = ''; } H.autoRole = ''; return; }
+  if (ph && (!ph.value.trim() || ph.value === ph.dataset.auto)) { ph.value = p.ph || ''; ph.dataset.auto = ph.value; }
+  if (p.role) { const known = dlg.querySelector(`[data-purole="${CSS.escape(p.role)}"]`); puRole(known ? p.role : '*', known ? null : p.role, true); H.autoRole = p.role; }
 }
-function puRole(v, typed){
+function puRole(v, typed, quiet){
   dlg.querySelectorAll('[data-purole]').forEach(b => b.classList.toggle('on', b.dataset.purole === v));
-  const o = $('#pu-hr'); if (o) { o.hidden = v !== '*'; if (v === '*') { if (typed != null) o.value = typed; o.focus(); } }
+  const o = $('#pu-hr'); if (o) { o.hidden = v !== '*'; if (v === '*') { if (typed != null) o.value = typed; if (!quiet) o.focus(); } }
 }
-dlg.addEventListener('input', e => { if (e.target.id === 'pu-hn') { e.target.classList.remove('todo'); puPpl(e.target.value); } });
+dlg.addEventListener('input', e => { if (e.target.id === 'pu-hn') { e.target.classList.remove('todo'); puFill(e.target); } });
 dlg.addEventListener('click', e => {
-  const pp = e.target.closest('[data-pupp]'); if (pp) { const p = ($('#pu-ppl') || {})._L[+pp.dataset.pupp]; if (!p) return;
-    $('#pu-hn').value = p.to; $('#pu-hp').value = p.ph || ''; const known = dlg.querySelector(`[data-purole="${CSS.escape(p.role || '')}"]`);
-    puRole(!p.role ? '' : known ? p.role : '*', known ? null : p.role); puPpl(p.to); return; }
   const r = e.target.closest('[data-purole]'); if (r) { puRole(r.classList.contains('on') ? '' : r.dataset.purole); return; }
 });
 // ---- the full trail of one item: confirmed → ordered → each delivery (store no.) → sticker → closed → each hand-over, oldest first
@@ -12544,4 +12544,4 @@ if (startQ) openQLink(startQ[0], startQ[1]);
 </body>
 </html>
 
-<!-- build 20261221-130125 -->
+<!-- build 20261221-131537 -->
