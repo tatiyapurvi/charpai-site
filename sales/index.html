@@ -11232,13 +11232,29 @@ function puWatch(){
     e => { PU.err = e && /permission/i.test(String(e.code || e.message)) ? 'perm' : 'net'; PU.unsub = null; if (current === 'purchase') renderPurchase(); });
   if (PU.unsub === true) PU.unsub = u;
 }
+// 21 Dec 2026 (Purvi: "for a tailor made blind, the store does not know how much mtrs of fabric has to be received from company before
+// they can hand it over to tailor … made visible just like curtain fabric"): a tailor made Roman reaches the store as its FABRIC, in
+// metres, from the fabric's own company, worked out exactly as the Blinds sheet does (romanFabric: panels × (H + 20″), ¼ m up, × blinds).
+// Company made Romans arrive stitched, so they stay as the blind in sq ft. No fabric picked → stays as it was (sq ft · Our tailor).
+const PU_TMR = 'Tailor made Roman blind';
+function puRomanFab(l, snap){
+  if (String(l.product || '').trim() !== PU_TMR || CAT.state !== 'ready') return null;
+  const [kind, id] = String((l.srcs || [])[0] || '').split('|'); if (kind !== 'blinds') return null;
+  const b = (snap.blinds || []).find(x => String(x.id) === id); if (!b || b.sup !== 'LOC' || !b.rkey || !b.rsup) return null;
+  const W = parseFloat(b.W) || 0, H = parseFloat(b.H) || 0, q = Math.max(1, parseInt(b.qty, 10) || 1); if (!W || !H) return null;
+  let r; try { r = romanFabric(b, W, H, q); } catch (_) { return null; }
+  if (!r || !r.x || !(r.m > 0)) return null;
+  return {product: PU_TMR + ' fabric', qty: r.m, unit: 'MTR', co: SUPS[r.fs] || 'Company not named', sqft: +l.qty || 0,
+    note: `For our tailor · ${r.n} panel${r.n > 1 ? 's' : ''} × ${fmt(r.drop)}″${q > 1 ? ` · ${q} blinds` : ''}`};
+}
+const puLines = snap => { const S = (snap.t || {}).S || {}, out = []; let i = 0; for (const sec of Object.keys(S)) for (const l of S[sec] || []) out.push({i: ++i, sec, l}); return out; };
 async function puDoc(c){   // the document for a Won client: its confirmed version's lines
   const V = await versionsOf(c.id), x = Array.isArray(V) && V.find(v => v.n === c.outcome.n); if (!x || !x.snap || !x.snap.t) return null;
-  const S = x.snap.t.S || {}, items = []; let i = 0;
-  for (const sec of Object.keys(S)) for (const l of S[sec] || []) {
-    i++;
+  const items = [];
+  for (const {i, sec, l} of puLines(x.snap)) {
     if (sec === 'stitch' || /^installation$/i.test(String(l.product || '').trim()) || !(l.product || l.what)) continue;
-    items.push({i, sec, product: String(l.product || '').trim(), what: String(l.what || '').trim(), area: String(l.area || '').trim(), qty: +l.qty || 0, unit: l.unit || '', co: puCompany(sec, l, x.snap)});
+    items.push(Object.assign({i, sec, product: String(l.product || '').trim(), what: String(l.what || '').trim(), area: String(l.area || '').trim(), qty: +l.qty || 0, unit: l.unit || '', co: puCompany(sec, l, x.snap)},
+      puRomanFab(l, x.snap) || {}));
   }
   const marks = {};   // ticks made on the first Purchase page (29 Oct morning, kept on the client) come along
   for (const [k, v] of Object.entries(c.po || {})) if (v) marks[k] = {o: v};
@@ -11248,15 +11264,34 @@ async function puDoc(c){   // the document for a Won client: its confirmed versi
 // make every Won client this login can see have its document, and retire the ones that are no longer Won (re-Won on a new version, Undo)
 async function puSync(){
   if (PU.syncing || !PU.docs || CL.state !== 'ready' || !Store.setPurchase) return;
-  const won = puWon(), sig = won.map(puId).sort().join(',') + '|' + PU.docs.map(d => d.id).sort().join(',');
+  // 21 Dec: wait (up to ~1 min) for the fabric lists, so a tailor made Roman's fabric metres can be worked out when its document is made
+  if ((CAT.state === 'none' || CAT.state === 'loading') && (PU.catWait = (PU.catWait || 0) + 1) <= 40) { clearTimeout(PU.catT); PU.catT = setTimeout(puSync, 1500); return; }
+  const won = puWon(), sig = won.map(puId).sort().join(',') + '|' + PU.docs.map(d => d.id).sort().join(',') + '|' + CAT.state;
   if (sig === PU.syncSig) return;
   PU.syncing = true; PU.syncSig = sig;
   try {
     const have = new Set(PU.docs.map(d => d.id)), want = new Set(won.map(puId));
     for (const c of won) if (!have.has(puId(c))) { const d = await puDoc(c); if (d) await Store.setPurchase(puId(c), d, true); }
     for (const d of PU.docs) if (!want.has(d.id) && CL.byId.has(d.cid)) await Store.setPurchase(d.id, {active: false}, true);
+    await puRomanFix();
   } catch (e) { console.warn('purchase sync', e); }
   PU.syncing = false;
+}
+// 21 Dec: documents made before then list a tailor made Roman in sq ft for "Our tailor". Each such item nothing has been received for yet
+// is turned into its fabric metres (same item number, so an Ordered tick stays on it). Anything already received is left as it is.
+async function puRomanFix(){
+  if (CAT.state !== 'ready') return;
+  PU.romDone = PU.romDone || new Set();
+  const old = it => it.product === PU_TMR && String(it.unit).toUpperCase() === 'SQ FT';
+  for (const d of PU.docs || []) {
+    if (PU.romDone.has(d.id) || !CL.byId.has(d.cid) || !(d.items || []).some(old)) continue;
+    PU.romDone.add(d.id);
+    const V = await versionsOf(d.cid), x = Array.isArray(V) && V.find(v => v.n === d.n); if (!x || !x.snap || !x.snap.t) continue;
+    const L = new Map(puLines(x.snap).map(o => [o.i, o.l])); let ch = 0;
+    const items = d.items.map(it => { if (!old(it) || puRec((d.marks || {})[`v${d.n}_${it.i}`] || {}).length) return it;
+      const l = L.get(it.i), f = l && String(l.product || '').trim() === PU_TMR && puRomanFab(l, x.snap); if (!f) return it; ch++; return Object.assign({}, it, f); });
+    if (ch) { await Store.setPurchase(d.id, {items}, true); d.items = items; }
+  }
 }
 // marking Won / undoing it (setOutcome) keeps the shared list right away
 function puOnOutcome(){ PU.syncSig = ''; if (PU.docs) setTimeout(puSync, 800); }
@@ -11502,7 +11537,8 @@ function puGroups(shown, all){
       head = `<div><div class="pu-t">${esc(f.what || f.product)} <span class="pu-co">${esc(f.co)}</span></div><div class="pu-s">${esc(f.product)}${openQ ? ` · <b>${puQty(openQ, f.unit)} to order</b>` : ''} · ${nc} client${nc === 1 ? '' : 's'}</div></div>`; }
     const rows = L.map(it => {
       const st = puState(it), c1 = PU.view === 'client' ? esc(it.product) : PU.view === 'company' ? `${esc(it.product)}<small>${esc(it.name)}</small>` : esc(it.name);
-      const c2 = PU.view === 'product' ? `${esc(it.area || '—')}<small>v${it.v}${it.owner ? ' · ' + esc(it.owner) : ''}</small>` : `${esc(it.what || '—')}${it.area ? `<small>${esc(it.area)}</small>` : ''}`;
+      const nt = it.note ? `<small class="pu-note">${esc(it.note)}</small>` : '';   // 21 Dec: tailor made Roman fabric — for our tailor, panels × drop
+      const c2 = PU.view === 'product' ? `${esc(it.area || '—')}<small>v${it.v}${it.owner ? ' · ' + esc(it.owner) : ''}</small>${nt}` : `${esc(it.what || '—')}${it.area ? `<small>${esc(it.area)}</small>` : ''}${nt}`;
       const id = `${esc(it.did)}|${esc(it.key)}`, stk = it.rec.length ? `<button class="pu-mini" data-pustk="${id}">${it.rec.length > 1 ? 'Stickers' : it.s ? 'Sticker again' : 'Get sticker'}</button>` : '';
       const act = st === 'received' ? `<button class="pu-btn" data-pustk="${id}">${it.rec.length > 1 ? 'Stickers' : it.s ? 'Sticker again' : 'Get sticker'}</button>`
         : st === 'ordered' ? `<button class="pu-btn dk" data-purc="${id}">${it.part ? 'Rest came' : 'Received'}</button>${stk}` : '';   // the circle first, then Received: one next step at a time
@@ -12400,4 +12436,4 @@ if (startQ) openQLink(startQ[0], startQ[1]);
 </body>
 </html>
 
-<!-- build 20261218-190424 -->
+<!-- build 20261221-120934 -->
