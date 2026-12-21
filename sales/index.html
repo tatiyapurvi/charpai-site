@@ -1126,7 +1126,7 @@ tr.dash-r:hover td{background:var(--sel)}
 .pu-link{border:0;background:none;padding:0;font:inherit;font-weight:600;font-size:15.5px;cursor:pointer;color:var(--ink);text-align:left}.pu-link:hover{text-decoration:underline}
 .pu-prog{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);white-space:nowrap}
 .pu-prog i{display:flex;width:90px;height:6px;border-radius:9px;background:var(--soft2);overflow:hidden}.pu-prog u{display:block;height:100%;background:var(--good)}.pu-prog s{display:block;height:100%;background:color-mix(in srgb,var(--good) 40%,transparent)}
-.pu-row{display:grid;grid-template-columns:28px minmax(0,1.05fr) minmax(0,1.5fr) minmax(0,.85fr) minmax(0,.6fr) minmax(150px,1.15fr) 104px;gap:12px;align-items:center;padding:10px 16px;border-top:1px solid var(--line2);font-size:14px}
+.pu-row{display:grid;grid-template-columns:28px minmax(0,1.05fr) minmax(0,1.5fr) minmax(0,.85fr) minmax(0,.6fr) minmax(206px,1.15fr) 104px;gap:12px;align-items:center;padding:10px 16px;border-top:1px solid var(--line2);font-size:14px}
 .pu-hd{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:7px 16px;border-top:0}.pu-hd .r{text-align:right}
 .pu-tick{width:22px;height:22px;border-radius:50%;border:1.6px solid var(--faint);background:var(--field);display:grid;place-items:center;cursor:pointer;padding:0;color:#fff;font-size:12px;font-weight:700}
 .pu-tick:hover{border-color:var(--good)}
@@ -1134,12 +1134,20 @@ tr.dash-r:hover td{background:var(--sel)}
 .pu-row.received .pu-p,.pu-row.received .pu-w{color:var(--muted)}
 /* the three-step track: Ordered · Received · Sticker */
 .pu-trk{display:grid;gap:3px;min-width:0}
-.pu-dots{display:flex;align-items:center;width:132px}.pu-dots b{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--faint);background:var(--field);flex:none}.pu-dots b.on{background:var(--good);border-color:var(--good)}
+.pu-dots{display:flex;align-items:center;width:186px}.pu-dots b{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--faint);background:var(--field);flex:none}.pu-dots b.on{background:var(--good);border-color:var(--good)}
 .pu-dots i{flex:1;height:1.5px;background:var(--line);margin:0 3px}.pu-dots i.on{background:var(--good)}
-.pu-lbl{display:flex;justify-content:space-between;width:150px;margin-left:-9px;font-size:10.5px;color:var(--faint);font-style:normal}.pu-lbl em{font-style:normal;width:50px;text-align:center}.pu-lbl em:first-child{text-align:left;margin-left:9px;width:41px}.pu-lbl em.on{color:var(--ink)}
+.pu-lbl{display:flex;justify-content:space-between;width:208px;margin-left:-9px;font-size:10.5px;color:var(--faint);font-style:normal}.pu-lbl em{font-style:normal;width:50px;text-align:center;white-space:nowrap}.pu-lbl em:first-child{text-align:left;margin-left:9px;width:41px}.pu-lbl em:last-child{width:64px;text-align:right}.pu-lbl em.on{color:var(--ink)}
 .pu-when{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pu-row.received .pu-when{color:var(--good)}
 .pu-act{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 .pu-mini{border:0;background:none;padding:0;font:500 12px var(--body);color:var(--muted);text-decoration:underline;cursor:pointer}
+/* 21 Dec: hand over + trail. The item name and the dots open the trail; the hand-over window lists past people to tap */
+.pu-tr{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer}.pu-tr:hover{text-decoration:underline;text-underline-offset:3px}.pu-trk[data-putr]{cursor:pointer}
+.pu-hand .f{display:block;margin:12px 0 5px;font-size:13px;color:var(--muted)}.pu-hand input[type=text],.pu-hand input[type=tel]{width:100%}.pu-hand input.todo{border:2px dashed var(--warn)}
+.pu-ppl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pu-ppl[hidden]{display:none}.pu-pp{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;padding:6px 10px;text-align:left;cursor:pointer;font:inherit}.pu-pp:hover{border-color:var(--faint)}.pu-pp b{display:block;font-weight:600;font-size:13.5px}.pu-pp small{display:block;color:var(--muted);font-size:12px}
+.pu-roles{display:flex;flex-wrap:wrap;gap:6px}.pu-hand #pu-hr{margin-top:8px}
+.pu-trail{list-style:none;margin:6px 0 14px;padding:0}.pu-trail li{display:grid;grid-template-columns:14px 1fr;gap:10px;position:relative;padding:0 0 14px}.pu-trail li:not(:last-child)::before{content:'';position:absolute;left:4px;top:12px;bottom:0;width:1.5px;background:var(--line)}
+.pu-trail .pu-td{width:10px;height:10px;border-radius:50%;background:var(--good);margin-top:4px}.pu-trail li.next .pu-td{background:var(--field);border:1.5px solid var(--faint);box-sizing:border-box}.pu-trail li.next div{color:var(--muted)}
+.pu-trail div{font-size:14px;line-height:1.4}.pu-trail small{display:block;color:var(--muted);font-size:12.5px}.pu-trail a{color:inherit}
 .pu-dots b.half{background:linear-gradient(90deg,var(--good) 50%,var(--field) 50%);border-color:var(--good)}
 .pu-part{color:var(--warn);font-weight:600}.pu-close{margin:4px 0 2px;font-size:13px}
 .pu-recs{display:grid;gap:8px;margin:6px 0 12px}.pu-rec{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--line2);border-radius:10px}.pu-rec small{display:block;color:var(--muted);font-size:12.5px}.pu-btn{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:9px;padding:6px 11px;font:600 12.5px var(--body);cursor:pointer;white-space:nowrap}
@@ -3124,7 +3132,11 @@ const UNDO = (() => {
       const prevF = {}; for (const k of Object.keys(data)) prevF[k] = prev ? prev[k] : undefined;
       e.parts.push({kind: 'db', path, op, prevF, fields: data}); return;
     }
-    const now = op === 'delete' ? null : args[1] && args[1].merge ? Object.assign({}, prev || {}, data) : data;
+    // 21 Dec: a merge save merges INSIDE maps, as Firestore does (purchase marks: {v7_1: {hand: {…}}} must keep v7_1's o / rcv and the
+    // other items' marks). The old shallow copy made redo (Ctrl Shift Z) on the Purchase page wipe the client's other ticks.
+    const deep = (a, b) => { const o = Object.assign({}, a); for (const k of Object.keys(b)) { const v = b[k];
+      o[k] = v && typeof v === 'object' && !Array.isArray(v) && o[k] && typeof o[k] === 'object' && !Array.isArray(o[k]) ? deep(o[k], v) : v; } return o; };
+    const now = op === 'delete' ? null : args[1] && args[1].merge ? deep(prev || {}, data) : data;
     if (old && old.op !== 'update') { old.op = op; old.now = now; return; }   // the same record saved again: keep the first "before"
     const part = {kind: 'db', path, op, had, prev, now};
     if (op === 'set' && !had && /^qversions\//.test(path) && !unsent) part.sent = /_m\d+$/.test(path) ? 'measurement sheet' : 'quotation';
@@ -11319,11 +11331,30 @@ function puItems(){
     const key = `v${d.n}_${it.i}`, m = (d.marks || {})[key] || {}, rec = puRec(m), got = Math.round(rec.reduce((a, x) => a + (+x.qty || 0), 0) * 100) / 100;
     const full = !!rec.length && (got >= (+it.qty || 0) - 0.005 || !!m.c), last = rec[rec.length - 1] || null;
     out.push(Object.assign({}, it, {did: d.id, cid: d.cid, v: d.n, key, name: d.name, owner: d.ownerName, amount: d.amount, at: d.confirmedAt,
-      o: m.o || null, rec, got, closed: m.c || null, last, r: full ? last : null, part: !!rec.length && !full, s: rec.length && rec.every(x => x.s) ? rec[rec.length - 1].s : null}));
+      o: m.o || null, rec, got, closed: m.c || null, last, r: full ? last : null, part: !!rec.length && !full, s: rec.length && rec.every(x => x.s) ? rec[rec.length - 1].s : null,
+      hand: puHands(m), h: puHands(m).slice(-1)[0] || null}));   // 21 Dec: who it was handed over to
   } }
   return out;
 }
 const puState = it => it.r ? 'received' : it.o ? 'ordered' : 'open';
+// ---- handing over (Purvi, 21 Dec 2026: "sanjay also needs to handover each item to someone … super simple and basic … handed over to -
+// name and number … whenever he writes, that name gets added to the list from which he can pick up the person … also a who is he field -
+// Tailor? … i should be able to view a full trail of any product, super easily and so should sanjay")
+// Each hand-over is kept on the item like a receipt: marks[item].hand = {"h1734…": {at, by, byEmail, to, ph, role}} (set merge adds one key,
+// so two phones can't overwrite each other; a removed one is set to null). No new collection, no rule change.
+// The people to pick from are simply everyone handed anything so far (newest first), so a new name is in the list the moment it is saved.
+const puHands = m => Object.entries((m && m.hand) || {}).filter(([, v]) => v && v.to).map(([id, v]) => Object.assign({id}, v)).sort((a, b) => String(a.at).localeCompare(String(b.at)));
+const PU_ROLES = ['Tailor', 'Fitter', 'Driver', 'Client'];
+function puPeople(){
+  const P = new Map();
+  for (const d of PU.docs || []) { if (d.practice || hiddenP(d.ownerEmail)) continue;
+    for (const m of Object.values(d.marks || {})) for (const v of puHands(m)) {
+      const k = v.to.trim().toLowerCase(), o = P.get(k) || {to: v.to.trim(), ph: '', role: '', at: ''};
+      if (String(v.at) >= String(o.at)) { o.to = v.to.trim(); o.at = v.at; if (v.ph) o.ph = v.ph; if (v.role) o.role = v.role; } else { if (!o.ph && v.ph) o.ph = v.ph; if (!o.role && v.role) o.role = v.role; }
+      P.set(k, o); } }
+  return [...P.values()].sort((a, b) => String(b.at).localeCompare(String(a.at)));
+}
+const puHandTxt = h => `${h.to}${h.role ? ' (' + h.role + ')' : ''}`;
 const puFirst = m => String(m.by || personName(m.byEmail) || 'someone').split(' ')[0];
 const puWho = m => `${puFirst(m)}, ${cardDay(m.at) || ''}`.replace(/, $/, '');   // first name: the line stays short
 const puStamp = () => ({at: new Date().toISOString(), by: myName(), byEmail: ME_EMAIL || ''});
@@ -11363,6 +11394,70 @@ async function puDoReceive(it, sticker){
 dlg.addEventListener('click', async e => {
   const c = e.target.closest('[data-puclose]'); if (c && dlg._pu) { const it = dlg._pu; dlg._pu = null; closeDlg(); await puWrite(it, {c: puStamp()}); toast(`${it.name}: ${it.product} closed with ${puQty(it.got, it.unit)} of ${puQty(it.qty, it.unit)}. Ctrl Z takes it back.`); return; }
   const b = e.target.closest('[data-pur]'); if (!b || !dlg._pu) return; const it = dlg._pu; b.disabled = true; await puDoReceive(it, false); dlg._pu = null; closeDlg();
+});
+// ---- Hand over: who took it (name, number, who it is). A past person is one tap; a new name joins the list once saved.
+function puHand(it){
+  const sn = it.rec.map(x => x.sno).join(', '), P = puPeople();
+  const roles = [...new Set([...PU_ROLES, ...P.map(p => p.role).filter(r => r && !/^other$/i.test(r))])];
+  openDlg(`<div class="dlg-in pu-dlg pu-hand"><h2 id="dlg-title">Hand over</h2><p class="sub">${esc(it.name)} · ${esc(it.product)}${it.what ? ' · ' + esc(it.what) : ''} · ${puQty(it.got || it.qty, it.unit)}${sn ? ' · ' + esc(sn) : ''}</p>
+    <label class="f" for="pu-hn">Handed over to</label><input type="text" id="pu-hn" autocomplete="off" placeholder="Name"${P.length && matchMedia('(pointer: coarse)').matches ? '' : ' autofocus'}>
+    <div class="pu-ppl" id="pu-ppl"></div>
+    <label class="f" for="pu-hp">Number</label><input type="tel" id="pu-hp" inputmode="tel" autocomplete="off" placeholder="Mobile number">
+    <span class="f">Who is it?</span><div class="pu-roles">${roles.map(r => `<button type="button" class="pu-chip" data-purole="${esc(r)}">${esc(r)}</button>`).join('')}<button type="button" class="pu-chip" data-purole="*">Other</button></div>
+    <input type="text" id="pu-hr" autocomplete="off" placeholder="Who is it? e.g. Polisher" hidden>
+    <div class="dlg-acts"><button class="btn" data-dlg="close">Cancel</button><button class="btn solid" data-dlg="ok">Hand over</button></div></div>`, false, async () => {
+    const n = $('#pu-hn'), to = String(n.value || '').trim().replace(/\s+/g, ' ');
+    if (!to) { n.classList.add('todo'); n.focus(); return false; }
+    const ph = String(($('#pu-hp') || {}).value || '').replace(/[^\d+]/g, ''), on = dlg.querySelector('[data-purole].on');
+    const role = !on ? '' : on.dataset.purole === '*' ? String(($('#pu-hr') || {}).value || '').trim() : on.dataset.purole;
+    await puWrite(it, {hand: {['h' + Date.now()]: Object.assign(puStamp(), {to, ph, role})}});
+    toast(`${it.name}: ${it.product} handed over to ${to}${role ? ' (' + role + ')' : ''}. Tap the item to see its trail.`);
+  });
+  dlg._put = null; dlg._puh = {it, P}; puPpl('');
+}
+// the people list under the name: recent ones when empty, else the names that match; a tap fills name, number and who it is
+function puPpl(q){
+  const box = $('#pu-ppl'); if (!box || !dlg._puh) return; q = q.trim().toLowerCase();
+  const L = dlg._puh.P.filter(p => !q || p.to.toLowerCase().includes(q) || String(p.ph).includes(q)).filter(p => p.to.toLowerCase() !== q).slice(0, 6);
+  box.innerHTML = L.map((p, i) => `<button type="button" class="pu-pp" data-pupp="${i}"><b>${esc(p.to)}</b><small>${esc([p.role, p.ph].filter(Boolean).join(' · '))}</small></button>`).join('');
+  box._L = L; box.hidden = !L.length;
+}
+function puRole(v, typed){
+  dlg.querySelectorAll('[data-purole]').forEach(b => b.classList.toggle('on', b.dataset.purole === v));
+  const o = $('#pu-hr'); if (o) { o.hidden = v !== '*'; if (v === '*') { if (typed != null) o.value = typed; o.focus(); } }
+}
+dlg.addEventListener('input', e => { if (e.target.id === 'pu-hn') { e.target.classList.remove('todo'); puPpl(e.target.value); } });
+dlg.addEventListener('click', e => {
+  const pp = e.target.closest('[data-pupp]'); if (pp) { const p = ($('#pu-ppl') || {})._L[+pp.dataset.pupp]; if (!p) return;
+    $('#pu-hn').value = p.to; $('#pu-hp').value = p.ph || ''; const known = dlg.querySelector(`[data-purole="${CSS.escape(p.role || '')}"]`);
+    puRole(!p.role ? '' : known ? p.role : '*', known ? null : p.role); puPpl(p.to); return; }
+  const r = e.target.closest('[data-purole]'); if (r) { puRole(r.classList.contains('on') ? '' : r.dataset.purole); return; }
+});
+// ---- the full trail of one item: confirmed → ordered → each delivery (store no.) → sticker → closed → each hand-over, oldest first
+const puWhen = at => { const d = new Date(at); return isNaN(d) ? '' : d.toLocaleString('en-IN', {day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit'}); };
+function puTrail(it){
+  const by = m => m && (m.by || personName(m.byEmail)) ? ' · by ' + esc(String(m.by || personName(m.byEmail))) : '';
+  const E = [];
+  if (it.at) E.push({at: it.at, first: true, t: `Quotation v${it.v} confirmed`, s: it.owner ? 'Salesperson ' + esc(it.owner) : ''});
+  if (it.o) E.push({at: it.o.at, t: 'Ordered', s: by(it.o).slice(3)});
+  for (const x of it.rec) { E.push({at: x.at, t: `Received in the store · ${esc(x.sno)} · ${puQty(x.qty, it.unit)}`, s: by(x).slice(3)});
+    if (x.s) E.push({at: x.s.at, t: `Sticker printed · ${esc(x.sno)}`, s: by(x.s).slice(3)}); }
+  if (it.closed) E.push({at: it.closed.at, t: `Closed: the rest won't come (${puQty(it.got, it.unit)} came)`, s: by(it.closed).slice(3)});
+  for (const h of it.hand) E.push({at: h.at, t: `Handed over to <b>${esc(h.to)}</b>${h.role ? ' (' + esc(h.role) + ')' : ''}${h.ph ? ` · <a href="tel:${esc(h.ph)}">${esc(h.ph)}</a>` : ''}`, s: by(h).slice(3), del: h.id});
+  E.sort((a, b) => (b.first ? 1 : 0) - (a.first ? 1 : 0) || String(a.at).localeCompare(String(b.at)));   // the confirmed quotation always starts it
+  const next = !it.o ? 'Not ordered yet' : !it.rec.length ? 'Ordered, waiting for it to reach the store' : it.part ? `${puQty(puLeft(it), it.unit)} still to come` : !it.h ? 'In the store, not handed over yet' : '';
+  openDlg(`<div class="dlg-in pu-dlg"><h2 id="dlg-title">${esc(it.name)}</h2><p class="sub">${esc(it.product)}${it.what ? ' · ' + esc(it.what) : ''}${it.area ? ' · ' + esc(it.area) : ''} · ${puQty(it.qty, it.unit)} · ${esc(it.co)}</p>
+    <ol class="pu-trail">${E.map(x => `<li><b class="pu-td"></b><div>${x.t}<small>${esc(puWhen(x.at))}${x.s ? ' · ' + x.s : ''}${x.del ? ` · <button class="pu-mini" data-puhdel="${esc(x.del)}">Remove</button>` : ''}</small></div></li>`).join('')}
+      ${next ? `<li class="next"><b class="pu-td"></b><div>${esc(next)}</div></li>` : ''}</ol>
+    <div class="dlg-acts"><button class="btn" data-dlg="close">Close</button>${it.rec.length ? `<button class="btn solid" data-puhand2="1">${it.h ? 'Hand over again' : 'Hand over'}</button>` : ''}</div></div>`, false);
+  dlg._puh = null; dlg._put = it;
+}
+dlg.addEventListener('click', async e => {
+  if (!dlg._put) return;
+  if (e.target.closest('[data-puhand2]')) { const it = dlg._put; dlg._put = null; closeDlg(); puHand(puFind(it.did, it.key) || it); return; }
+  const b = e.target.closest('[data-puhdel]'); if (!b) return;
+  if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Tap again to remove'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = 'Remove'; } }, 4000); return; }   // two taps: no slip removes a hand-over
+  const it = dlg._put; await puWrite(it, {hand: {[b.dataset.puhdel]: null}}); toast('Hand-over removed.'); puTrail(puFind(it.did, it.key) || it);
 });
 // more than one delivery: pick which sticker to print
 function puStickers(it){
@@ -11489,14 +11584,15 @@ function puPrintPdf(doc){
 // ---- the three-step track on each row: Ordered · Received · Sticker; the newest step's who and when under it. Part delivery: the
 // Received dot is half filled and the line says how much came and how much is still to come.
 function puTrack(it){
-  const steps = [['Ordered', it.o, ''], ['Received', it.r || (it.part ? it.last : null), it.part ? 'half' : ''], ['Sticker', it.s, '']];
+  const steps = [['Ordered', it.o, ''], ['Received', it.r || (it.part ? it.last : null), it.part ? 'half' : ''], ['Sticker', it.s, ''], ['Handed over', it.h, '']];
   const dots = steps.map(([l, m, h], i) => `${i ? `<i class="${m && !h ? 'on' : ''}"></i>` : ''}<b class="${m ? 'on' : ''} ${h}" title="${esc(l + (m ? ' · ' + puWho(m) : ' · not yet'))}"></b>`).join('');
   const lbl = steps.map(([l, m]) => `<em class="${m ? 'on' : ''}">${l}</em>`).join('');
   const sn = it.rec.map(x => x.sno).join(', ');
   const line = it.part ? `<b class="pu-part">${puQty(it.got, it.unit)} of ${puQty(it.qty, it.unit)} came</b> · ${puQty(puLeft(it), it.unit)} to come · ${esc(sn)}`
+    : it.h ? `Handed over · ${esc(puHandTxt(it.h))}, ${esc(cardDay(it.h.at) || '')}`
     : it.r ? `Received · ${esc(puWho(it.r))}${sn ? ' · ' + esc(sn) : ''}${it.closed ? ` · closed at ${puQty(it.got, it.unit)}` : ''}`
     : it.o ? `Ordered · ${esc(puWho(it.o))}` : '';
-  return `<span class="pu-trk"><span class="pu-dots">${dots}</span><span class="pu-lbl">${lbl}</span><span class="pu-when">${line}</span></span>`;
+  return `<span class="pu-trk" data-putr="${esc(it.did)}|${esc(it.key)}" title="See its full trail"><span class="pu-dots">${dots}</span><span class="pu-lbl">${lbl}</span><span class="pu-when">${line}</span></span>`;
 }
 // ---- the page
 // the Print stickers button: shows how many are not printed yet, so the store knows there is something to print
@@ -11510,7 +11606,7 @@ function renderPurchase(){
   if (!PF || !PU.docs) { el.innerHTML = `<div class="pu">${top}</div><p class="pu-empty">Loading…</p></div>`; return; }
   const q = PU.q.trim().toLowerCase(), all = puItems();
   const cnt = {open: 0, ordered: 0, received: 0}; all.forEach(it => cnt[puState(it)]++);
-  const match = it => !q || [it.name, it.what, it.product, it.co, it.area, it.owner, ...it.rec.map(x => x.sno)].join(' ').toLowerCase().includes(q);
+  const match = it => !q || [it.name, it.what, it.product, it.co, it.area, it.owner, ...it.rec.map(x => x.sno), ...it.hand.map(h => `${h.to} ${h.ph || ''} ${h.role || ''}`)].join(' ').toLowerCase().includes(q);
   const shown = all.filter(it => (PU.show === 'all' || puState(it) === PU.show || PU.keep.has(it.did + '|' + it.key)) && match(it));
   const waiting = new Set(all.filter(it => !it.r).map(it => it.did)).size;
   const seg = (k, l) => `<button data-puv="${k}" class="${PU.view === k ? 'on' : ''}" aria-pressed="${PU.view === k}">${l}</button>`;
@@ -11519,7 +11615,7 @@ function renderPurchase(){
   let h = `<div class="pu">${top}<div class="pu-seg" role="group" aria-label="Group by">${seg('client', 'By client')}${seg('company', 'By company')}${seg('product', 'By product')}</div></div>
     <div class="pu-kpis"><div class="pu-k y"><small>To order</small><b>${its(cnt.open)}</b></div><div class="pu-k"><small>Ordered, on the way</small><b>${its(cnt.ordered)}</b></div><div class="pu-k g"><small>Received in store</small><b>${its(cnt.received)}</b></div><div class="pu-k"><small>Clients waiting</small><b>${waiting}</b></div></div>
     <div class="pu-bar">${chip('open', 'To order', cnt.open)}${chip('ordered', 'Ordered', cnt.ordered)}${chip('received', 'Received', cnt.received)}${chip('all', 'All', all.length)}
-    ${puPrintBtn(all)}${puOwner() ? `<label class="pu-pr"><input type="checkbox" id="pu-pr"${PU.practice ? ' checked' : ''}> My practice clients</label>` : ''}${puAdmin() ? `<label class="pu-pr"><input type="checkbox" id="pu-jd"${PU.jd ? ' checked' : ''}> Jaydurga</label>` : ''}<input id="pu-q" class="pu-search" type="search" placeholder="Search client, fabric, company, CP no.…" value="${esc(PU.q)}" autocomplete="off" aria-label="Search"></div>`;
+    ${puPrintBtn(all)}${puOwner() ? `<label class="pu-pr"><input type="checkbox" id="pu-pr"${PU.practice ? ' checked' : ''}> My practice clients</label>` : ''}${puAdmin() ? `<label class="pu-pr"><input type="checkbox" id="pu-jd"${PU.jd ? ' checked' : ''}> Jaydurga</label>` : ''}<input id="pu-q" class="pu-search" type="search" placeholder="Search client, fabric, company, CP no., person…" value="${esc(PU.q)}" autocomplete="off" aria-label="Search"></div>`;
   const none = {open: ['Everything is ordered', 'Every item for the confirmed quotations has been ordered.'], ordered: ['Nothing on the way', 'Items ticked as ordered wait here until the store marks them received.'],
     received: ['Nothing received yet', 'When the store marks an item received, it shows here with its store number and sticker.'], all: ['', '']}[PU.show];
   if (PU.practice && puOwner()) h += `<p class="pu-prn">Showing only your practice clients. They never show for anyone else, or in any count.</p>`;
@@ -11549,10 +11645,11 @@ function puGroups(shown, all){
       const st = puState(it), c1 = PU.view === 'client' ? esc(it.product) : PU.view === 'company' ? `${esc(it.product)}<small>${esc(it.name)}</small>` : esc(it.name);
       const c2 = PU.view === 'product' ? `${esc(it.area || '—')}<small>v${it.v}${it.owner ? ' · ' + esc(it.owner) : ''}</small>` : `${esc(it.what || '—')}${it.area ? `<small>${esc(it.area)}</small>` : ''}`;
       const id = `${esc(it.did)}|${esc(it.key)}`, stk = it.rec.length ? `<button class="pu-mini" data-pustk="${id}">${it.rec.length > 1 ? 'Stickers' : it.s ? 'Sticker again' : 'Get sticker'}</button>` : '';
-      const act = st === 'received' ? `<button class="pu-btn" data-pustk="${id}">${it.rec.length > 1 ? 'Stickers' : it.s ? 'Sticker again' : 'Get sticker'}</button>`
+      const act = st === 'received' ? (it.h ? `<button class="pu-btn" data-pustk="${id}">${it.rec.length > 1 ? 'Stickers' : it.s ? 'Sticker again' : 'Get sticker'}</button>`
+          : `<button class="pu-btn dk" data-puhand="${id}">Hand over</button>${stk}`)   // 21 Dec: in the store → the one next step is handing it over
         : st === 'ordered' ? `<button class="pu-btn dk" data-purc="${id}">${it.part ? 'Rest came' : 'Received'}</button>${stk}` : '';   // the circle first, then Received: one next step at a time
       return `<div class="pu-row ${st}"><button class="pu-tick" data-put="${esc(it.did)}|${esc(it.key)}" role="checkbox" aria-checked="${st !== 'open'}" aria-label="${st === 'open' ? 'Mark ordered' : st === 'ordered' ? 'Ordered. Tap to mark not ordered' : 'Received'}" title="${st === 'open' ? 'Mark ordered' : st === 'ordered' ? 'Tap to mark not ordered' : 'Received in the store'}"${st === 'received' ? ' disabled' : ''}>${st === 'open' ? '' : '✓'}</button>
-        <span class="pu-p">${c1}</span><span class="pu-w">${c2}</span>${PU.view !== 'client' ? '<span></span>' : `<span class="pu-cocell"><span class="pu-co">${esc(it.co)}</span></span>`}
+        <span class="pu-p"><button class="pu-tr" data-putr="${id}" title="See its full trail">${c1}</button></span><span class="pu-w">${c2}</span>${PU.view !== 'client' ? '<span></span>' : `<span class="pu-cocell"><span class="pu-co">${esc(it.co)}</span></span>`}
         <span class="pu-q">${puQty(it.qty, it.unit)}</span>${puTrack(it)}<span class="pu-act">${act}</span></div>`;
     }).join('');
     const hd = PU.view === 'client' ? ['Item', 'Details', 'Company'] : PU.view === 'company' ? ['Item', 'Details', ''] : ['Client', 'Room', ''];
@@ -11566,6 +11663,8 @@ document.addEventListener('click', e => {
   let it = one('data-put'); if (it) { if (!it.r) puMark(it, 'o', it.o ? null : puStamp()); return; }
   it = one('data-purc'); if (it) { puReceive(it); return; }
   it = one('data-pustk'); if (it) { puStickers(it); return; }
+  it = one('data-puhand'); if (it) { puHand(it); return; }
+  it = one('data-putr'); if (it) { puTrail(it); return; }
   if (e.target.closest('[data-pubulk]')) { puBulk(); return; }
   const v = e.target.closest('[data-puv]'); if (v) { PU.view = v.dataset.puv; PU.keep.clear(); renderPurchase(); return; }
   const s = e.target.closest('[data-pus]'); if (s) { PU.show = s.dataset.pus; PU.keep.clear(); renderPurchase(); return; }
@@ -11650,7 +11749,7 @@ const HI = {
   'Saved as you type. Done takes you back to their page.': 'लिखते ही सेव होता है। "हो गया" दबाकर उनके पेज पर वापस जाएँ।',
   'Change': 'बदलें', 'Cancel': 'रहने दें',
   'Updated today · not sent': 'आज बदला · भेजा नहीं', 'Part quotation': 'आधा कोटेशन', 'Part quotation, amounts were hidden': 'आधा कोटेशन, रकम छुपी थी',
-  "What's different in the updated one": 'बदले हुए कोटेशन में क्या अलग है', 'They agreed to an older one?': 'कोई पुराना कोटेशन माना?', 'Send updated first': 'पहले बदला हुआ भेजें', 'Pick one to mark won': 'Won के लिए एक चुनें', 'Rest came': 'बाक़ी आ गया', 'Stickers': 'स्टिकर', 'The rest came?': 'बाक़ी आ गया?', 'Qty that came now': 'अभी कितना आया', "The rest won't come: close this item": 'बाक़ी नहीं आएगा: यह आइटम बंद करें', 'Which sticker?': 'कौन सा स्टिकर?', 'Came so far': 'अब तक आया', 'Still to come': 'अभी आना है', 'My practice clients': 'मेरे प्रैक्टिस क्लाइंट', 'Trying the software (Jaydurga)': 'सॉफ़्टवेयर आज़मा रहे हैं (Jaydurga)', 'Sees only their own clients, never the Charpai team or orders. Hidden from everyone; admins see them with the Jaydurga filter.': 'सिर्फ़ अपने क्लाइंट देखते हैं, Charpai की टीम या ऑर्डर कभी नहीं। सबसे छिपे रहते हैं; एडमिन इन्हें Jaydurga फ़िल्टर से देखते हैं।', 'Received': 'आ गया', 'Get sticker': 'स्टिकर लें', 'Sticker again': 'स्टिकर फिर से', 'Received in store': 'स्टोर में आ गया', 'Ordered, on the way': 'ऑर्डर हुआ, रास्ते में', 'Progress': 'प्रगति', 'Received in the store?': 'स्टोर में आ गया?', 'Mark received': 'आ गया लगाएँ', 'Mark received and get sticker': 'आ गया लगाएँ और स्टिकर लें', 'Qty received': 'कितना आया', 'Not ordered yet': 'अभी ऑर्डर नहीं हुआ', 'All received': 'सब आ गया', 'Sticker': 'स्टिकर', 'Purchase': 'ख़रीद', 'orders to place': 'ऑर्डर देने हैं', 'Everything to order for the quotations clients confirmed. Tick an item once its order is placed.': 'जिन क्लाइंट ने कोटेशन पक्का किया, उनका सारा सामान जो ऑर्डर करना है। ऑर्डर दे दें तो उस आइटम पर टिक करें।', 'By client': 'क्लाइंट के हिसाब से', 'By company': 'कंपनी के हिसाब से', 'By product': 'सामान के हिसाब से', 'To order': 'ऑर्डर करना है', 'Ordered': 'ऑर्डर हो गया', 'Clients waiting': 'इंतज़ार में क्लाइंट', 'Search client, fabric, company…': 'क्लाइंट, कपड़ा, कंपनी ढूँढें…', 'Item': 'आइटम', 'Company': 'कंपनी', 'Qty': 'मात्रा', 'Status': 'स्थिति', 'Client': 'क्लाइंट', 'Room': 'कमरा', 'All ordered': 'सब ऑर्डर हो गया', 'Mark ordered': 'ऑर्डर हो गया लगाएँ', 'Nothing to order yet': 'अभी कुछ ऑर्डर नहीं करना', 'Everything is ordered': 'सब ऑर्डर हो गया', 'Loading the confirmed quotations…': 'पक्के कोटेशन खुल रहे हैं…', 'GST no. · on the quotation only if typed': 'GST नंबर · लिखा हो तभी कोटेशन पर', 'GST no.': 'GST नंबर', 'Colour / design': 'रंग / डिज़ाइन', 'Design not picked yet': 'डिज़ाइन अभी नहीं चुना', 'Soap dish': 'साबुनदानी', 'Toilet brush': 'टॉयलेट ब्रश', 'Bath accessory': 'बाथरूम का सामान', 'Shower mat': 'शावर मैट', 'Shower curtain': 'शावर पर्दा', 'Doormat': 'डोरमैट', 'Table cover': 'टेबल कवर', 'Table mat': 'टेबल मैट', 'Serving tray': 'सर्विंग ट्रे', 'Grip liner': 'ग्रिप लाइनर', 'Dining accessory': 'डाइनिंग का सामान', 'Apron & tea cosy': 'एप्रन और टी कोज़ी', "D'Decor will make it: allow": 'D\'Decor बना देगा: मंज़ूर करें', 'Allow this blind size?': 'यह ब्लाइंड साइज़ मंज़ूर करें?', "Yes, D'Decor will make it": 'हाँ, D\'Decor बना देगा',
+  "What's different in the updated one": 'बदले हुए कोटेशन में क्या अलग है', 'They agreed to an older one?': 'कोई पुराना कोटेशन माना?', 'Send updated first': 'पहले बदला हुआ भेजें', 'Pick one to mark won': 'Won के लिए एक चुनें', 'Rest came': 'बाक़ी आ गया', 'Stickers': 'स्टिकर', 'The rest came?': 'बाक़ी आ गया?', 'Qty that came now': 'अभी कितना आया', "The rest won't come: close this item": 'बाक़ी नहीं आएगा: यह आइटम बंद करें', 'Which sticker?': 'कौन सा स्टिकर?', 'Came so far': 'अब तक आया', 'Still to come': 'अभी आना है', 'My practice clients': 'मेरे प्रैक्टिस क्लाइंट', 'Trying the software (Jaydurga)': 'सॉफ़्टवेयर आज़मा रहे हैं (Jaydurga)', 'Sees only their own clients, never the Charpai team or orders. Hidden from everyone; admins see them with the Jaydurga filter.': 'सिर्फ़ अपने क्लाइंट देखते हैं, Charpai की टीम या ऑर्डर कभी नहीं। सबसे छिपे रहते हैं; एडमिन इन्हें Jaydurga फ़िल्टर से देखते हैं।', 'Received': 'आ गया', 'Hand over': 'सौंपें', 'Handed over': 'सौंप दिया', 'Handed over to': 'किसको सौंपा', 'Hand over again': 'फिर से सौंपें', 'Number': 'नंबर', 'Mobile number': 'मोबाइल नंबर', 'Tailor': 'दर्ज़ी', 'Fitter': 'फ़िटर', 'Driver': 'ड्राइवर', 'Who is it? e.g. Polisher': 'कौन है? जैसे पॉलिश वाला', 'See its full trail': 'इसका पूरा हिसाब देखें', 'Tap again to remove': 'हटाने के लिए फिर दबाएँ', 'Ordered, waiting for it to reach the store': 'ऑर्डर हुआ, स्टोर में आने का इंतज़ार', 'In the store, not handed over yet': 'स्टोर में है, अभी किसी को नहीं सौंपा', 'Search client, fabric, company, CP no., person…': 'क्लाइंट, कपड़ा, कंपनी, CP नंबर, व्यक्ति ढूँढें…', 'Hand-over removed.': 'सौंपना हटाया।', 'Get sticker': 'स्टिकर लें', 'Sticker again': 'स्टिकर फिर से', 'Received in store': 'स्टोर में आ गया', 'Ordered, on the way': 'ऑर्डर हुआ, रास्ते में', 'Progress': 'प्रगति', 'Received in the store?': 'स्टोर में आ गया?', 'Mark received': 'आ गया लगाएँ', 'Mark received and get sticker': 'आ गया लगाएँ और स्टिकर लें', 'Qty received': 'कितना आया', 'Not ordered yet': 'अभी ऑर्डर नहीं हुआ', 'All received': 'सब आ गया', 'Sticker': 'स्टिकर', 'Purchase': 'ख़रीद', 'orders to place': 'ऑर्डर देने हैं', 'Everything to order for the quotations clients confirmed. Tick an item once its order is placed.': 'जिन क्लाइंट ने कोटेशन पक्का किया, उनका सारा सामान जो ऑर्डर करना है। ऑर्डर दे दें तो उस आइटम पर टिक करें।', 'By client': 'क्लाइंट के हिसाब से', 'By company': 'कंपनी के हिसाब से', 'By product': 'सामान के हिसाब से', 'To order': 'ऑर्डर करना है', 'Ordered': 'ऑर्डर हो गया', 'Clients waiting': 'इंतज़ार में क्लाइंट', 'Search client, fabric, company…': 'क्लाइंट, कपड़ा, कंपनी ढूँढें…', 'Item': 'आइटम', 'Company': 'कंपनी', 'Qty': 'मात्रा', 'Status': 'स्थिति', 'Client': 'क्लाइंट', 'Room': 'कमरा', 'All ordered': 'सब ऑर्डर हो गया', 'Mark ordered': 'ऑर्डर हो गया लगाएँ', 'Nothing to order yet': 'अभी कुछ ऑर्डर नहीं करना', 'Everything is ordered': 'सब ऑर्डर हो गया', 'Loading the confirmed quotations…': 'पक्के कोटेशन खुल रहे हैं…', 'GST no. · on the quotation only if typed': 'GST नंबर · लिखा हो तभी कोटेशन पर', 'GST no.': 'GST नंबर', 'Colour / design': 'रंग / डिज़ाइन', 'Design not picked yet': 'डिज़ाइन अभी नहीं चुना', 'Soap dish': 'साबुनदानी', 'Toilet brush': 'टॉयलेट ब्रश', 'Bath accessory': 'बाथरूम का सामान', 'Shower mat': 'शावर मैट', 'Shower curtain': 'शावर पर्दा', 'Doormat': 'डोरमैट', 'Table cover': 'टेबल कवर', 'Table mat': 'टेबल मैट', 'Serving tray': 'सर्विंग ट्रे', 'Grip liner': 'ग्रिप लाइनर', 'Dining accessory': 'डाइनिंग का सामान', 'Apron & tea cosy': 'एप्रन और टी कोज़ी', "D'Decor will make it: allow": 'D\'Decor बना देगा: मंज़ूर करें', 'Allow this blind size?': 'यह ब्लाइंड साइज़ मंज़ूर करें?', "Yes, D'Decor will make it": 'हाँ, D\'Decor बना देगा',
   // To Do + the to-do window
   'New to-do': 'नया काम', '+ New to-do': '+ नया काम', 'Change the to-do': 'काम बदलें', 'Add to-do': 'काम जोड़ें', 'Add a to-do': 'काम जोड़ें', 'Save': 'सेव करें',
   'Site / measurement visit': 'साइट / नाप विज़िट', 'Make quotation': 'कोटेशन बनाना', 'Revise quotation': 'कोटेशन बदलना', 'Follow-up call': 'फ़ॉलो-अप कॉल',
@@ -12445,4 +12544,4 @@ if (startQ) openQLink(startQ[0], startQ[1]);
 </body>
 </html>
 
-<!-- build 20261221-124535 -->
+<!-- build 20261221-130125 -->
