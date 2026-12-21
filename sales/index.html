@@ -11279,18 +11279,26 @@ async function puSync(){
 }
 // 21 Dec: documents made before then list a tailor made Roman in sq ft for "Our tailor". Each such item nothing has been received for yet
 // is turned into its fabric metres (same item number, so an Ordered tick stays on it). Anything already received is left as it is.
+// 21 Dec (later): items are matched to the quotation's blinds by ROOM + DETAILS + SQ FT, never by line number — the saved version's
+// sections can come back in another order, and the first fix (by number) gave some items another blind's metres. Items it converted
+// are put back to sq ft first, then matched again, so those wrong ones repair themselves.
 async function puRomanFix(){
   if (CAT.state !== 'ready') return;
   PU.romDone = PU.romDone || new Set();
-  const old = it => it.product === PU_TMR && String(it.unit).toUpperCase() === 'SQ FT';
+  const isT = it => it.product === PU_TMR || it.product === PU_TMR + ' fabric';
   for (const d of PU.docs || []) {
-    if (PU.romDone.has(d.id) || !CL.byId.has(d.cid) || !(d.items || []).some(old)) continue;
+    if (PU.romDone.has(d.id) || !CL.byId.has(d.cid) || !(d.items || []).some(isT)) continue;
     PU.romDone.add(d.id);
     const V = await versionsOf(d.cid), x = Array.isArray(V) && V.find(v => v.n === d.n); if (!x || !x.snap || !x.snap.t) continue;
-    const L = new Map(puLines(x.snap).map(o => [o.i, o.l])); let ch = 0;
-    const items = d.items.map(it => { if (!old(it) || puRec((d.marks || {})[`v${d.n}_${it.i}`] || {}).length) return it;
-      const l = L.get(it.i), f = l && String(l.product || '').trim() === PU_TMR && puRomanFab(l, x.snap); if (!f) return it; ch++; return Object.assign({}, it, f); });
-    if (ch) { await Store.setPurchase(d.id, {items}, true); d.items = items; }
+    const T = puLines(x.snap).filter(o => String(o.l.product || '').trim() === PU_TMR).map(o => ({l: o.l, used: false}));
+    const pick = it => { const same = (o, q) => !o.used && String(o.l.what || '').trim() === it.what && String(o.l.area || '').trim() === it.area && (!q || Math.abs((+o.l.qty || 0) - it.qty) < 0.01);
+      const o = T.find(o => same(o, true)) || null; if (o) o.used = true; return o; };
+    const items = d.items.map(it => {
+      if (!isT(it) || puRec((d.marks || {})[`v${d.n}_${it.i}`] || {}).length) return it;
+      const base = Object.assign({}, it, {product: PU_TMR, unit: 'SQ FT', qty: it.product === PU_TMR ? +it.qty || 0 : +it.sqft || 0, co: 'Our tailor'});
+      delete base.note; delete base.sqft;
+      const o = pick(base), f = o && puRomanFab(o.l, x.snap); return f ? Object.assign(base, f) : base; });
+    if (JSON.stringify(items) !== JSON.stringify(d.items)) { await Store.setPurchase(d.id, {items}, true); d.items = items; }
   }
 }
 // marking Won / undoing it (setOutcome) keeps the shared list right away
@@ -12436,4 +12444,4 @@ if (startQ) openQLink(startQ[0], startQ[1]);
 </body>
 </html>
 
-<!-- build 20261221-120934 -->
+<!-- build 20261221-123656 -->
