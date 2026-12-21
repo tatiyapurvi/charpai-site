@@ -11244,8 +11244,7 @@ function puRomanFab(l, snap){
   const W = parseFloat(b.W) || 0, H = parseFloat(b.H) || 0, q = Math.max(1, parseInt(b.qty, 10) || 1); if (!W || !H) return null;
   let r; try { r = romanFabric(b, W, H, q); } catch (_) { return null; }
   if (!r || !r.x || !(r.m > 0)) return null;
-  return {product: PU_TMR + ' fabric', qty: r.m, unit: 'MTR', co: SUPS[r.fs] || 'Company not named', sqft: +l.qty || 0,
-    note: `For our tailor · ${r.n} panel${r.n > 1 ? 's' : ''} × ${fmt(r.drop)}″${q > 1 ? ` · ${q} blinds` : ''}`};
+  return {product: PU_TMR + ' fabric', qty: r.m, unit: 'MTR', co: SUPS[r.fs] || 'Company not named', sqft: +l.qty || 0};   // 21 Dec (Purvi): no "For our tailor" line
 }
 const puLines = snap => { const S = (snap.t || {}).S || {}, out = []; let i = 0; for (const sec of Object.keys(S)) for (const l of S[sec] || []) out.push({i: ++i, sec, l}); return out; };
 async function puDoc(c){   // the document for a Won client: its confirmed version's lines
@@ -11548,8 +11547,7 @@ function puGroups(shown, all){
       head = `<div><div class="pu-t">${esc(f.what || f.product)} <span class="pu-co">${esc(f.co)}</span></div><div class="pu-s">${esc(f.product)}${openQ ? ` · <b>${puQty(openQ, f.unit)} to order</b>` : ''} · ${nc} client${nc === 1 ? '' : 's'}</div></div>`; }
     const rows = L.map(it => {
       const st = puState(it), c1 = PU.view === 'client' ? esc(it.product) : PU.view === 'company' ? `${esc(it.product)}<small>${esc(it.name)}</small>` : esc(it.name);
-      const nt = it.note ? `<small class="pu-note">${esc(it.note)}</small>` : '';   // 21 Dec: tailor made Roman fabric — for our tailor, panels × drop
-      const c2 = PU.view === 'product' ? `${esc(it.area || '—')}<small>v${it.v}${it.owner ? ' · ' + esc(it.owner) : ''}</small>${nt}` : `${esc(it.what || '—')}${it.area ? `<small>${esc(it.area)}</small>` : ''}${nt}`;
+      const c2 = PU.view === 'product' ? `${esc(it.area || '—')}<small>v${it.v}${it.owner ? ' · ' + esc(it.owner) : ''}</small>` : `${esc(it.what || '—')}${it.area ? `<small>${esc(it.area)}</small>` : ''}`;
       const id = `${esc(it.did)}|${esc(it.key)}`, stk = it.rec.length ? `<button class="pu-mini" data-pustk="${id}">${it.rec.length > 1 ? 'Stickers' : it.s ? 'Sticker again' : 'Get sticker'}</button>` : '';
       const act = st === 'received' ? `<button class="pu-btn" data-pustk="${id}">${it.rec.length > 1 ? 'Stickers' : it.s ? 'Sticker again' : 'Get sticker'}</button>`
         : st === 'ordered' ? `<button class="pu-btn dk" data-purc="${id}">${it.part ? 'Rest came' : 'Received'}</button>${stk}` : '';   // the circle first, then Received: one next step at a time
@@ -12447,4 +12445,4 @@ if (startQ) openQLink(startQ[0], startQ[1]);
 </body>
 </html>
 
-<!-- build 20261221-123951 -->
+<!-- build 20261221-124535 -->
