@@ -11291,13 +11291,16 @@ async function puRomanFix(){
     PU.romDone.add(d.id);
     const V = await versionsOf(d.cid), x = Array.isArray(V) && V.find(v => v.n === d.n); if (!x || !x.snap || !x.snap.t) continue;
     const T = puLines(x.snap).filter(o => String(o.l.product || '').trim() === PU_TMR).map(o => ({l: o.l, used: false}));
-    const pick = it => { const same = (o, q) => !o.used && String(o.l.what || '').trim() === it.what && String(o.l.area || '').trim() === it.area && (!q || Math.abs((+o.l.qty || 0) - it.qty) < 0.01);
-      const o = T.find(o => same(o, true)) || null; if (o) o.used = true; return o; };
+    // in order, by room + details: within the blinds section a version keeps its lines in order, and the sq ft is taken back from the
+    // quotation line (the first fix stored another blind's sq ft on some items)
+    const pick = it => { const o = T.find(o => !o.used && String(o.l.what || '').trim() === it.what && String(o.l.area || '').trim() === it.area) || null; if (o) o.used = true; return o; };
     const items = d.items.map(it => {
-      if (!isT(it) || puRec((d.marks || {})[`v${d.n}_${it.i}`] || {}).length) return it;
+      if (!isT(it)) return it;
+      if (puRec((d.marks || {})[`v${d.n}_${it.i}`] || {}).length) { pick(it); return it; }   // received: left as it is, but it keeps its place in the order
       const base = Object.assign({}, it, {product: PU_TMR, unit: 'SQ FT', qty: it.product === PU_TMR ? +it.qty || 0 : +it.sqft || 0, co: 'Our tailor'});
       delete base.note; delete base.sqft;
-      const o = pick(base), f = o && puRomanFab(o.l, x.snap); return f ? Object.assign(base, f) : base; });
+      const o = pick(base); if (o) base.qty = +o.l.qty || base.qty;
+      const f = o && puRomanFab(o.l, x.snap); return f ? Object.assign(base, f) : base; });
     if (JSON.stringify(items) !== JSON.stringify(d.items)) { await Store.setPurchase(d.id, {items}, true); d.items = items; }
   }
 }
@@ -12444,4 +12447,4 @@ if (startQ) openQLink(startQ[0], startQ[1]);
 </body>
 </html>
 
-<!-- build 20261221-123656 -->
+<!-- build 20261221-123951 -->
