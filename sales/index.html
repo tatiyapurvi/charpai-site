@@ -11346,7 +11346,8 @@ const puHands = m => Object.entries((m && m.hand) || {}).filter(([, v]) => v && 
 const PU_ROLES = ['Tailor', 'Fitter', 'Driver', 'Client'];
 function puPeople(){
   const P = new Map();
-  for (const d of PU.docs || []) { if (d.practice || hiddenP(d.ownerEmail)) continue;
+  const pr = puOwner() && PU.practice;   // practice people only while My practice clients is ticked (owner), real ones otherwise: they never mix
+  for (const d of PU.docs || []) { if (!!d.practice !== pr || hiddenP(d.ownerEmail)) continue;
     for (const m of Object.values(d.marks || {})) for (const v of puHands(m)) {
       const k = v.to.trim().toLowerCase(), o = P.get(k) || {to: v.to.trim(), ph: '', role: '', at: ''};
       if (String(v.at) >= String(o.at)) { o.to = v.to.trim(); o.at = v.at; if (v.ph) o.ph = v.ph; if (v.role) o.role = v.role; } else { if (!o.ph && v.ph) o.ph = v.ph; if (!o.role && v.role) o.role = v.role; }
@@ -12544,4 +12545,4 @@ if (startQ) openQLink(startQ[0], startQ[1]);
 </body>
 </html>
 
-<!-- build 20261221-131537 -->
+<!-- build 20261221-131800 -->
