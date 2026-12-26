@@ -1106,11 +1106,12 @@ tr.dash-r{cursor:pointer}
 tr.dash-r:hover td{background:var(--sel)}
 .dash-2{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start}
 /* ---- Bills, money received, Accounts (27 Dec, bills.js) */
-.bx-card{--soft:color-mix(in srgb,var(--ink) 5%,transparent);--soft2:color-mix(in srgb,var(--ink) 9%,transparent)}
+.bx-card,.bx-einv{--soft:color-mix(in srgb,var(--ink) 5%,transparent);--soft2:color-mix(in srgb,var(--ink) 9%,transparent)}
 .bx-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.bx-nums div{background:color-mix(in srgb,var(--ink) 5%,transparent);border-radius:12px;padding:11px 14px;min-width:0}.bx-nums small{display:block;color:var(--muted);font-size:13px}.bx-nums b{font:600 21px/1.3 var(--body);letter-spacing:-.01em}
 .bx-nums .due{background:var(--tape-soft)}.bx-nums .ok{background:var(--good-soft)}.bx-nums .ok b{color:var(--good)}
 .bx-bill{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0}.bx-bill small{display:block;color:var(--muted);font-size:13px;margin-top:1px}.bx-bill>span{display:flex;gap:8px;flex-wrap:wrap}.bx-bill .n-btn,.bx-wa{display:inline-flex;align-items:center;gap:6px}
 .bx-way{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;padding:0 0 12px;font-size:14px;color:var(--muted)}.bx-way .warn{color:var(--warn);font-weight:600;flex:1;min-width:200px}
+.bx-topb{display:flex;gap:8px;flex-wrap:wrap}.bx-steps{list-style:none;counter-reset:s;margin:16px 0 0;padding:0;display:grid;gap:10px}.bx-steps li{counter-increment:s;display:flex;align-items:center;gap:12px;background:color-mix(in srgb,var(--ink) 5%,transparent);border-radius:12px;padding:12px 14px}.bx-steps li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:var(--tape-soft);display:grid;place-items:center;font-weight:600;font-size:14px}.bx-steps div{flex:1;min-width:0}.bx-steps small{display:block;color:var(--muted);font-size:13px;margin-top:1px}.bx-steps .n-btn{flex:none;text-decoration:none;cursor:pointer}.bx-einv textarea{width:100%;box-sizing:border-box;margin:8px 0;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:14px var(--body);background:var(--field);color:var(--ink)}
 .bx-pays{border-top:1px solid var(--line2);padding-top:10px;display:grid;gap:8px;justify-items:start}.bx-pay{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;width:100%;font-size:15px}.bx-pay small{color:var(--muted);font-size:13px;flex:1;min-width:150px}.bx-pay.off span{text-decoration:line-through;color:var(--muted)}
 .bx-two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.bx-two>div{min-width:0}.dlg .bx-two input,.dlg .bx-two select{width:100%;box-sizing:border-box}
 .bx-two input[type=date],.bx-two select{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:15px var(--body);background:var(--field);color:var(--ink)}
@@ -11797,7 +11798,7 @@ function billPDF(b){
   const H = y => doc.line(X0, y, X1, y), V = (x, a, z) => doc.line(x, a, x, z);
   const CX = [X0, 52, 305, 357, 396, 435, 482, 522, X1];   // S.No. | Product Details | HSN | Qty | Unit | Rate | GST % | Amount
   const mid = i => (CX[i] + CX[i + 1]) / 2, B = b.buyer || {};
-  const addr = fit(B.addr || '', 205, 8).slice(0, 4), TOP = 86, yA = TOP + 17 + 17;             // where the address starts
+  const addr = fit(B.addr || '', 205, 8).slice(0, 4), EH = b.einv ? 52 : 0, TOP = 86 + EH, yA = TOP + 17 + 17;             // where the address starts; EH = a taller header for the e-invoice QR (Purvi, 27 Dec: top right, under ORIGINAL)
   const yM = yA + Math.max(35, addr.length * 10 + 7), yTab = yM + 34, yRow = yTab + 17;
   const FOOT = 230, yEnd = Y1 - FOOT;                                                           // the words line starts here on the last page
   // every line's height first, then the pages
@@ -11816,7 +11817,8 @@ function billPDF(b){
     T(`Tel No.: ${FIRM.phone},  Email : ${FIRM.email}`, c, 57.5, 7.6, true, 'center');
     T(`GSTIN : ${FIRM.gstin}`, c, 69, 8.4, true, 'center'); T('MSME REG No. - UDYAM-RJ-22-0092230', c, 81, 7.6, true, 'center');
     T('ORIGINAL', X1 - 5, 25, 7.6, true, 'right'); doc.setLineWidth(.6); doc.line(X1 - 5 - doc.getTextWidth('ORIGINAL'), 26.6, X1 - 5, 26.6); doc.setLineWidth(.7);
-    if (pages.length > 1) T(`Page ${pi + 1} of ${pages.length}`, X1 - 5, 81, 7.2, false, 'right');
+    if (pages.length > 1) T(`Page ${pi + 1} of ${pages.length}`, b.einv ? X0 + 5 : X1 - 5, TOP - 5, 7.2, false, b.einv ? 'left' : 'right');
+    if (b.einv) { einvDraw(doc, b, X1 - 5 - 101, 31, 101); T('IRN : ' + b.einv.irn, c - 5, 97, 6.1, false, 'center'); T([b.einv.ack && 'Ack No. : ' + b.einv.ack, b.einv.ackAt && 'Ack Date : ' + b.einv.ackAt].filter(Boolean).join('      '), c - 5, 108, 7, false, 'center'); }
     doc.setFillColor(...BILL_BLUE); doc.rect(X0, TOP, X1 - X0, 17, 'FD'); T('GST INVOICE', (X0 + X1) / 2, TOP + 12, 9, true, 'center');
     // who it is for
     const y1 = TOP + 29; T('NAME  :', 18, y1, 7.8, true); T(fit(B.name || '', 350, 8.2, true)[0] || '', 71, y1, 8.2, true);
@@ -11848,14 +11850,15 @@ function billPDF(b){
     for (const x of tc.slice(1, 9)) doc.line(x, yT + 19, x, yt); for (const x of [41, 73, 125, 192, 260]) doc.line(x, yT + 6, x, yT + 19);
     doc.rect(21, yT + 6, 308, yt + 13 - yT - 6); T('Total', 47, yt + 9, 7, true, 'center'); [[b.tax.basic, 123], [b.tax.cgst, 190], [b.tax.sgst, 258], [b.tax.igst, 327]].forEach(([v, x]) => T(m2(v), x, yt + 9, 7, true, 'right'));
     T("Company's Bank Details :", 462, yT + 13, 8.6, true, 'center'); billBank().forEach(([a, v], i) => { T(a, 422, yT + 27 + i * 12, 7.6, true, 'right'); T(v, 508, yT + 27 + i * 12, 7.6, false, 'center'); }); H(yB);
-    T('TERMS & CONDITION', 18, yB + 12, 8.4, true); BILL_TNC.forEach((s, i) => T(`${i + 1}.  ${s}`, 19, yB + 23 + i * 9, 6.6)); T('For: TATIYA INDUSTRIES', X1 - 8, yB + 14, 8.4, true, 'right'); T('Authorized Signatory', X1 - 8, Y1 - 9, 8, true, 'right');
+    T('TERMS & CONDITION', 18, yB + 12, 8.4, true); BILL_TNC.forEach((s, i) => T(`${i + 1}.  ${s}`, 19, yB + 23 + i * 9, 6.6));
+    T('For: TATIYA INDUSTRIES', X1 - 8, yB + 14, 8.4, true, 'right'); T('Authorized Signatory', X1 - 8, Y1 - 9, 8, true, 'right');
   });
   const mark = b.practice ? 'PRACTICE' : b.status === 'cancelled' ? 'CANCELLED' : '';
   if (mark) for (let i = 1; i <= doc.getNumberOfPages(); i++) { doc.setPage(i); doc.setTextColor(226, 180, 170); font(64, true); doc.text(mark, 300, 480, {align: 'center', angle: 32}); }
   return doc.output('blob');
 }
 const billFile = b => [b.practice ? 'PRACTICE' : String(b.no).replace(/\//g, '-'), String((b.buyer || {}).name || '').replace(/[\\/:*?"<>|,.;]+/g, ' ').trim().split(/\s+/).join('_')].join('_') + '.pdf';
-const bxPdf = async b => { await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'); return billPDF(b); };
+const bxPdf = async b => { await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'); await einvQrLib(b); return billPDF(b); };
 
 // ---- bills, payments and sends on screen: one client's (client page) or everyone's (Accounts page)
 const BX = {all: null, one: null, err: '', f: 'todo', q: '', practice: false};
@@ -11893,8 +11896,8 @@ function bxPanel(c){
   const s = bxSum(c, w), b = s.bill, full = s.total > 0 && s.left <= 0.5, sent = s.sends[0];
   return `<h2 class="n-h2">Bill and payment</h2>
     <div class="bx-nums"><div><small>${b ? 'Bill' : 'Order'}</small><b>${rs(s.total)}</b></div><div><small>Received</small><b>${rs(s.got)}</b></div><div class="${full ? 'ok' : 'due'}"><small>${s.left < -0.5 ? 'Extra received' : 'Balance'}</small><b>${full && s.left >= -0.5 ? 'Paid ✓' : rs(Math.abs(s.left))}</b></div></div>
-    <div class="bx-bill">${b ? `<div><b>${esc(b.no || 'Practice bill')}</b><small>${esc(dmyy(b.date))}, by ${esc(b.who || '')} · ${sent ? `${sent.via === 'wa' ? 'Sent on WhatsApp' : 'Downloaded'} ${esc(agoTxt(sent.at))}` : 'Not sent yet'}</small></div>
-        <span>${bxBtn('wa', c, WA_ICON + ' Send on WhatsApp', 'dark')}${bxBtn('pdf', c, '↓ PDF')}</span>`
+    <div class="bx-bill">${b ? `<div><b>${esc(b.no || 'Practice bill')}</b><small>${esc(dmyy(b.date))}, by ${esc(b.who || '')} · ${needsEinv(b) ? 'Can be sent after the e-invoice' : (b.einv ? 'E-invoice done · ' : '') + (sent ? `${sent.via === 'wa' ? 'Sent on WhatsApp' : 'Downloaded'} ${esc(agoTxt(sent.at))}` : 'Not sent yet')}</small></div>
+        <span>${needsEinv(b) ? bxBtn('einv', c, 'Make e-invoice', 'dark') : bxBtn('wa', c, WA_ICON + ' Send on WhatsApp', 'dark') + bxBtn('pdf', c, '↓ PDF')}</span>`
       : `<div><b>No bill yet</b><small>Made from the accepted quotation, v${c.outcome.n}</small></div><span>${bxBtn('make', c, 'Make bill', 'dark')}</span>`}</div>
     ${b ? `<div class="bx-way">${ewayDue(b) ? `<span class="warn">May need an e-way bill before the goods leave (goods over ${rs(ewayLimit(b))}).</span>` : b.eway ? `<span>E-way bill ${esc(b.eway)}${b.vehicle ? ' · ' + esc(b.vehicle) : ''}</span>` : ''}${bxBtn('way', c, b.eway || b.vehicle || b.transport ? 'Change transport / e-way' : '+ Transport / e-way bill', 'sm')}</div>` : ''}
     ${s.pays.length || canMoney() ? `<div class="bx-pays">${s.pays.map(p => `<div class="bx-pay${p.status === 'ok' ? '' : ' off'}"><span><b>${rs(p.amount)}</b> ${esc(p.kind)}</span><small>${esc(dmyy(p.date))} · ${esc(p.mode)}${p.ref ? ' · ' + esc(p.ref) : ''} · ${p.status === 'ok' ? 'by ' + esc(p.who || '') : 'Cancelled: ' + esc((p.cancel || {}).why || '')}</small>${p.status === 'ok' && canMoney() ? bxBtn('unpay', c, 'Cancel', 'sm', p.id) : ''}</div>`).join('')}
@@ -11912,14 +11915,15 @@ async function askBill(c){
   if (!x || !x.snap || !x.snap.t) { toast('Could not open the accepted quotation. Check the internet.'); return; }
   const q = x.snap.q || {}, D = billLines(x.snap.t), g0 = gstTxt(q), st0 = GST_STATES[g0.slice(0, 2)] ? g0.slice(0, 2) : HOME_STATE, city = q.city || cityOf(c) || 'Jodhpur';
   if (D.missing.length || !D.lines.length) { openDlg(`<div class="dlg-in"><h2 id="dlg-title">Not ready for a bill</h2><p class="sub">${D.lines.length ? `These have no price in v${x.n}: <b>${esc(D.missing.join('; '))}</b>. Fix the quotation, send it, and mark that version won.` : 'The accepted quotation has no lines.'}</p><div class="dlg-acts"><button class="btn solid" data-dlg="close">OK</button></div></div>`); return; }
-  const typed = bxTyped(), need = new Map(); D.lines.forEach(l => { if (!l.hsn) need.set(bxKey(l), l.name); });   // no price list has these: asked line by line
+  const typed = bxTyped(), need = new Map(); D.lines.forEach(l => { if (!/^(\d{6}|\d{8})$/.test(l.hsn)) { l.hsn = ''; need.set(bxKey(l), l.name); } });   // no price list has these: asked line by line
   const two = (a, b) => `<div class="bx-two"><div>${a}</div><div>${b}</div></div>`;
   openDlg(`<div class="dlg-in bx-make"><h2 id="dlg-title">Make bill for ${esc(c.name || '')}</h2><p class="sub">From quotation v${x.n}. Check the details: a bill can't be changed after it is made.</p>
     ${two(fld('bx-name', 'Name on the bill', x.snap.house || c.name || '', 'autocomplete="off"'), fld('bx-phone', 'Mobile', q.phone || c.phone || '', 'inputmode="tel" autocomplete="off"'))}
     ${fld('bx-addr', 'Address', q.addr || c.addr || '', 'autocomplete="off"')}
     ${two(fld('bx-city', 'City', city, 'autocomplete="off"'), `<label class="f" for="bx-st">State</label><select id="bx-st" class="search">${Object.entries(GST_STATES).sort((a, b) => a[1].localeCompare(b[1])).map(([k, n]) => `<option value="${k}"${k === st0 ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>`)}
     ${fld('bx-gst', 'GSTIN <small>(only if they have one)</small>', g0, 'autocomplete="off" maxlength="15" style="text-transform:uppercase"')}
-    ${need.size ? `<div class="bx-hsn"><b>HSN code needed</b><small>The rest came from the company price lists. These were typed by hand, so no list has their code.</small>${[...need].map(([k, n], i) => `<label><span>${esc(n)}</span><input type="text" data-hsn="${esc(k)}" id="bx-h${i}" value="${esc(typed[k] || '')}" inputmode="numeric" maxlength="8" placeholder="4, 6 or 8 digits"></label>`).join('')}</div>` : ''}
+    <div id="bx-pinbox"${g0 ? '' : ' hidden'}>${fld('bx-pin', 'PIN code of the address', ((q.addr || c.addr || '').match(/\b[1-9]\d{5}\b/) || [''])[0], 'inputmode="numeric" maxlength="6" autocomplete="off"')}<p class="hint">With a GST number the bill also needs a government e-invoice. The app takes you through it after this.</p></div>
+    ${need.size ? `<div class="bx-hsn"><b>HSN code needed</b><small>The rest came from the company price lists. No list has a full code for these (6 digits, as our turnover is over ₹5 crore).</small>${[...need].map(([k, n], i) => `<label><span>${esc(n)}</span><input type="text" data-hsn="${esc(k)}" id="bx-h${i}" value="${esc(typed[k] || '')}" inputmode="numeric" maxlength="8" placeholder="6 or 8 digits"></label>`).join('')}</div>` : ''}
     <details class="bx-more"><summary>Transport and vehicle <small>(optional, can be added later)</small></summary>${two(fld('bx-tr', 'Transport', ''), fld('bx-ve', 'Vehicle no.', ''))}${fld('bx-gr', 'GR no.', '')}</details>
     <div class="bx-tot" id="bx-tot"></div><p class="bx-msg" id="bx-msg" role="alert"></p>
     <div class="dlg-acts"><button class="btn" data-dlg="close">Cancel</button><button class="btn" id="bx-see">See it first</button><button class="btn solid" data-dlg="ok">Make bill · ${rs(D.total)}</button></div></div>`, false, async d => {
@@ -11929,7 +11933,7 @@ async function askBill(c){
   const box = dlg.querySelector('.bx-make'), tot = () => { const inter = box.querySelector('#bx-st').value !== HOME_STATE, t = billTax(D.lines, inter);
     box.querySelector('#bx-tot').innerHTML = `<span>Before GST <b>${m2(t.basic)}</b></span>${inter ? `<span>IGST <b>${m2(t.igst)}</b></span>` : `<span>CGST <b>${m2(t.cgst)}</b></span><span>SGST <b>${m2(t.sgst)}</b></span>`}<span class="t">Total <b>${rs(D.total)}</b></span>`; };
   tot(); box.addEventListener('change', tot);
-  box.addEventListener('input', e => { if (e.target.id !== 'bx-gst') return; const s = e.target.value.trim().slice(0, 2); if (GST_STATES[s] && e.target.value.trim().length >= 2) { box.querySelector('#bx-st').value = s; tot(); } });
+  box.addEventListener('input', e => { if (e.target.id !== 'bx-gst') return; box.querySelector('#bx-pinbox').hidden = !e.target.value.trim(); const s = e.target.value.trim().slice(0, 2); if (GST_STATES[s] && e.target.value.trim().length >= 2) { box.querySelector('#bx-st').value = s; tot(); } });
   box.querySelector('#bx-see').onclick = async e => { const b = bxForm(dlg, D, c, x); if (!b) return; const B0 = e.target; B0.disabled = true;
     try { await saveFile('CHECK_' + billFile(Object.assign({}, b, {practice: true})), await bxPdf(Object.assign({}, b, {practice: true, no: 'NOT MADE YET'}))); } catch (_) { toast('Could not make the PDF. Check the internet.'); } B0.disabled = false; };
 }
@@ -11939,9 +11943,11 @@ function bxForm(d, D, c, x){
   if (!v('name')) return no('Type the name for the bill.', '#bx-name'); if (!v('addr') && !v('city')) return no('Type the address.', '#bx-addr');
   if (gstin && !gstinOk(gstin)) return no("This GSTIN isn't right. Check it letter by letter.", '#bx-gst');
   if (gstin && gstin.slice(0, 2) !== st) return no(`The GSTIN is from ${GST_STATES[gstin.slice(0, 2)]}, but the state says ${GST_STATES[st]}.`, '#bx-st');
-  for (const i of d.querySelectorAll('[data-hsn]')) { const h = i.value.trim(); if (!/^(\d{4}|\d{6}|\d{8})$/.test(h)) return no('An HSN code is 4, 6 or 8 digits.', '#' + i.id); H[i.dataset.hsn] = h; }
+  if (gstin && !/^[1-9]\d{5}$/.test(v('pin'))) return no('Type the 6-digit PIN code: the e-invoice needs it.', '#bx-pin');
+  if (gstin && v('city').length < 3) return no('Type the city.', '#bx-city');
+  for (const i of d.querySelectorAll('[data-hsn]')) { const h = i.value.trim(); if (!/^(\d{6}|\d{8})$/.test(h)) return no('An HSN code is 6 or 8 digits.', '#' + i.id); H[i.dataset.hsn] = h; }
   const lines = D.lines.map(l => { const y = Object.assign({}, l, {hsn: l.hsn || H[bxKey(l)] || ''}); delete y.k; return y; }), inter = st !== HOME_STATE;
-  return {v: x.n, qno: (x.snap.q || {}).no || '', date: ymd(new Date()), buyer: {name: v('name'), addr: v('addr'), city: v('city'), phone: mobile(v('phone')), st, gstin, place: st === HOME_STATE ? v('city') || 'Rajasthan' : GST_STATES[st]},
+  return {v: x.n, qno: (x.snap.q || {}).no || '', date: ymd(new Date()), buyer: {name: v('name'), addr: v('addr'), city: v('city'), phone: mobile(v('phone')), st, gstin, pin: gstin ? v('pin') : '', place: st === HOME_STATE ? v('city') || 'Rajasthan' : GST_STATES[st]},
     inter, transport: v('tr'), vehicle: v('ve').toUpperCase(), eway: '', gr: v('gr'), lines, tax: billTax(lines, inter), total: D.total};
 }
 // number + document + mark on the client, all or nothing
@@ -11959,6 +11965,7 @@ async function billSave(c, b){
   return Object.assign({id}, out);
 }
 function bxDone(c, b){
+  if (needsEinv(b)) return askEinv([b]);
   openDlg(`<div class="dlg-in"><h2 id="dlg-title">${b.no ? `Bill ${esc(b.no)} is ready` : 'Practice bill is ready'}</h2><p class="sub">${esc(b.buyer.name)} · ${rs(b.total)}</p>
     <div class="dlg-acts"><button class="btn" data-dlg="close">Later</button><button class="btn" data-bx="pdf" data-cid="${esc(c.id)}">↓ PDF</button><button class="btn solid bx-wa" data-bx="wa" data-cid="${esc(c.id)}">${WA_ICON} Send on WhatsApp</button></div></div>`);
 }
@@ -11984,6 +11991,7 @@ function askWay(c, b){
 
 // ---- Send on WhatsApp / PDF: the same way as the quotation. Each time, a copy is mailed to Purvi and her father straight away.
 async function billSend(c, b, via, btn){
+  if (needsEinv(b)) return askEinv([b]);   // not a valid GST invoice yet
   const phone = via === 'wa' && sharePdfOk(), m = mobile(b.buyer.phone || c.phone);
   if (via === 'wa' && !phone && m.length !== 10) { toast('Add the client’s 10-digit mobile number first'); return; }
   const tab = via === 'wa' && !phone ? window.open('', WA_TAB) : null, old = btn.innerHTML; btn.disabled = true; btn.textContent = 'Making the PDF…';
@@ -12055,8 +12063,8 @@ async function paySave(c, p){
   });
   return out;
 }
-function askCancel(c, what, doit){
-  openDlg(`<div class="dlg-in"><h2 id="dlg-title">Cancel ${what}?</h2><p class="sub">It stays in the record, marked Cancelled. If it is already in Tally, cancel it there too.</p>
+function askCancel(c, what, doit, gov){
+  openDlg(`<div class="dlg-in"><h2 id="dlg-title">Cancel ${what}?</h2><p class="sub">It stays in the record, marked Cancelled. If it is already in Tally, cancel it there too.${gov ? ' <b>Its e-invoice must also be cancelled on the government site, which works only within 24 hours. After that, ask accounts for a credit note instead.</b>' : ''}</p>
     <label class="f" for="bx-why">Why?</label><input type="text" id="bx-why" autofocus autocomplete="off"><p class="bx-msg" id="bx-msg" role="alert"></p>
     <div class="dlg-acts"><button class="btn" data-dlg="close">Keep it</button><button class="btn solid danger-solid" data-dlg="ok">Cancel it</button></div></div>`, false, async d => {
     const why = d.querySelector('#bx-why').value.trim(); if (!why) { d.querySelector('#bx-msg').textContent = 'Write the reason.'; return false; }
@@ -12073,7 +12081,7 @@ const bxOld = s => !s.bill && !s.pays.some(p => p.status === 'ok') && ymd(new Da
 const bxIn = (k, s) => k === 'old' || bxOld(s) ? k === 'old' && bxOld(s) : k === 'todo' ? !s.bill : k === 'due' ? s.left > 0.5 : k === 'paid' ? s.total > 0 && s.left <= 0.5 : true;
 function renderAccounts(){
   const el = $('#accounts-body'); if (!el) return;
-  const top = `<div class="pu-top"><div><h2>Accounts</h2><p>Every confirmed order: its bill, the money received and what is left to collect.</p></div>${canTally() ? '<button class="n-btn dark" data-bx="tally">↓ Download for Tally</button>' : ''}</div>`;
+  const top = `<div class="pu-top"><div><h2>Accounts</h2><p>Every confirmed order: its bill, the money received and what is left to collect.</p></div><div class="bx-topb">${BX.all && BX.all.bills.some(needsEinv) && !BX.practice ? `<button class="n-btn" data-bx="einvall">E-invoices to make <b>${BX.all.bills.filter(needsEinv).length}</b></button>` : ''}${canTally() ? '<button class="n-btn dark" data-bx="tally">↓ Download for Tally</button>' : ''}</div></div>`;
   const w = bxWatch('');
   if (BX.err === 'perm') { el.innerHTML = `<div class="pu">${top}<div class="pu-none"><b>Accounts isn't switched on yet</b>It needs its Firebase rules.</div></div>`; return; }
   if (w.got < 3 || CL.state !== 'ready') { el.innerHTML = `<div class="pu">${top}<p class="pu-empty">${BX.err ? 'Could not load. Check the internet.' : 'Loading…'}</p></div>`; return; }
@@ -12089,7 +12097,7 @@ function renderAccounts(){
 function bxRows(){
   const box = $('#bx-rows'), w = BX.all; if (!box || !w) return; const q = BX.q.trim().toLowerCase();
   const R = bxWonList().map(c => ({c, s: bxSum(c, w)})).filter(({c, s}) => (q || bxIn(BX.f, s)) && (!q || [nameWithProj(c), c.phone, (s.bill || {}).no, ownerName(c)].join(' ').toLowerCase().includes(q))).sort((a, b) => String(b.c.outcome.at || '').localeCompare(String(a.c.outcome.at || '')));
-  box.innerHTML = R.length ? `<div class="bx-row bx-hd"><span>Client</span><span class="r">Order</span><span class="r">Received</span><span class="r">Balance</span><span>Bill</span></div>` + R.map(({c, s}) => `<button class="bx-row" data-bx="open" data-cid="${esc(c.id)}"><span class="bx-n"><b>${esc(nameWithProj(c))}</b><small>${esc(ownerName(c) || '')} · won ${esc(agoTxt(c.outcome.at))}</small></span><span class="r">${rs(s.total)}</span><span class="r">${s.got ? rs(s.got) : '—'}</span><span class="r ${s.left > 0.5 ? 'due' : 'ok'}">${s.left > 0.5 ? rs(s.left) : 'Paid ✓'}</span><span>${s.bill ? `${esc(s.bill.no || 'Practice')}<small>${s.sends.length ? 'Sent' : 'Not sent'}</small>` : '<em>Not billed</em>'}</span></button>`).join('') : `<div class="pu-none"><b>${q ? 'Nothing matches' : 'Nothing here'}</b>${q ? 'Try another word.' : 'Confirmed orders show here by themselves.'}</div>`;
+  box.innerHTML = R.length ? `<div class="bx-row bx-hd"><span>Client</span><span class="r">Order</span><span class="r">Received</span><span class="r">Balance</span><span>Bill</span></div>` + R.map(({c, s}) => `<button class="bx-row" data-bx="open" data-cid="${esc(c.id)}"><span class="bx-n"><b>${esc(nameWithProj(c))}</b><small>${esc(ownerName(c) || '')} · won ${esc(agoTxt(c.outcome.at))}</small></span><span class="r">${rs(s.total)}</span><span class="r">${s.got ? rs(s.got) : '—'}</span><span class="r ${s.left > 0.5 ? 'due' : 'ok'}">${s.left > 0.5 ? rs(s.left) : 'Paid ✓'}</span><span>${s.bill ? `${esc(s.bill.no || 'Practice')}<small>${needsEinv(s.bill) ? 'E-invoice needed' : s.sends.length ? 'Sent' : 'Not sent'}</small>` : '<em>Not billed</em>'}</span></button>`).join('') : `<div class="pu-none"><b>${q ? 'Nothing matches' : 'Nothing here'}</b>${q ? 'Try another word.' : 'Confirmed orders show here by themselves.'}</div>`;
 }
 
 // ---- Tally (Purvi's login only): one XML file with the party ledgers, sales and receipts of a period
@@ -12163,14 +12171,16 @@ document.addEventListener('click', async e => {
   const f = e.target.closest('[data-bxf]'); if (f) { BX.f = f.dataset.bxf; renderAccounts(); return; }
   const t = e.target.closest('[data-bx]'); if (!t || t.disabled) return; const act = t.dataset.bx;
   if (act === 'tally') return askTally();
+  if (act === 'einvall') return askEinv(BX.all.bills);
   const c = CL.byId.get(t.dataset.cid); if (!c) return;
   if (act === 'open') { openDlg(`<div class="dlg-in"><h2 id="dlg-title">${esc(nameWithProj(c))}</h2><div data-bxcard="${esc(c.id)}">${bxPanel(c)}</div><div class="dlg-acts"><button class="btn" data-dlg="close">Close</button></div></div>`); return; }
   if (act === 'make') { t.disabled = true; try { await askBill(c); } finally { t.disabled = false; } return; }
   if (act === 'pay') return askMoney(c);
   const s = bxSum(c, bxOf(c.id));
   if ((act === 'wa' || act === 'pdf') && s.bill) return billSend(c, s.bill, act, t);
+  if (act === 'einv' && s.bill) return askEinv([s.bill]);
   if (act === 'way' && s.bill) return askWay(c, s.bill);
-  if (act === 'unbill' && s.bill && canMoney()) return askCancel(c, s.bill.no ? 'bill ' + esc(s.bill.no) : 'this practice bill', x => billCancel(c, s.bill, x));
+  if (act === 'unbill' && s.bill && canMoney()) return askCancel(c, s.bill.no ? 'bill ' + esc(s.bill.no) : 'this practice bill', x => billCancel(c, s.bill, x), !!s.bill.einv);
   if (act === 'unpay' && canMoney()) { const p = s.pays.find(p => p.id === t.dataset.id); if (p) return askCancel(c, `${rs(p.amount)} received`, x => UNDO.raw().doc('payments/' + p.id).update({status: 'cancelled', cancel: x})); }
 });
 document.addEventListener('change', e => { if (e.target.id === 'bx-pr') { BX.practice = e.target.checked; renderAccounts(); } });
@@ -12201,6 +12211,83 @@ async function bxReassign(cid, email){
   try { for (const col of ['bills', 'payments', 'sends']) for (const d of (await db.collection(col).where('cid', '==', cid).get()).docs) await UNDO.raw().doc(col + '/' + d.id).update({ownerEmail: email}); }
   catch (e) { if (!/permission/i.test(String(e && (e.code || e.message)))) throw e; }
 }
+// ================= e-invoice (Purvi, 27 Dec 2026: "yes we did cross that turnover and we need that ability live"). TATIYA INDUSTRIES
+// (08AAFPT6140D1ZS) is on the government's list of GSTINs that must make e-invoices. A real bill to a GST-registered buyer is not a valid
+// invoice until the government site (IRP) gives it an IRN and a signed QR. Free route, no provider: 1 the app makes the official file
+// (INV-01 v1.1, einv-apisandbox.nic.in/version1.03/generate-irn.html) → 2 someone uploads it on einvoice1.gst.gov.in → 3 the result file comes
+// back here. Until then the bill can't be sent or downloaded. A direct link without the upload needs a GSP (paid provider) for our turnover.
+const EINV_SITE = 'https://einvoice1.gst.gov.in';
+const EINV_SELLER = {Gstin: FIRM.gstin, LglNm: 'TATIYA INDUSTRIES', TrdNm: 'TATIYA INDUSTRIES', Addr1: 'E-4 (A) M.I.A., Basni IInd Phase', Addr2: 'Near Medipulse Hospital', Loc: 'Jodhpur', Pin: 342005, Stcd: '08'};
+const EINV_UNIT = {MTR: 'MTR', PCS: 'PCS', NOS: 'NOS', SQFT: 'SQF', SQFIT: 'SQF', SFT: 'SQF', ROLL: 'ROL', LTR: 'LTR', PKT: 'PAC', SET: 'SET', BOX: 'BOX', PAIR: 'PRS', KG: 'KGS', PANEL: 'NOS'};   // running feet have no government code: OTH
+const needsEinv = b => !!b && !b.practice && b.status === 'ok' && !!(b.buyer || {}).gstin && !b.einv;
+const einvTxt = (t, n) => String(t || '').replace(/(\d)\s*[″"”]/g, '$1 inch').replace(/[″"“”]/g, '').replace(/[′‘’]/g, "'").replace(/[–—]/g, '-').replace(/×/g, 'x').replace(/·/g, '-').replace(/\\/g, '/').replace(/[^\x20-\x7E]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
+// line by line before GST, adding up to the bill's own tax table exactly (the paisa left over go on the biggest line of that rate)
+function einvDoc(b){
+  const L = b.lines.map((l, i) => ({l, i, r: l.gst, ass: p2(l.amt / (1 + l.gst / 100))}));
+  for (const t of b.tax.rows) { const G = L.filter(x => x.r === t.r); if (!G.length) continue; const big = G.reduce((a, x) => x.ass > a.ass ? x : a); big.ass = p2(big.ass + t.basic - G.reduce((a, x) => a + x.ass, 0));
+    for (const k of ['cgst', 'sgst', 'igst']) { const f = t[k] ? (k === 'igst' ? t.r : t.r / 2) / 100 : 0; G.forEach(x => { x[k] = p2(x.ass * f); }); big[k] = p2(big[k] + t[k] - G.reduce((a, x) => a + x[k], 0)); } }
+  const items = L.map(x => { const u = String(x.l.unit || '').toUpperCase().replace(/[^A-Z]/g, ''), q = Math.round(x.l.qty * 1000) / 1000 || 1;
+    return {SlNo: String(x.i + 1), PrdDesc: einvTxt(x.l.name, 300).padEnd(3, '.'), IsServc: /^99/.test(x.l.hsn) ? 'Y' : 'N', HsnCd: x.l.hsn, Qty: q, Unit: EINV_UNIT[u] || 'OTH', UnitPrice: Math.round(x.ass / q * 1000) / 1000, TotAmt: x.ass, Discount: 0, AssAmt: x.ass,
+      GstRt: x.r, IgstAmt: x.igst, CgstAmt: x.cgst, SgstAmt: x.sgst, TotItemVal: p2(x.ass + x.igst + x.cgst + x.sgst)}; });
+  const B = b.buyer, ad = einvTxt(B.addr || B.city, 200), a2 = ad.slice(100).trim(), V = b.tax, sum = p2(items.reduce((a, x) => a + x.TotItemVal, 0)), name = einvTxt(B.name, 100);
+  const D = {Version: '1.1', TranDtls: {TaxSch: 'GST', SupTyp: 'B2B', RegRev: 'N', IgstOnIntra: 'N'}, DocDtls: {Typ: 'INV', No: b.no, Dt: dmyy(b.date)}, SellerDtls: Object.assign({}, EINV_SELLER),
+    BuyerDtls: Object.assign({Gstin: B.gstin, LglNm: name, TrdNm: name, Pos: B.st, Addr1: ad.slice(0, 100), Loc: einvTxt(B.city, 100), Pin: +B.pin, Stcd: B.st}, a2.length > 2 ? {Addr2: a2} : {}, /^\d{10}$/.test(B.phone || '') ? {Ph: B.phone} : {}),
+    ItemList: items, ValDtls: {AssVal: V.basic, CgstVal: V.cgst, SgstVal: V.sgst, IgstVal: V.igst, RndOffAmt: p2(b.total - sum), TotInvVal: b.total}};
+  const veh = String(b.vehicle || '').replace(/[^A-Za-z0-9]/g, ''); if (ewayDue(b) && /^.{4,20}$/.test(veh)) D.EwbDtls = {TransMode: '1', Distance: 0, VehNo: veh, VehType: 'R'};   // the e-way bill in the same go; 0 = the site works out the distance
+  return D;
+}
+function einvMissing(b){   // '' = the file can be made
+  const B = b.buyer || {}; if (!/^[1-9]\d{5}$/.test(B.pin || '')) return 'PIN code'; if (String(B.city || '').trim().length < 3) return 'city'; if (String(B.name || '').trim().length < 3) return 'name';
+  const l = b.lines.find(l => !/^(\d{6}|\d{8})$/.test(l.hsn || '')); return l ? 'HSN code of ' + l.name : '';
+}
+// ---- what comes back. Whatever the file looks like (JSON, Excel, pasted text), the signed QR inside it is a token that names the bill
+const jwtBody = t => { try { const s = t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'), o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s + '='.repeat((4 - s.length % 4) % 4)), c => c.charCodeAt(0)))); return typeof o.data === 'string' ? JSON.parse(o.data) : o.data || o; } catch (_) { return null; } };
+async function einvIrn(b){   // the government's own rule for the number: SHA-256 of our GSTIN + 2026-27 + INV + bill number (checked on their sample)
+  const y = +b.date.slice(0, 4), s = +b.date.slice(5, 7) >= 4 ? y : y - 1, h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${EINV_SELLER.Gstin}${s}-${String(s + 1).slice(2)}INV${b.no}`));
+  return [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+async function einvRead(text, bills){   // → [{b, einv, eway}] for the bills this result belongs to, and only if every fact matches
+  const toks = [...new Set(String(text).match(/eyJ[\w-]+\.eyJ[\w-]+\.[\w-]+/g) || [])].map(t => ({t, d: jwtBody(t)})).filter(x => x.d), out = [], bad = [];
+  for (const b of bills) { const irn = await einvIrn(b), q = toks.find(x => x.d.DocNo === b.no && x.d.SellerGstin === EINV_SELLER.Gstin); if (!q) continue;
+    if (String(q.d.Irn).toLowerCase() !== irn || q.d.BuyerGstin !== b.buyer.gstin || Math.abs(+q.d.TotInvVal - b.total) > 1 || q.d.DocDt !== dmyy(b.date)) { bad.push(b.no); continue; }
+    const inv = (toks.find(x => x.d.Irn && String(x.d.Irn).toLowerCase() === irn && x.d.AckNo) || {}).d || {}, i = text.toLowerCase().indexOf(irn), near = text.slice(Math.max(0, i - 6000), i + 9000);
+    const ack = inv.AckNo || (bills.length === 1 && (near.match(/"?Ack\s?No"?\W{1,6}(\d{12,18})/i) || [])[1]) || '', ew = bills.length === 1 ? (near.match(/"?E[wW][bB]\s?No"?\W{1,6}(\d{12})\b/) || [])[1] || '' : '';
+    out.push({b, eway: ew, einv: {irn, ack: String(ack), ackAt: String(inv.AckDt || q.d.IrnDt || ''), qr: q.t}}); }
+  return {out, bad};
+}
+async function einvFileText(f){
+  if (!/\.xls/i.test(f.name)) return f.text();
+  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'); const w = XLSX.read(await f.arrayBuffer(), {type: 'array', raw: true});
+  return w.SheetNames.map(n => XLSX.utils.sheet_to_json(w.Sheets[n], {defval: ''}).map(r => JSON.stringify(r)).join('\n')).join('\n');
+}
+// ---- the QR on the bill, drawn as squares so it prints sharp
+async function einvQrLib(b){ if (b.einv) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'); }
+function einvDraw(doc, b, x, y, w){
+  const q = window.qrcode(0, 'L'); q.addData(b.einv.qr, 'Byte'); q.make(); const n = q.getModuleCount(), s = w / n; doc.setFillColor(0, 0, 0);
+  for (let r = 0; r < n; r++) for (let c = 0; c < n;) { if (!q.isDark(r, c)) { c++; continue; } let e = c; while (e < n && q.isDark(r, e)) e++; doc.rect(x + c * s, y + r * s, (e - c) * s, s + .02, 'F'); c = e; }
+}
+// ---- the window: three steps, for one bill or for every waiting one (Accounts page)
+function askEinv(bills){
+  const L = bills.filter(needsEinv); if (!L.length) return; const miss = L.map(b => [b, einvMissing(b)]).filter(x => x[1]), ok = L.filter(b => !einvMissing(b));
+  openDlg(`<div class="dlg-in bx-einv"><h2 id="dlg-title">E-invoice for ${L.length === 1 ? 'bill ' + esc(L[0].no) : L.length + ' bills'}</h2><p class="sub">${L.length === 1 ? esc(L[0].buyer.name) + ' has a GST number, so the government must' : 'These customers have GST numbers, so the government must'} register the bill before it is sent. Do it the same day.</p>
+    ${miss.length ? `<p class="bx-msg">${miss.map(([b, m]) => `${esc(b.no)}: ${esc(m)} is missing. Cancel it and make it again.`).join('<br>')}</p>` : ''}
+    <ol class="bx-steps"><li><div><b>Download the file</b><small>Everything on the bill, in the government's format.</small></div><button class="n-btn dark" id="be-file"${ok.length ? '' : ' disabled'}>↓ File</button></li>
+      <li><div><b>Upload it on the government site</b><small>Sign in, then e-Invoice, then Bulk Upload. When it is done, download the result (the JSON or Excel with the QR code).</small></div><a class="n-btn" href="${EINV_SITE}" target="_blank" rel="noopener">Open site</a></li>
+      <li><div><b>Bring the result here</b><small>The app checks it belongs to this bill and prints the QR code on it.</small></div><label class="n-btn" for="be-in">Choose file<input type="file" id="be-in" accept=".json,.txt,.xls,.xlsx" hidden></label></li></ol>
+    <details class="bx-more"><summary>Or paste the result</summary><textarea id="be-txt" rows="3" placeholder="Paste the text that came back"></textarea><button class="n-btn" id="be-ok">Check it</button></details>
+    <p class="bx-msg" id="bx-msg" role="alert"></p><div class="dlg-acts"><button class="btn" data-dlg="close">Close</button></div></div>`);
+  const box = dlg.querySelector('.bx-einv'), msg = t => { box.querySelector('#bx-msg').textContent = t; };
+  box.querySelector('#be-file').onclick = () => saveFile(`einvoice_${ok.length === 1 ? ok[0].no.replace(/\//g, '-') : ymd(new Date()) + '_' + ok.length + '-bills'}.json`, new Blob([JSON.stringify(ok.map(einvDoc), null, 1)], {type: 'application/json'}));
+  const take = async text => { msg('Checking…'); try {
+    const r = await einvRead(text, L);
+    if (!r.out.length) return msg(r.bad.length ? `This result does not match bill ${r.bad.join(', ')}: a different amount, date or GST number.` : 'No signed QR code for this bill was found in it. Download the result from the government site again, with the QR code.');
+    for (const x of r.out) { await UNDO.raw().doc('bills/' + x.b.id).update({einv: Object.assign(x.einv, {by: ME_EMAIL, who: myName(), at: new Date().toISOString()})});
+      if (x.eway && !x.b.eway) await UNDO.raw().doc('bills/' + x.b.id).update({eway: x.eway, way: {by: ME_EMAIL, who: myName(), at: new Date().toISOString()}}); }
+    if (!box.isConnected) return; closeDlg(); toast(r.out.length === 1 ? `E-invoice added to ${r.out[0].b.no}. It can be sent now.` : `E-invoice added to ${r.out.length} bills`); bxDraw();
+  } catch (e) { msg(''); bxFail(e); } };
+  box.querySelector('#be-in').onchange = async e => { const f = e.target.files[0]; if (!f) return; let t = ''; try { t = await einvFileText(f); } catch (_) { return msg('Could not open this file.'); } e.target.value = ''; take(t); };
+  box.querySelector('#be-ok').onclick = () => take(box.querySelector('#be-txt').value);
+}
 
 // ================= हिंदी (Purvi, 21 Oct 2026): "one more toggle button for english hindi", for the sales team and the people who
 // measure, install and deliver. Spoken Hindi, common English words kept (क्लाइंट, कोटेशन, पर्दे). The quotation PDF, Settings,
@@ -12210,7 +12297,7 @@ async function bxReassign(cid, email){
 // My Clients, client page, new enquiry, To Do, the to-do window, the page bar. Step 2 (sheets) comes later.
 const HI = {
   // 27 Dec: bills and payments (bills.js)
-  'Accounts': 'अकाउंट्स', 'Older orders': 'पुराने ऑर्डर', 'bills, payments': 'बिल, पेमेंट', 'Bill and payment': 'बिल और पेमेंट', 'Order': 'ऑर्डर', 'Bill': 'बिल', 'Balance': 'बाकी', 'Extra received': 'ज़्यादा मिला', 'Paid ✓': 'पूरा मिला ✓', 'No bill yet': 'अभी बिल नहीं बना', 'Make bill': 'बिल बनाएँ', '+ Transport / e-way bill': '+ ट्रांसपोर्ट / ई-वे बिल', 'Change transport / e-way': 'ट्रांसपोर्ट / ई-वे बदलें', 'Transport and e-way bill': 'ट्रांसपोर्ट और ई-वे बिल', 'Vehicle no.': 'गाड़ी नंबर', 'Transport': 'ट्रांसपोर्ट', '+ Money received': '+ पैसा मिला', 'Money received': 'पैसा मिला', 'Cancel this bill': 'यह बिल कैंसल करें', 'Bills are not switched on yet. Ask Purvi.': 'बिल अभी चालू नहीं हैं। Purvi से पूछें।', 'Name on the bill': 'बिल पर नाम', 'HSN code needed': 'HSN कोड नहीं है', 'See it first': 'पहले देखें', 'Amount': 'रकम', 'How': 'कैसे मिला', 'Cash': 'कैश', 'Bank transfer': 'बैंक ट्रांसफ़र', 'Cheque': 'चेक', 'Card': 'कार्ड', '50% advance': '50% एडवांस', 'Full balance': 'पूरा बाकी', 'Full amount': 'पूरी रकम', 'Advance': 'एडवांस', 'Part payment': 'पार्ट पेमेंट', 'Final payment': 'फ़ाइनल पेमेंट', 'Left to collect': 'लेना बाकी', 'Received this month': 'इस महीने मिला', 'Not billed yet': 'बिल नहीं बना', 'Not billed': 'बिल नहीं बना', 'To collect': 'लेना है', 'Paid': 'पूरा मिला', 'Not sent': 'नहीं भेजा', 'Sent': 'भेजा', 'Every confirmed order: its bill, the money received and what is left to collect.': 'हर पक्का ऑर्डर: बिल, मिला हुआ पैसा और जो लेना बाकी है।', 'Later': 'बाद में', 'Keep it': 'रहने दें', 'Cancel it': 'कैंसल करें', 'Type the amount.': 'रकम लिखें।', 'Tap how the money came.': 'पैसा कैसे मिला, वह दबाएँ।', 'Search name, mobile, bill no.…': 'नाम, मोबाइल, बिल नंबर से ढूँढें…', 'The bill is in Downloads: drag it into the chat': 'बिल Downloads में है: उसे चैट में खींचें', 'Send on WhatsApp': 'WhatsApp पर भेजें',
+  'Accounts': 'अकाउंट्स', 'Older orders': 'पुराने ऑर्डर', 'bills, payments': 'बिल, पेमेंट', 'Bill and payment': 'बिल और पेमेंट', 'Order': 'ऑर्डर', 'Bill': 'बिल', 'Balance': 'बाकी', 'Extra received': 'ज़्यादा मिला', 'Paid ✓': 'पूरा मिला ✓', 'No bill yet': 'अभी बिल नहीं बना', 'Make bill': 'बिल बनाएँ', 'Make e-invoice': 'ई-इनवॉइस बनाएँ', 'E-invoice needed': 'ई-इनवॉइस बाकी', 'Can be sent after the e-invoice': 'ई-इनवॉइस के बाद भेज सकते हैं', 'Download the file': 'फ़ाइल डाउनलोड करें', 'Upload it on the government site': 'सरकारी साइट पर अपलोड करें', 'Bring the result here': 'रिज़ल्ट यहाँ लाएँ', 'Choose file': 'फ़ाइल चुनें', 'Open site': 'साइट खोलें', 'PIN code of the address': 'पते का पिन कोड', '+ Transport / e-way bill': '+ ट्रांसपोर्ट / ई-वे बिल', 'Change transport / e-way': 'ट्रांसपोर्ट / ई-वे बदलें', 'Transport and e-way bill': 'ट्रांसपोर्ट और ई-वे बिल', 'Vehicle no.': 'गाड़ी नंबर', 'Transport': 'ट्रांसपोर्ट', '+ Money received': '+ पैसा मिला', 'Money received': 'पैसा मिला', 'Cancel this bill': 'यह बिल कैंसल करें', 'Bills are not switched on yet. Ask Purvi.': 'बिल अभी चालू नहीं हैं। Purvi से पूछें।', 'Name on the bill': 'बिल पर नाम', 'HSN code needed': 'HSN कोड नहीं है', 'See it first': 'पहले देखें', 'Amount': 'रकम', 'How': 'कैसे मिला', 'Cash': 'कैश', 'Bank transfer': 'बैंक ट्रांसफ़र', 'Cheque': 'चेक', 'Card': 'कार्ड', '50% advance': '50% एडवांस', 'Full balance': 'पूरा बाकी', 'Full amount': 'पूरी रकम', 'Advance': 'एडवांस', 'Part payment': 'पार्ट पेमेंट', 'Final payment': 'फ़ाइनल पेमेंट', 'Left to collect': 'लेना बाकी', 'Received this month': 'इस महीने मिला', 'Not billed yet': 'बिल नहीं बना', 'Not billed': 'बिल नहीं बना', 'To collect': 'लेना है', 'Paid': 'पूरा मिला', 'Not sent': 'नहीं भेजा', 'Sent': 'भेजा', 'Every confirmed order: its bill, the money received and what is left to collect.': 'हर पक्का ऑर्डर: बिल, मिला हुआ पैसा और जो लेना बाकी है।', 'Later': 'बाद में', 'Keep it': 'रहने दें', 'Cancel it': 'कैंसल करें', 'Type the amount.': 'रकम लिखें।', 'Tap how the money came.': 'पैसा कैसे मिला, वह दबाएँ।', 'Search name, mobile, bill no.…': 'नाम, मोबाइल, बिल नंबर से ढूँढें…', 'The bill is in Downloads: drag it into the chat': 'बिल Downloads में है: उसे चैट में खींचें', 'Send on WhatsApp': 'WhatsApp पर भेजें',
   // top bar, menu, page bar
   'Charpai': 'Charpai', 'Home': 'होम', 'your day': 'आज का काम', 'the whole team': 'पूरी टीम', 'Dashboard': 'डैशबोर्ड',
   'Clients': 'क्लाइंट', 'My Clients': 'मेरे क्लाइंट', 'enquiries to won': 'इन्क्वायरी से ऑर्डर तक', 'To Do': 'काम', 'To do': 'करना है',
@@ -13076,4 +13163,4 @@ if (startQ) openQLink(startQ[0], startQ[1]);
 </body>
 </html>
 
-<!-- build 20261227-012123 -->
+<!-- build 20261227-014604 -->
