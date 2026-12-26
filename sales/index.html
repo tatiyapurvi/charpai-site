@@ -1105,6 +1105,25 @@ body.shared .house{display:none}
 tr.dash-r{cursor:pointer}
 tr.dash-r:hover td{background:var(--sel)}
 .dash-2{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start}
+/* ---- Bills, money received, Accounts (27 Dec, bills.js) */
+.bx-card{--soft:color-mix(in srgb,var(--ink) 5%,transparent);--soft2:color-mix(in srgb,var(--ink) 9%,transparent)}
+.bx-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.bx-nums div{background:color-mix(in srgb,var(--ink) 5%,transparent);border-radius:12px;padding:11px 14px;min-width:0}.bx-nums small{display:block;color:var(--muted);font-size:13px}.bx-nums b{font:600 21px/1.3 var(--body);letter-spacing:-.01em}
+.bx-nums .due{background:var(--tape-soft)}.bx-nums .ok{background:var(--good-soft)}.bx-nums .ok b{color:var(--good)}
+.bx-bill{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0}.bx-bill small{display:block;color:var(--muted);font-size:13px;margin-top:1px}.bx-bill>span{display:flex;gap:8px;flex-wrap:wrap}.bx-bill .n-btn,.bx-wa{display:inline-flex;align-items:center;gap:6px}
+.bx-way{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;padding:0 0 12px;font-size:14px;color:var(--muted)}.bx-way .warn{color:var(--warn);font-weight:600;flex:1;min-width:200px}
+.bx-pays{border-top:1px solid var(--line2);padding-top:10px;display:grid;gap:8px;justify-items:start}.bx-pay{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;width:100%;font-size:15px}.bx-pay small{color:var(--muted);font-size:13px;flex:1;min-width:150px}.bx-pay.off span{text-decoration:line-through;color:var(--muted)}
+.bx-two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.bx-two>div{min-width:0}.dlg .bx-two input,.dlg .bx-two select{width:100%;box-sizing:border-box}
+.bx-two input[type=date],.bx-two select{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:15px var(--body);background:var(--field);color:var(--ink)}
+.bx-hsn{background:var(--tape-soft);border-radius:12px;padding:12px 14px;margin-top:14px}.bx-hsn>small{display:block;color:var(--muted);font-size:13px}.bx-hsn label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px;font-size:14px}.bx-hsn em{font-style:normal;color:var(--muted);font-size:12.5px}.dlg .bx-hsn label input{width:150px!important;min-width:0;flex:none}.bx-hsn label span{min-width:0}
+.bx-more{margin-top:14px}.bx-more summary{cursor:pointer;font-weight:600;font-size:14px}.bx-more summary small{font-weight:400;color:var(--muted)}
+.bx-tot{display:flex;gap:4px 18px;flex-wrap:wrap;margin-top:16px;font-size:14px;color:var(--muted)}.bx-tot b{color:var(--ink);font-weight:600}.bx-tot .t{margin-left:auto;font-size:16px}
+.bx-msg{color:var(--warn);font-weight:600;font-size:14px;margin:10px 0 0;min-height:20px}.bx-kind{margin:12px 0 0;font-size:15px;min-height:22px}
+.bx-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.bx-chips .pu-chip{padding:9px 15px;font-size:14.5px}
+.bx-row{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,.7fr)) minmax(0,.9fr);gap:12px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--line2);background:none;color:var(--ink);font:15px var(--body);padding:12px 16px;cursor:pointer}
+.bx-row:not(.bx-hd):hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}.bx-row .r{text-align:right;font-variant-numeric:tabular-nums}.bx-row small{display:block;color:var(--muted);font-size:13px}.bx-row b{font-weight:600}.bx-row em{font-style:normal;color:var(--warn)}.bx-row .due{font-weight:600}.bx-row>span:nth-child(5){padding-left:18px}.bx-row .ok{color:var(--good)}
+.bx-hd{border-top:0;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:8px 16px;cursor:default}
+@media (max-width:700px){.bx-hd{display:none}.bx-row{grid-template-columns:1fr auto;gap:3px 12px}.bx-row>span:nth-child(3){display:none}.bx-row>span:nth-child(4){grid-column:2;grid-row:2}.bx-row>span:nth-child(2){grid-column:2;grid-row:1}.bx-row>span:nth-child(5){grid-column:1;grid-row:2;font-size:13px;padding-left:0}.bx-row>span:nth-child(5) small{display:inline;margin-left:6px}.bx-nums b{font-size:17px}.bx-nums div{padding:9px 10px}}
+@media (max-width:480px){.bx-two{grid-template-columns:1fr}}
 /* ---- Purchase (29 Oct, purchase.js): option A of the mock. One list grouped by client / company / product, a circle to tick. */
 .pu{--soft:color-mix(in srgb,var(--ink) 5%,transparent);--soft2:color-mix(in srgb,var(--ink) 9%,transparent);max-width:1180px;margin:0 auto;font-family:var(--body)}
 .pu-top{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
@@ -2364,6 +2383,7 @@ body.tui #v-quote #q-left:not(.q-open) #qm-det{border-radius:16px}
     <button class="tab" role="tab" id="tab-h"><b id="tab-h-b">My Clients</b><small>enquiries to won</small></button>
     <button class="tab" role="tab" id="tab-t" hidden><b>To Do</b><small>visits, calls, quotations</small></button>
     <button class="tab" role="tab" id="tab-p" hidden><b>Purchase</b><small>orders to place</small></button>
+    <button class="tab" role="tab" id="tab-a" hidden><b>Accounts</b><small>bills, payments</small></button>
     <button class="tab" role="tab" id="tab-s"><b>Settings</b><small id="tab-s-s">prices, people</small></button>
   </div>
 </nav>
@@ -2386,6 +2406,7 @@ body.tui #v-quote #q-left:not(.q-open) #qm-det{border-radius:16px}
   <section id="v-people" hidden><div id="people-body"></div></section>
   <section id="v-todo" hidden><div id="todo-body"></div></section>
   <section id="v-settings" hidden><div id="settings-body"></div></section>
+  <section id="v-accounts" hidden><div id="accounts-body"></div></section>
   <section id="v-purchase" hidden><div id="pu-body"></div></section>
   <section id="v-none" hidden>
     <div class="panel none-box"><h2>No client open</h2><p>Open a client to continue their sheet, or start a new one.</p>
@@ -6459,6 +6480,7 @@ async function connectPrices(){ if (window.__mark) __mark('app started');
   refreshAll();
   watchClients();
   watchTodos(); $('#tab-t').hidden = TODO_OFF; $('#tab-p').hidden = !canPurchase(); if (canPurchase()) setTimeout(puWatch, 0);   // 29 Oct: the purchase list follows Won from the start
+  bxStart();   // 27 Dec: Accounts tab (bills.js)
   catSoon();   // 8 Dec: the supplier lists (~8 MB) and cost sheets come after Home is on screen, in the background
   db.doc('prices/current').onSnapshot(s => {
     if (s.metadata.hasPendingWrites || busyHere()) return;
@@ -6585,7 +6607,7 @@ function refreshAll(){
 
 // ---- Store: every read and write of client data goes through here, so moving off claude.ai swaps only this.
 const Store = {
-  watchClients: (fn, err) => scoped(db.collection('clients')).onSnapshot(s => fn(s.docs.map(d => Object.assign({id: d.id}, d.data()))), err),
+  watchClients: (fn, err) => (isAccounts() ? q => q : scoped)(db.collection('clients')).onSnapshot(s => fn(s.docs.map(d => Object.assign({id: d.id}, d.data()))), err),
   getClient: async cid => { const d = await db.doc('clients/' + cid).get(); return d.exists ? Object.assign({id: d.id}, d.data()) : null; },
   async mergeClient(cid, fields, auto){ const ref = (auto ? UNDO.raw() : db).doc('clients/' + cid); fields = clone(Object.assign({}, fields, stampMe()));   // clone drops undefined (Firebase refuses it); auto = the sheet's own copy, not an undo step
     if (CL.byId.has(cid) || (await ref.get()).exists) await ref.update(fields);
@@ -6594,7 +6616,7 @@ const Store = {
   setDraft: (cid, body, auto) => (auto ? UNDO.raw() : db).doc('drafts/' + cid).set(Object.assign(body, ME_EMAIL ? {ownerEmail: ownerOf(cid)} : {})),
   watchDraft: (cid, fn) => db.doc('drafts/' + cid).onSnapshot(s => { if (s.exists && !(s.metadata && s.metadata.hasPendingWrites)) fn(s.data()); }, () => {}),
   // qversions holds the quotations (<client>_v<n>) and, since 19 Oct, the measurement sheets (<client>_m<n>, kind 'ms')
-  listDocs: async cid => (await scoped(db.collection('qversions').where('cid', '==', cid)).get()).docs.map(d => Object.assign({_id: d.id}, d.data())),
+  listDocs: async cid => (await (isAccounts() ? q => q : scoped)(db.collection('qversions').where('cid', '==', cid)).get()).docs.map(d => Object.assign({_id: d.id}, d.data())),
   // 29 Oct: the shared purchase list (purchase.js); every login reads it (firestore.rules: match /purchase). auto = not an undo step
   watchPurchase: (fn, err) => (q => meTrial() ? q.where('ownerEmail', '==', ME_EMAIL) : q)(db.collection('purchase').where('active', '==', true)).onSnapshot(s => fn(s.docs.map(d => Object.assign({id: d.id}, d.data()))), err),
   setPurchase: (id, data, auto) => (auto ? UNDO.raw() : db).doc('purchase/' + id).set(clone(data), {merge: true}),
@@ -7016,6 +7038,7 @@ function askDelete(c){
 }
 async function deleteClient(cid){
   if (!canDelete()) return;
+  await bxBeforeDelete(cid);   // 27 Dec: a client with real bills or money stays
   if (cid === state.clientId) {   // open on this device: stop saving it, or the next save would bring it back
     clearTimeout(draftTimer); draftTimer = null; draftPending = null;
     if (draftUnsub) { try { draftUnsub(); } catch(_){} draftUnsub = null; }
@@ -7029,6 +7052,7 @@ async function deleteClient(cid){
   delete CL.vers[cid];
 }
 async function setOutcome(c, o){
+  if (await bxHolds(c, o)) return;   // 27 Dec: an order with a bill or money received can't be un-won by a slip
   try { await Store.mergeClient(c.id, {outcome: o ? Object.assign({at: new Date().toISOString(), by: UID, byEmail: ME_EMAIL || '', who: myName()}, o) : null}); }   // 25 Oct: who = the signed-in person (was the open quotation's executive)
   catch (e) { toast(e && e.code === 'invalid_argument' ? 'Not saved: ask Purvi to make you a Contributor on this page.' : 'Not saved. Check the internet.'); }
   if (typeof puOnOutcome === 'function') puOnOutcome();   // 29 Oct: the shared purchase list follows Won / Undo
@@ -7390,6 +7414,7 @@ async function reassign(cid, email){
   await db.doc('clients/' + cid).update({ownerEmail: email});
   try { await db.doc('drafts/' + cid).update({ownerEmail: email}); } catch(_){}
   for (const v of await Store.listDocs(cid)) await db.doc(`qversions/${v._id || cid + '_v' + v.n}`).update({ownerEmail: email});   // quotations and measurement sheets
+  await bxReassign(cid, email);   // 27 Dec: their bills and payments go along
   try { for (const d of (await db.collection('notes').where('cid', '==', cid).get()).docs) await db.doc('notes/' + d.id).update({ownerEmail: email}); } catch(_){}   // their notes go with them (18 Oct)
   delete CL.vers[cid];
 }
@@ -8709,12 +8734,14 @@ const productRows = sheetRows({view: () => !!MP[current] && current === mpCur, t
   suggestOnly: new Set(['room', 'wall']), label: r => r.room || r.p || ''});
 
 // ================= tabs, copy, start
-const VIEWS = {'dash': 'dash', 'people': 'people', 'todo': 'todo', 'purchase': 'purchase', 'settings': 'settings', 'clients': 'clients', 'client': 'client', 'none': 'none', 'c-measure': 'measure', 'c-prices': 'prices', 'b-measure': 'blinds', 'b-prices': 'bprices', 'quote': 'quote', 'msheet': 'msheet', 'docs': 'docs',
+const VIEWS = {'dash': 'dash', 'people': 'people', 'todo': 'todo', 'purchase': 'purchase', 'accounts': 'accounts', 'settings': 'settings', 'clients': 'clients', 'client': 'client', 'none': 'none', 'c-measure': 'measure', 'c-prices': 'prices', 'b-measure': 'blinds', 'b-prices': 'bprices', 'quote': 'quote', 'msheet': 'msheet', 'docs': 'docs',
   'wallpaper': 'product', 'flooring': 'product', 'mattress': 'product', 'uph': 'product', 'bedbath': 'product'};   // the four product sheets share one section (3 Oct)
 const OLD_VIEW = {measure: 'c-measure', blinds: 'b-measure', prices: 'c-prices', quote: 'quote', fabric: 'uph', foam: 'uph', hcp: 'mattress'};   // Fabric and Foam became Upholstery (6 Oct)   // tab names before 30 Sep
 let current = 'c-measure', lastMain = 'c';
 function go(v){
   v = OLD_VIEW[v] || v; if (!VIEWS[v] || v === 'none') v = 'c-measure';
+  if (isAccounts() && v !== 'settings') v = 'accounts';   // 27 Dec: the accounts login has Accounts and Settings only
+  if (v === 'accounts' && !isAccounts() && !(canBill() && IS_ADMIN)) v = 'clients';
   if (v === 'todo' && TODO_OFF) v = 'dash';   // 8 Dec: To Do hidden for now
   if (v === 'client' && !cpId) v = 'clients';
   cpHub = v === 'client' && hubNext ? cpId : null; hubNext = false;   // any other way into a client opens the project itself
@@ -8728,9 +8755,9 @@ function go(v){
   for (const id of new Set(Object.values(VIEWS))) $('#v-' + id).hidden = noClient ? id !== 'none' : id !== VIEWS[v];
   // Top bar (Purvi, 1 Oct): Dashboard · Clients · Prices · People. Curtains, Blinds and Quotation belong to one client,
   // so they are tabs inside the client (renderCbar), not in the top bar.
-  const main = ['quote', 'clients', 'client', 'dash', 'people', 'todo', 'purchase', 'settings'].includes(v) ? '' : v[0]; if (main) lastMain = main;
-  const prices = /prices$/.test(v), top = v === 'dash' ? 'd' : v === 'todo' ? 't' : v === 'purchase' ? 'p' : v === 'people' || v === 'settings' || prices ? 's' : 'h';
-  for (const k of 'dhtps') $('#tab-' + k).setAttribute('aria-selected', top === k ? 'true' : 'false');
+  const main = ['quote', 'clients', 'client', 'dash', 'people', 'todo', 'purchase', 'accounts', 'settings'].includes(v) ? '' : v[0]; if (main) lastMain = main;
+  const prices = /prices$/.test(v), top = v === 'dash' ? 'd' : v === 'todo' ? 't' : v === 'purchase' ? 'p' : v === 'accounts' ? 'a' : v === 'people' || v === 'settings' || prices ? 's' : 'h';
+  for (const k of 'dhtpas') $('#tab-' + k).setAttribute('aria-selected', top === k ? 'true' : 'false');
   if (prices) lastPrices = v;
   $('#subtabs').hidden = !prices;
   const sub = prices || v === 'people', sc = $('#setcrumb'); sc.hidden = !sub;   // Settings › Prices / People: the same ← and path as a client
@@ -8746,6 +8773,7 @@ function go(v){
   if (v === 'people') renderPeople();
   if (v === 'todo') renderTodo();
   if (v === 'purchase') { PU.keep.clear(); renderPurchase(); }
+  if (v === 'accounts') renderAccounts();
   if (v === 'settings') renderSettings();
   renderCbar(); if (noClient) { try { localStorage.setItem(TKEY, v); } catch(_){} window.scrollTo({top: 0}); return; }
   if (v === 'c-prices') renderPrices();
@@ -8763,6 +8791,7 @@ $('#tab-h').onclick = () => go('clients');
 $('#tab-d').onclick = () => go('dash');
 $('#tab-t').onclick = () => go('todo');
 $('#tab-p').onclick = () => go('purchase');   // 29 Oct: Purchase; 3 Nov: not for trial logins or Rudresh (canPurchase)
+$('#tab-a').onclick = () => go('accounts');   // 27 Dec: bills.js
 $('#tab-s').onclick = () => go('settings');
 let lastPrices = 'c-prices';
 // ---- Back (Purvi, 18 Oct: "the back arrow button should take me to the page i was previously on … keep it standard figma/notion practice").
@@ -9786,7 +9815,7 @@ function renderClientPage(){
   if (c.mlatest && !Array.isArray(CL.msv[c.id]) && CL.msv[c.id] !== 'error') msOf(c.id).then(() => { if (current === 'client' && cpId === c.id) renderClientPage(); });
   el.innerHTML = `<div class="n-page">
     <aside class="n-side n-card">${cpHead(c)}${cpProps(c)}</aside>
-    <div class="n-main">${cpNext(c)}${cpBook(c)}<div class="n-card">${cpActivity(c, V)}</div></div></div>`;
+    <div class="n-main">${cpNext(c)}${cpBook(c)}${bxCard(c)}<div class="n-card">${cpActivity(c, V)}</div></div></div>`;
   if (keepFocus) { const x = document.getElementById(keepFocus); if (x) { x.focus(); try { const n = x.value.length; x.setSelectionRange(n, n); } catch(_){} } }
   renderCbar();   // the Measurement sheet button opens the first product with something measured, known once the sheet has loaded
 }
@@ -11675,6 +11704,504 @@ document.addEventListener('change', e => { if (e.target.id === 'pu-pr') { PU.pra
   else if (e.target.id === 'pu-jd') { PU.jd = e.target.checked; if (PU.jd) PU.practice = false; } else return; PU.keep.clear(); renderPurchase(); });
 document.addEventListener('input', e => { if (e.target.id !== 'pu-q') return; PU.q = e.target.value; const p = e.target.selectionStart; renderPurchase(); const n = $('#pu-q'); if (n) { n.focus(); try { n.setSelectionRange(p, p); } catch (_) {} } });
 
+// The orange Charpai logo (charpai-logo.png, as on the website) + the TM mark of the printed bill, for the GST bill
+const BX_LOGO = 'data:image/png;base64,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', BX_LOGO_R = 0.46480;   // R = height ÷ width
+// ================= Bills, money received, Tally (Purvi, 27 Dec 2026). Plan: BILLING-PLAN.md
+// "convert confirmed qtns into bills … download an xml file for import in tally … only on my account"; "design the bill professionally,
+// try to match the original layout, only change if absolutely necessary" (samples TIS/25-26/433, TID/23-24/646), without the supplier
+// logos at the bottom; "share bill on whatsapp directly and also one copy … shared with papa and me … in real time"; "on an accounts
+// login and my login, record advance received and final payment received … follow odoo and build it better for us"; "make sure the
+// existing work doesnt get [spoilt]": everything lives in this file; the rest of the app only calls bxCard / bxStart / renderAccounts.
+// bills/{id} and payments/{id} are frozen once made: only status + cancel can change (firestore.rules). Numbers come from counters/{…}
+// in the same transaction, so there are no gaps and no doubles. Practice clients: no number, PRACTICE on the bill, never in totals or Tally.
+const BILL_SERIES = 'CS';   // Purvi, 27 Dec: a new series, CS/26-27/1 onwards, so it can never clash with the old software's TIS / TID numbers. Empty = only practice clients can be billed
+const BILL_FROM = '2026-12-27';   // orders won before this were billed and paid outside the app: listed under Older orders, never counted, until a bill or money is added here
+const BILL_BLUE = [221, 235, 247];   // the quotation's light blue (Purvi, 27 Dec: not the printed bill's grey)
+const billBank = () => FIRM.bank.map(([a, v]) => [a + ' :', v]);   // RBL only, the same details as the quotation (Purvi, 27 Dec)
+const BILL_TNC = ['Goods once sold or despatched will not be taken back.', 'Interest @18% p.a. will be charged if not paid within 15 days.', 'All disputes are subject to JODHPUR JURISDICTION.'];
+const GST_STATES = {'01': 'Jammu and Kashmir', '02': 'Himachal Pradesh', '03': 'Punjab', '04': 'Chandigarh', '05': 'Uttarakhand', '06': 'Haryana', '07': 'Delhi', '08': 'Rajasthan', '09': 'Uttar Pradesh', '10': 'Bihar', '11': 'Sikkim', '12': 'Arunachal Pradesh', '13': 'Nagaland', '14': 'Manipur', '15': 'Mizoram', '16': 'Tripura', '17': 'Meghalaya', '18': 'Assam', '19': 'West Bengal', '20': 'Jharkhand', '21': 'Odisha', '22': 'Chhattisgarh', '23': 'Madhya Pradesh', '24': 'Gujarat', '26': 'Dadra and Nagar Haveli and Daman and Diu', '27': 'Maharashtra', '29': 'Karnataka', '30': 'Goa', '31': 'Lakshadweep', '32': 'Kerala', '33': 'Tamil Nadu', '34': 'Puducherry', '35': 'Andaman and Nicobar Islands', '36': 'Telangana', '37': 'Andhra Pradesh', '38': 'Ladakh'};
+const HOME_STATE = '08';
+const PAY_MODES = ['Cash', 'UPI', 'Bank transfer', 'Cheque', 'Card'];
+
+// ---- who may do what (firestore.rules says the same)
+const isPurvi = () => !!PF && ME_EMAIL === OWNER_EMAIL;
+const isAccounts = () => !!PF && !IS_ADMIN && !meTrial() && String(PF.job || '').trim().toLowerCase() === 'accounts';
+const canBill = () => canPurchase();
+const canMoney = () => isPurvi() || isAccounts();
+const canTally = () => isPurvi();
+
+// ---- the sums. Prices include GST. Each line = its quotation amount less its share of the discounts; per GST rate:
+// Basic = gross ÷ (1 + rate), CGST = SGST = Basic × rate ÷ 2, each to the paisa (as on TIS/25-26/433). IGST outside Rajasthan.
+const p2 = v => Math.round((+v || 0) * 100 + 1e-7) / 100;
+const m2 = v => (+v || 0).toFixed(2);
+function billLines(t){
+  const L = []; for (const [k] of SECTIONS) for (const l of (t.S || {})[k] || []) L.push({k, l});
+  const missing = L.filter(x => x.l.amt == null).map(x => [x.l.product, x.l.area].filter(Boolean).join(', '));
+  const all = L.filter(x => x.l.amt != null), total = all.reduce((a, x) => a + x.l.amt, 0), fab = all.reduce((a, x) => a + (x.k === 'fabric' ? x.l.amt : 0), 0);
+  const d1 = Math.min(+t.disc || 0, fab), after = total - d1, d2 = Math.min(+t.disc2 || 0, after), T = Math.round(after - d2);
+  const lines = all.map(({k, l}) => { const g = (k === 'fabric' && fab ? l.amt * (1 - d1 / fab) : l.amt) * (after ? 1 - d2 / after : 1), qty = +l.qty || 1;
+    const unitP = l.mrp != null && Math.abs(l.mrp * qty - l.amt) <= Math.max(1, qty) ? +l.mrp : l.amt / qty;
+    return {k, name: [l.product, l.what].filter(Boolean).join(' · '), area: String(l.area || '').trim(), hsn: hsnFor(k, l), qty: r2(qty), unit: l.unit || 'PCS', gst: +l.gst || 0, mrp: p2(unitP), amt: p2(g)}; });
+  // the paisa left over from rounding go on the biggest line, so the lines add up to the whole-rupee total exactly
+  const left = p2(T - lines.reduce((a, x) => a + x.amt, 0)); if (left && lines.length) { const b = lines.reduce((a, x) => x.amt > a.amt ? x : a); b.amt = p2(b.amt + left); }
+  for (const x of lines) { x.rate = p2(x.amt / x.qty); x.dis = Math.max(0, p2(x.mrp * x.qty - x.amt)); if (x.dis < 1) x.dis = 0; }
+  return {lines, total: T, missing};
+}
+function billTax(lines, inter){
+  const by = new Map(); for (const x of lines) by.set(x.gst, (by.get(x.gst) || 0) + x.amt);
+  const rows = [...by].sort((a, b) => a[0] - b[0]).map(([r, g]) => { const basic = p2(g / (1 + r / 100)), half = p2(basic * r / 200);
+    return {r, basic, cgst: inter ? 0 : half, sgst: inter ? 0 : half, igst: inter ? p2(basic * r / 100) : 0}; });
+  const sum = k => p2(rows.reduce((a, x) => a + x[k], 0));
+  return {rows, basic: sum('basic'), cgst: sum('cgst'), sgst: sum('sgst'), igst: sum('igst')};
+}
+const billWords = n => words(n).toLowerCase().replace(/\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety) (one|two|three|four|five|six|seven|eight|nine)\b/g, '$1-$2').replace(/(^|[\s-])([a-z])/g, (m, a, b) => a + b.toUpperCase()) + ' Only';
+const fyOf = d => { const y = +d.slice(0, 4), s = +d.slice(5, 7) >= 4 ? y : y - 1; return String(s).slice(2) + '-' + String(s + 1).slice(2); };
+const dmyy = d => String(d || '').split('-').reverse().join('/');
+function gstinOk(g){   // the 15th character is a check letter, so a typing slip is caught
+  if (!/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(g) || !GST_STATES[g.slice(0, 2)]) return false;
+  const C = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'; let s = 0;
+  for (let i = 0; i < 14; i++) { const v = C.indexOf(g[i]) * (i % 2 ? 2 : 1); s += Math.floor(v / 36) + v % 36; }
+  return C[(36 - s % 36) % 36] === g[14];
+}
+
+// ---- HSN codes, from the companies' own price lists (Purvi, 27 Dec: "all company price lists have hsn, why cant you take from there?").
+// Fabric, wallpaper and carpet lines carry their list's code already; this fills the rest. Blinds: D'Decor Folio 2026 p3, Express 2026 p4 + p8 and
+// Marvel RRP 2026 p2 print the same codes; real wood is the 5% GST one (and bamboo), faux / PS wood the 18% one; wood at 18% that doesn't say PS or faux is asked. Mattress, pillow, protector:
+// Charpai's own printed bill TIS/25-26/433. Nothing is guessed: what no list names is asked once, then remembered on the device.
+const BXH = 'charpai-hsn-typed', bxTyped = () => { try { return JSON.parse(localStorage.getItem(BXH) || '{}'); } catch (_) { return {}; } };
+const bxKey = l => l.name.toLowerCase().replace(/\s+/g, ' ').trim();
+let bxColl = null;   // collection name → its one HSN code (two codes in one collection = not used)
+function hsnOfFabric(what){
+  if (!bxColl || bxColl.src !== CAT.rows) { const m = new Map(); for (const L of Object.values(CAT.rows || {})) for (const x of L) { const c = String(x.k).split('|')[0].toLowerCase().trim(), h = String(x.h || '').trim(); if (c.length > 2 && h) m.set(c, m.has(c) && m.get(c) !== h ? '' : h); } bxColl = {src: CAT.rows, m}; }
+  let w = String(what || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().replace(/^(dd|ss|ap|sarom|f f|ff) /, '').split(' ');
+  for (; w.length; w.pop()) { const h = bxColl.m.get(w.join(' ')); if (h) return h; } return '';
+}
+function hsnFor(k, l){
+  const p = `${l.product || ''} ${l.what || ''}`.toLowerCase(), head = String(l.product || '').toLowerCase(), own = String(l.hsn || '').trim(), H = prices.hsn || {};
+  if (k === 'blinds' || k === 'hw') { if (/\bremote\b/.test(head)) return '85269200'; if (/\bmotor\b/.test(head)) return '85014090'; }
+  if (k === 'mattress' && own.length <= 4) return /protector/.test(p) ? '63041910' : /pillow/.test(p) ? '94049099' : /mattress/.test(head) ? '94042190' : own;
+  if (own) return own;
+  if (/^(installation|fitting|making charges?|stitching)$/.test(head.trim())) return String(H.install || H.stitching || '').trim();
+  if (k === 'blinds') return !/\bblind/.test(head) ? '' : /wood/.test(head) ? (/faux|\bps\b|\d+ps\b/.test(p) ? '39253000' : /bamboo/.test(p) || +l.gst === 5 ? '44219990' : '') : '63039990';
+  if (k === 'fabric' || (k === 'uph' && /fabric/.test(head))) return hsnOfFabric(l.what);
+  return '';
+}
+
+// ---- the PDF: the printed bill's own layout, on A4. One box, the same columns; long bills go on to more pages.
+function billPDF(b){
+  const {jsPDF} = window.jspdf, doc = new jsPDF({unit: 'pt', format: 'a4', compress: true}), X0 = 14, X1 = 581, Y0 = 14, Y1 = 826;
+  const tx = t => String(t == null ? '' : t).replace(/[″“”]/g, '"').replace(/[′‘’]/g, "'").replace(/[–—]/g, '-').replace(/×/g, 'x').replace(/·/g, '-').replace(/₹/g, 'Rs. ').replace(/[^\x20-\x7E\u00A0-\u00FF]/g, '');
+  const font = (s, bold) => { doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(s); };
+  const T = (t, x, y, s = 8, bold = false, align = 'left') => { font(s, bold); doc.text(tx(t), x, y, {align}); };
+  const fit = (t, w, s, bold) => { font(s, bold); return doc.splitTextToSize(tx(t), w); };
+  const H = y => doc.line(X0, y, X1, y), V = (x, a, z) => doc.line(x, a, x, z);
+  const CX = [X0, 52, 305, 357, 396, 435, 482, 522, X1];   // S.No. | Product Details | HSN | Qty | Unit | Rate | GST % | Amount
+  const mid = i => (CX[i] + CX[i + 1]) / 2, B = b.buyer || {};
+  const addr = fit(B.addr || '', 205, 8).slice(0, 4), TOP = 86, yA = TOP + 17 + 17;             // where the address starts
+  const yM = yA + Math.max(35, addr.length * 10 + 7), yTab = yM + 34, yRow = yTab + 17;
+  const FOOT = 230, yEnd = Y1 - FOOT;                                                           // the words line starts here on the last page
+  // every line's height first, then the pages
+  const rows = b.lines.map((l, i) => { const L = fit((l.name + (l.area && l.area !== '—' ? ' (' + l.area + ')' : '')).toUpperCase(), 241, 8); return {l, i, L, h: 24 + L.length * 9.6}; });
+  const pages = [[]]; let y = yRow;
+  rows.forEach((r, i) => { const rest = rows.slice(i).reduce((a, x) => a + x.h, 0), lastFits = y + rest <= yEnd;
+    if (!lastFits && y + r.h > Y1 - 22 && pages[pages.length - 1].length) { pages.push([]); y = yRow; } pages[pages.length - 1].push(r); y += r.h; });
+  if (y > yEnd) pages.push([]);                                                                 // no room left for the totals: they go on their own page
+  pages.forEach((P, pi) => {
+    if (pi) doc.addPage(); const last = pi === pages.length - 1; doc.setDrawColor(0); doc.setLineWidth(.7); doc.setTextColor(0);
+    doc.rect(X0, Y0, X1 - X0, Y1 - Y0);
+    doc.addImage(BX_LOGO, 'PNG', X0 + 7, Y0 + 7, 122, 122 * BX_LOGO_R, 'logo', 'FAST');
+    const c = 325;
+    T('TATIYA INDUSTRIES', c, 34, 16, true, 'center');
+    T('E-4 (A) M.I.A., Basni IInd Phase, Near Medipulse Hospital, Jodhpur (Raj.) 342005', c, 47, 7.6, true, 'center');
+    T(`Tel No.: ${FIRM.phone},  Email : ${FIRM.email}`, c, 57.5, 7.6, true, 'center');
+    T(`GSTIN : ${FIRM.gstin}`, c, 69, 8.4, true, 'center'); T('MSME REG No. - UDYAM-RJ-22-0092230', c, 81, 7.6, true, 'center');
+    T('ORIGINAL', X1 - 5, 25, 7.6, true, 'right'); doc.setLineWidth(.6); doc.line(X1 - 5 - doc.getTextWidth('ORIGINAL'), 26.6, X1 - 5, 26.6); doc.setLineWidth(.7);
+    if (pages.length > 1) T(`Page ${pi + 1} of ${pages.length}`, X1 - 5, 81, 7.2, false, 'right');
+    doc.setFillColor(...BILL_BLUE); doc.rect(X0, TOP, X1 - X0, 17, 'FD'); T('GST INVOICE', (X0 + X1) / 2, TOP + 12, 9, true, 'center');
+    // who it is for
+    const y1 = TOP + 29; T('NAME  :', 18, y1, 7.8, true); T(fit(B.name || '', 350, 8.2, true)[0] || '', 71, y1, 8.2, true);
+    T('Invoice Date:', 432, y1, 7.8, true); T(dmyy(b.date), 545, y1, 8, true, 'center'); H(yA);
+    T('Address  :', 18, yA + 11, 7.8, true); addr.forEach((s, i) => T(s, 71, yA + 11 + i * 10, 8));
+    T('City  :', 282, yA + 11, 7.8, true); T(fit(B.city || '', 95, 8)[0] || '', 319, yA + 11, 8); T('Eway Bill No. :', 282, yA + 24, 7.8, true); T(b.eway || '', 345, yA + 24, 8);
+    T('Invoice No.:', 432, yA + 11, 7.8, true); T(b.no || 'PRACTICE', 545, yA + 11, 8, true, 'center'); T('Vehicle No.  :', 432, yA + 24, 7.8, true); T(b.vehicle || '', 545, yA + 24, 8, false, 'center'); H(yM);
+    T('Mobile  :', 18, yM + 11, 7.8, true); T(B.phone || '', 71, yM + 11, 8); T('S.Code  :', 157, yM + 11, 7.8, true); T(B.st || '', 202, yM + 11, 8); T('State  :', 282, yM + 11, 7.8, true); T(fit(GST_STATES[B.st] || '', 105, 8)[0] || '', 319, yM + 11, 8); T('GR No. :', 432, yM + 11, 7.8, true); T(b.gr || '', 545, yM + 11, 8, false, 'center'); H(yM + 17);
+    T('GSTIN:', 18, yM + 28, 7.8, true); T(B.gstin || '', 71, yM + 28, 8); T('Place of Supply :', 187, yM + 28, 7.8, true); T(fit(B.place || '', 75, 8)[0] || '', 262, yM + 28, 8); T('Transport  :', 343, yM + 28, 7.8, true); T(fit(b.transport || '', 175, 8)[0] || '', 398, yM + 28, 8);
+    // the lines
+    H(yTab); H(yRow); ['S.No.', 'Product Details', 'HSN', 'Qty', 'Unit', 'Rate', 'GST %', 'Amount'].forEach((h, i) => T(h, mid(i), yTab + 11.5, 7.8, true, 'center'));
+    const end = last ? yEnd : Y1; for (let i = 1; i < 8; i++) V(CX[i], yTab, end);
+    let yy = yRow; for (const r of P) { const l = r.l, b0 = yy + 11;
+      T(r.i + 1, mid(0), b0, 8, false, 'center'); r.L.forEach((s, i) => T(s, mid(1), b0 + i * 9.6, 8, false, 'center'));
+      const yd = b0 + r.L.length * 9.6 + 3; T(`MRP :  ${cpF(l.mrp)}`, 67, yd, 7.6); T(`Dis. :   ${m2(l.dis)}`, 168, yd, 7.6);
+      T(l.hsn, mid(2), b0, 7.8, false, 'center'); T(m2(l.qty), mid(3), b0, 7.8, false, 'center'); T(l.unit, mid(4), b0, 7.8, false, 'center');
+      T(m2(l.rate), CX[6] - 3, b0, 7.8, false, 'right'); T(cpF(l.gst), mid(6), b0, 7.8, false, 'center'); T(m2(l.amt), X1 - 3, b0, 7.8, false, 'right');
+      yy += r.h; if (yy < end - 2) H(yy); }
+    if (!last) return;
+    // words, total, tax table, bank, terms, signature
+    H(yEnd); T('In Words :', 18, yEnd + 12, 7.8, true); fit(billWords(b.total), 265, 7.8, true).slice(0, 2).forEach((s, i) => T(s, 66, yEnd + 12 + i * 8.5 - (i ? 0 : 0), 7.8, true));
+    T(m2(b.lines.reduce((a, x) => a + x.qty, 0)), mid(3), yEnd + 12, 8, true, 'center'); V(CX[5], yEnd, yEnd + 21); T((+b.total).toLocaleString('en-IN', {minimumFractionDigits: 2}), X1 - 3, yEnd + 13, 9.5, true, 'right'); H(yEnd + 21);
+    const yT = yEnd + 21, yB = yT + 84, tc = [21, 41, 73, 125, 145, 192, 212, 260, 281, 329], R = b.tax.rows; V(344, yT, yB);
+    doc.setFillColor(...BILL_BLUE); doc.rect(21, yT + 6, 308, 13, 'FD');
+    T('S.No.', 31, yT + 15, 6.6, true, 'center'); T('GST%', 57, yT + 15, 6.8, true, 'center'); T('Basic', 99, yT + 15, 6.8, true, 'center'); T('CGST', 158, yT + 15, 6.8, true, 'center'); T('SGST', 226, yT + 15, 6.8, true, 'center'); T('IGST', 295, yT + 15, 6.8, true, 'center');
+    const rh = Math.min(11.5, 46 / Math.max(1, R.length)); let yt = yT + 19;
+    R.forEach((r, i) => { const yb = yt + rh - 3, n = (v, x) => T(m2(v), x, yb, 7, false, 'right'), pc = b.inter ? 0 : r.r / 2; T(i + 1, 31, yb, 7, false, 'center'); T(m2(r.r), 57, yb, 7, false, 'center'); n(r.basic, 123);
+      T(cpF(pc), 135, yb, 7, false, 'center'); n(r.cgst, 190); T(cpF(pc), 202, yb, 7, false, 'center'); n(r.sgst, 258); T(m2(b.inter ? r.r : 0), 270.5, yb, 6.6, false, 'center'); n(r.igst, 327); yt += rh; doc.line(21, yt, 329, yt); });
+    for (const x of tc.slice(1, 9)) doc.line(x, yT + 19, x, yt); for (const x of [41, 73, 125, 192, 260]) doc.line(x, yT + 6, x, yT + 19);
+    doc.rect(21, yT + 6, 308, yt + 13 - yT - 6); T('Total', 47, yt + 9, 7, true, 'center'); [[b.tax.basic, 123], [b.tax.cgst, 190], [b.tax.sgst, 258], [b.tax.igst, 327]].forEach(([v, x]) => T(m2(v), x, yt + 9, 7, true, 'right'));
+    T("Company's Bank Details :", 462, yT + 13, 8.6, true, 'center'); billBank().forEach(([a, v], i) => { T(a, 422, yT + 27 + i * 12, 7.6, true, 'right'); T(v, 508, yT + 27 + i * 12, 7.6, false, 'center'); }); H(yB);
+    T('TERMS & CONDITION', 18, yB + 12, 8.4, true); BILL_TNC.forEach((s, i) => T(`${i + 1}.  ${s}`, 19, yB + 23 + i * 9, 6.6)); T('For: TATIYA INDUSTRIES', X1 - 8, yB + 14, 8.4, true, 'right'); T('Authorized Signatory', X1 - 8, Y1 - 9, 8, true, 'right');
+  });
+  const mark = b.practice ? 'PRACTICE' : b.status === 'cancelled' ? 'CANCELLED' : '';
+  if (mark) for (let i = 1; i <= doc.getNumberOfPages(); i++) { doc.setPage(i); doc.setTextColor(226, 180, 170); font(64, true); doc.text(mark, 300, 480, {align: 'center', angle: 32}); }
+  return doc.output('blob');
+}
+const billFile = b => [b.practice ? 'PRACTICE' : String(b.no).replace(/\//g, '-'), String((b.buyer || {}).name || '').replace(/[\\/:*?"<>|,.;]+/g, ' ').trim().split(/\s+/).join('_')].join('_') + '.pdf';
+const bxPdf = async b => { await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'); return billPDF(b); };
+
+// ---- bills, payments and sends on screen: one client's (client page) or everyone's (Accounts page)
+const BX = {all: null, one: null, err: '', f: 'todo', q: '', practice: false};
+const bxQ = (col, cid) => { let q = db.collection(col); if (cid) q = q.where('cid', '==', cid); return IS_ADMIN || isAccounts() || !ME_EMAIL ? q : q.where('ownerEmail', '==', ME_EMAIL); };
+function bxWatch(cid){   // cid '' = everything
+  const cur = cid ? BX.one : BX.all; if (cur && cur.cid === cid) return cur;
+  if (cid && BX.one) BX.one.off.forEach(f => { try { f && f(); } catch (_) {} });
+  const w = {cid, bills: [], payments: [], sends: [], got: 0, off: []}; if (cid) BX.one = w; else BX.all = w;
+  for (const col of ['bills', 'payments', 'sends']) { let first = true;
+    const un = bxQ(col, cid).onSnapshot(s => { w[col] = s.docs.map(d => Object.assign({id: d.id}, d.data())); if (first) { first = false; w.got++; } BX.err = ''; bxDraw(); },
+      e => { BX.err = /permission/i.test(String(e && (e.code || e.message))) ? 'perm' : 'net'; bxDraw(); }); w.off.push(un); }
+  return w;
+}
+let bxT = null;
+function bxDraw(){ clearTimeout(bxT); bxT = setTimeout(() => { try {
+  if (current === 'accounts') { if (!(document.activeElement && document.activeElement.id === 'bx-q')) renderAccounts(); else bxRows(); }
+  document.querySelectorAll('[data-bxcard]').forEach(el => { const c = CL.byId.get(el.dataset.bxcard); if (c) el.innerHTML = bxPanel(c); });
+} catch (e) { console.error('bills', e); } }, 30); }
+const bxOf = cid => BX.all && BX.all.got === 3 ? BX.all : bxWatch(cid);
+function bxSum(c, w){   // the money on one order
+  const B = w.bills.filter(b => b.cid === c.id), bill = B.find(b => b.status === 'ok'), pays = w.payments.filter(p => p.cid === c.id).sort((a, b) => String(a.at).localeCompare(String(b.at)));
+  const got = p2(pays.filter(p => p.status === 'ok').reduce((a, p) => a + p.amount, 0)), total = bill ? bill.total : Math.round((c.outcome || {}).total || 0);
+  return {won: (c.outcome || {}).at || '', bill, old: B.filter(b => b.status !== 'ok'), pays, got, total, left: p2(total - got), sends: bill ? w.sends.filter(s => s.bill === bill.id).sort((a, b) => String(b.at).localeCompare(String(a.at))) : []};
+}
+// ---- the card on a Won client's page. A mistake here never stops the page from drawing.
+function bxCard(c){
+  try { if (!canBill() || !c || statusOf(c) !== 'won' || hiddenC(c) || (!BILL_SERIES && !isPractice(c))) return '';
+    return `<section class="bx-card n-card" data-bxcard="${esc(c.id)}">${bxPanel(c)}</section>`; } catch (e) { console.error('bills', e); return ''; }
+}
+const bxBtn = (act, c, label, cls = '', id = '') => `<button class="n-btn ${cls}" data-bx="${act}" data-cid="${esc(c.id)}"${id ? ` data-id="${esc(id)}"` : ''}>${label}</button>`;
+function bxPanel(c){
+  const w = bxOf(c.id);
+  if (BX.err === 'perm') return '<h2 class="n-h2">Bill and payment</h2><p class="hint">Bills are not switched on yet. Ask Purvi.</p>';
+  if (w.got < 3) return `<h2 class="n-h2">Bill and payment</h2><p class="hint">${BX.err ? 'Could not load. Check the internet.' : 'Loading…'}</p>`;
+  const s = bxSum(c, w), b = s.bill, full = s.total > 0 && s.left <= 0.5, sent = s.sends[0];
+  return `<h2 class="n-h2">Bill and payment</h2>
+    <div class="bx-nums"><div><small>${b ? 'Bill' : 'Order'}</small><b>${rs(s.total)}</b></div><div><small>Received</small><b>${rs(s.got)}</b></div><div class="${full ? 'ok' : 'due'}"><small>${s.left < -0.5 ? 'Extra received' : 'Balance'}</small><b>${full && s.left >= -0.5 ? 'Paid ✓' : rs(Math.abs(s.left))}</b></div></div>
+    <div class="bx-bill">${b ? `<div><b>${esc(b.no || 'Practice bill')}</b><small>${esc(dmyy(b.date))}, by ${esc(b.who || '')} · ${sent ? `${sent.via === 'wa' ? 'Sent on WhatsApp' : 'Downloaded'} ${esc(agoTxt(sent.at))}` : 'Not sent yet'}</small></div>
+        <span>${bxBtn('wa', c, WA_ICON + ' Send on WhatsApp', 'dark')}${bxBtn('pdf', c, '↓ PDF')}</span>`
+      : `<div><b>No bill yet</b><small>Made from the accepted quotation, v${c.outcome.n}</small></div><span>${bxBtn('make', c, 'Make bill', 'dark')}</span>`}</div>
+    ${b ? `<div class="bx-way">${ewayDue(b) ? `<span class="warn">May need an e-way bill before the goods leave (goods over ${rs(ewayLimit(b))}).</span>` : b.eway ? `<span>E-way bill ${esc(b.eway)}${b.vehicle ? ' · ' + esc(b.vehicle) : ''}</span>` : ''}${bxBtn('way', c, b.eway || b.vehicle || b.transport ? 'Change transport / e-way' : '+ Transport / e-way bill', 'sm')}</div>` : ''}
+    ${s.pays.length || canMoney() ? `<div class="bx-pays">${s.pays.map(p => `<div class="bx-pay${p.status === 'ok' ? '' : ' off'}"><span><b>${rs(p.amount)}</b> ${esc(p.kind)}</span><small>${esc(dmyy(p.date))} · ${esc(p.mode)}${p.ref ? ' · ' + esc(p.ref) : ''} · ${p.status === 'ok' ? 'by ' + esc(p.who || '') : 'Cancelled: ' + esc((p.cancel || {}).why || '')}</small>${p.status === 'ok' && canMoney() ? bxBtn('unpay', c, 'Cancel', 'sm', p.id) : ''}</div>`).join('')}
+      ${canMoney() ? bxBtn('pay', c, '+ Money received', full ? '' : 'good') : ''}</div>` : ''}
+    ${b && canMoney() ? `<button class="n-link sm" data-bx="unbill" data-cid="${esc(c.id)}">Cancel this bill</button>` : ''}${s.old.length ? `<p class="hint">Cancelled: ${s.old.map(x => esc(x.no || 'practice bill')).join(', ')}</p>` : ''}`;
+}
+const bxFail = e => { console.error('bills', e); const c = String(e && (e.code || e.message) || ''); toast(e && e.bx ? e.message : /permission/i.test(c) ? 'Not allowed for your login, or bills are not switched on yet.' : 'Not saved. Check the internet and try again.'); return false; };
+const bxStop = m => Object.assign(new Error(m), {bx: true});
+const bxId = k => k + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+// ---- Make bill: check who it is for, then it gets its number
+async function askBill(c){
+  if (!BILL_SERIES && !isPractice(c)) { toast('Real bills start once Purvi sets the bill number series.'); return; }
+  delete CL.vers[c.id]; const V = await versionsOf(c.id), x = Array.isArray(V) && V.find(v => v.n === c.outcome.n);
+  if (!x || !x.snap || !x.snap.t) { toast('Could not open the accepted quotation. Check the internet.'); return; }
+  const q = x.snap.q || {}, D = billLines(x.snap.t), g0 = gstTxt(q), st0 = GST_STATES[g0.slice(0, 2)] ? g0.slice(0, 2) : HOME_STATE, city = q.city || cityOf(c) || 'Jodhpur';
+  if (D.missing.length || !D.lines.length) { openDlg(`<div class="dlg-in"><h2 id="dlg-title">Not ready for a bill</h2><p class="sub">${D.lines.length ? `These have no price in v${x.n}: <b>${esc(D.missing.join('; '))}</b>. Fix the quotation, send it, and mark that version won.` : 'The accepted quotation has no lines.'}</p><div class="dlg-acts"><button class="btn solid" data-dlg="close">OK</button></div></div>`); return; }
+  const typed = bxTyped(), need = new Map(); D.lines.forEach(l => { if (!l.hsn) need.set(bxKey(l), l.name); });   // no price list has these: asked line by line
+  const two = (a, b) => `<div class="bx-two"><div>${a}</div><div>${b}</div></div>`;
+  openDlg(`<div class="dlg-in bx-make"><h2 id="dlg-title">Make bill for ${esc(c.name || '')}</h2><p class="sub">From quotation v${x.n}. Check the details: a bill can't be changed after it is made.</p>
+    ${two(fld('bx-name', 'Name on the bill', x.snap.house || c.name || '', 'autocomplete="off"'), fld('bx-phone', 'Mobile', q.phone || c.phone || '', 'inputmode="tel" autocomplete="off"'))}
+    ${fld('bx-addr', 'Address', q.addr || c.addr || '', 'autocomplete="off"')}
+    ${two(fld('bx-city', 'City', city, 'autocomplete="off"'), `<label class="f" for="bx-st">State</label><select id="bx-st" class="search">${Object.entries(GST_STATES).sort((a, b) => a[1].localeCompare(b[1])).map(([k, n]) => `<option value="${k}"${k === st0 ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>`)}
+    ${fld('bx-gst', 'GSTIN <small>(only if they have one)</small>', g0, 'autocomplete="off" maxlength="15" style="text-transform:uppercase"')}
+    ${need.size ? `<div class="bx-hsn"><b>HSN code needed</b><small>The rest came from the company price lists. These were typed by hand, so no list has their code.</small>${[...need].map(([k, n], i) => `<label><span>${esc(n)}</span><input type="text" data-hsn="${esc(k)}" id="bx-h${i}" value="${esc(typed[k] || '')}" inputmode="numeric" maxlength="8" placeholder="4, 6 or 8 digits"></label>`).join('')}</div>` : ''}
+    <details class="bx-more"><summary>Transport and vehicle <small>(optional, can be added later)</small></summary>${two(fld('bx-tr', 'Transport', ''), fld('bx-ve', 'Vehicle no.', ''))}${fld('bx-gr', 'GR no.', '')}</details>
+    <div class="bx-tot" id="bx-tot"></div><p class="bx-msg" id="bx-msg" role="alert"></p>
+    <div class="dlg-acts"><button class="btn" data-dlg="close">Cancel</button><button class="btn" id="bx-see">See it first</button><button class="btn solid" data-dlg="ok">Make bill · ${rs(D.total)}</button></div></div>`, false, async d => {
+    const b = bxForm(d, D, c, x); if (!b) return false;
+    try { const made = await billSave(c, b); try { const t = bxTyped(); d.querySelectorAll('[data-hsn]').forEach(i => { t[i.dataset.hsn] = i.value.trim(); }); localStorage.setItem(BXH, JSON.stringify(t)); } catch (_) {} closeDlg(); toast(made.no ? `Bill ${made.no} made` : 'Practice bill made'); bxDraw(); setTimeout(() => bxDone(c, made), 60); } catch (e) { return bxFail(e); }
+  });
+  const box = dlg.querySelector('.bx-make'), tot = () => { const inter = box.querySelector('#bx-st').value !== HOME_STATE, t = billTax(D.lines, inter);
+    box.querySelector('#bx-tot').innerHTML = `<span>Before GST <b>${m2(t.basic)}</b></span>${inter ? `<span>IGST <b>${m2(t.igst)}</b></span>` : `<span>CGST <b>${m2(t.cgst)}</b></span><span>SGST <b>${m2(t.sgst)}</b></span>`}<span class="t">Total <b>${rs(D.total)}</b></span>`; };
+  tot(); box.addEventListener('change', tot);
+  box.addEventListener('input', e => { if (e.target.id !== 'bx-gst') return; const s = e.target.value.trim().slice(0, 2); if (GST_STATES[s] && e.target.value.trim().length >= 2) { box.querySelector('#bx-st').value = s; tot(); } });
+  box.querySelector('#bx-see').onclick = async e => { const b = bxForm(dlg, D, c, x); if (!b) return; const B0 = e.target; B0.disabled = true;
+    try { await saveFile('CHECK_' + billFile(Object.assign({}, b, {practice: true})), await bxPdf(Object.assign({}, b, {practice: true, no: 'NOT MADE YET'}))); } catch (_) { toast('Could not make the PDF. Check the internet.'); } B0.disabled = false; };
+}
+function bxForm(d, D, c, x){
+  const v = k => d.querySelector('#bx-' + k).value.trim(), no = (m, k) => { d.querySelector('#bx-msg').textContent = m; const f = d.querySelector(k); if (f) f.focus(); return null; }; d.querySelector('#bx-msg').textContent = '';
+  const gstin = v('gst').toUpperCase(), st = v('st'), H = {};
+  if (!v('name')) return no('Type the name for the bill.', '#bx-name'); if (!v('addr') && !v('city')) return no('Type the address.', '#bx-addr');
+  if (gstin && !gstinOk(gstin)) return no("This GSTIN isn't right. Check it letter by letter.", '#bx-gst');
+  if (gstin && gstin.slice(0, 2) !== st) return no(`The GSTIN is from ${GST_STATES[gstin.slice(0, 2)]}, but the state says ${GST_STATES[st]}.`, '#bx-st');
+  for (const i of d.querySelectorAll('[data-hsn]')) { const h = i.value.trim(); if (!/^(\d{4}|\d{6}|\d{8})$/.test(h)) return no('An HSN code is 4, 6 or 8 digits.', '#' + i.id); H[i.dataset.hsn] = h; }
+  const lines = D.lines.map(l => { const y = Object.assign({}, l, {hsn: l.hsn || H[bxKey(l)] || ''}); delete y.k; return y; }), inter = st !== HOME_STATE;
+  return {v: x.n, qno: (x.snap.q || {}).no || '', date: ymd(new Date()), buyer: {name: v('name'), addr: v('addr'), city: v('city'), phone: mobile(v('phone')), st, gstin, place: st === HOME_STATE ? v('city') || 'Rajasthan' : GST_STATES[st]},
+    inter, transport: v('tr'), vehicle: v('ve').toUpperCase(), eway: '', gr: v('gr'), lines, tax: billTax(lines, inter), total: D.total};
+}
+// number + document + mark on the client, all or nothing
+async function billSave(c, b){
+  const raw = UNDO.raw(), id = bxId('b'), practice = isPractice(c), fy = fyOf(b.date), ctr = 'bill-' + fy, cref = raw.doc('clients/' + c.id), nref = raw.doc('counters/' + ctr); let out;
+  await raw.runTransaction(async tx => {
+    const cd = await tx.get(cref), now = cd.exists ? cd.data() : null, nd = practice ? null : await tx.get(nref);
+    if (!now || !now.outcome || now.outcome.s !== 'won' || now.outcome.n !== b.v) throw bxStop('The accepted quotation changed. Open the client again.');
+    if (now.bill) throw bxStop(`Already billed${now.bill.no ? ': ' + now.bill.no : ''}.`);
+    const n = practice ? null : ((nd.exists && nd.data().last) || 0) + 1, no = practice ? '' : `${BILL_SERIES}/${fy}/${n}`;
+    out = clone(Object.assign({}, b, {cid: c.id, ownerEmail: now.ownerEmail || null, n, no, fy, ctr: practice ? '' : ctr, practice, status: 'ok', at: new Date().toISOString(), by: ME_EMAIL, who: myName()}));
+    if (!practice) tx.set(nref, {last: n, id});
+    tx.set(raw.doc('bills/' + id), out); tx.update(cref, {bill: {id, no, total: b.total, at: out.at}});
+  });
+  return Object.assign({id}, out);
+}
+function bxDone(c, b){
+  openDlg(`<div class="dlg-in"><h2 id="dlg-title">${b.no ? `Bill ${esc(b.no)} is ready` : 'Practice bill is ready'}</h2><p class="sub">${esc(b.buyer.name)} · ${rs(b.total)}</p>
+    <div class="dlg-acts"><button class="btn" data-dlg="close">Later</button><button class="btn" data-bx="pdf" data-cid="${esc(c.id)}">↓ PDF</button><button class="btn solid bx-wa" data-bx="wa" data-cid="${esc(c.id)}">${WA_ICON} Send on WhatsApp</button></div></div>`);
+}
+
+// ---- e-way bill (Purvi, 27 Dec): its number comes from the government site only after the bill has a number, so transport details can be
+// added to a made bill; nothing else on it can change. The app reminds, it does not make the e-way bill. Limits (goods value with GST), to be
+// confirmed by accounts: outside Rajasthan ₹50,000; in Rajasthan ₹1 lakh, inside Jodhpur ₹2 lakh (wood and iron keep ₹1 lakh).
+function ewayLimit(b){
+  if (b.buyer.st !== HOME_STATE) return 50000;
+  const city = /jodhpur/i.test(b.buyer.city || ''), heavy = b.lines.some(l => /^(44|72|73)/.test(l.hsn || '')); return city && !heavy ? 200000 : 100000;
+}
+const ewayDue = b => b.status === 'ok' && !b.eway && b.lines.reduce((a, l) => a + (/^99/.test(l.hsn || '') ? 0 : l.amt), 0) > ewayLimit(b);   // 99… = services, not goods
+function askWay(c, b){
+  openDlg(`<div class="dlg-in"><h2 id="dlg-title">Transport and e-way bill</h2><p class="sub">Bill ${esc(b.no || '(practice)')}. Make the e-way bill on the government site with this bill number, then type its number here. Send the bill after that, so the customer's copy has it.</p>
+    ${fld('bw-eway', 'E-way bill no. <small>(12 digits)</small>', b.eway || '', 'inputmode="numeric" autocomplete="off" maxlength="14"')}
+    <div class="bx-two"><div>${fld('bw-vehicle', 'Vehicle no.', b.vehicle || '', 'autocomplete="off"')}</div><div>${fld('bw-transport', 'Transport', b.transport || '', 'autocomplete="off"')}</div></div>${fld('bw-gr', 'GR no.', b.gr || '', 'autocomplete="off"')}
+    <p class="bx-msg" id="bx-msg" role="alert"></p><div class="dlg-acts"><button class="btn" data-dlg="close">Cancel</button><button class="btn solid" data-dlg="ok">Save</button></div></div>`, false, async d => {
+    const v = k => d.querySelector('#bw-' + k).value.trim(), eway = v('eway').replace(/\s/g, '');
+    if (eway && !/^\d{12}$/.test(eway)) { d.querySelector('#bx-msg').textContent = 'An e-way bill number has 12 digits.'; return false; }
+    try { await UNDO.raw().doc('bills/' + b.id).update({eway, vehicle: v('vehicle').toUpperCase(), transport: v('transport'), gr: v('gr'), way: {by: ME_EMAIL, who: myName(), at: new Date().toISOString()}}); toast('Saved on the bill'); bxDraw(); } catch (e) { return bxFail(e); }
+  });
+}
+
+// ---- Send on WhatsApp / PDF: the same way as the quotation. Each time, a copy is mailed to Purvi and her father straight away.
+async function billSend(c, b, via, btn){
+  const phone = via === 'wa' && sharePdfOk(), m = mobile(b.buyer.phone || c.phone);
+  if (via === 'wa' && !phone && m.length !== 10) { toast('Add the client’s 10-digit mobile number first'); return; }
+  const tab = via === 'wa' && !phone ? window.open('', WA_TAB) : null, old = btn.innerHTML; btn.disabled = true; btn.textContent = 'Making the PDF…';
+  try {
+    const blob = await bxPdf(b), name = billFile(b), text = [`Namaste ${b.buyer.name},`, 'Here is your bill from Charpai.', `Bill no. ${b.no || 'PRACTICE'}`, `Total: ₹${inr(b.total)} (GST included)`].join('\n');
+    if (phone) {
+      const file = new File([blob], name, {type: 'application/pdf'}), share = async () => { await navigator.share({files: [file], text}); billOut(c, b, via, blob); };
+      try { await share(); } catch (e) {
+        if (e && e.name === 'NotAllowedError') { openDlg(`<div class="dlg-in"><h2 id="dlg-title">The bill is ready</h2><p class="sub">${esc(name)}</p><div class="dlg-acts"><button class="btn" data-dlg="close">Cancel</button><button class="btn solid" id="bx-go">${WA_ICON} Send on WhatsApp</button></div></div>`);
+          dlg.querySelector('#bx-go').onclick = () => { closeDlg(); share().catch(() => {}); }; }
+        else if (!e || e.name !== 'AbortError') toast('Could not open WhatsApp. Use ↓ PDF instead.'); }
+    } else if (await saveFile(name, blob)) {
+      if (via === 'wa') { const url = waUrl(m, text); if (tab && !tab.closed) { tab.location.href = url; tab.focus(); } else window.open(url, WA_TAB); toast('The bill is in Downloads: drag it into the chat'); }
+      billOut(c, b, via, blob);
+    } else if (tab) tab.close();
+  } catch (e) { if (tab) tab.close(); console.error('bills', e); toast('Could not make the PDF. Check the internet.'); }
+  btn.disabled = false; btn.innerHTML = old;
+}
+const BXQ = 'charpai-bill-mails';   // copies that could not be mailed (no internet) wait here and go with the next chance
+const bxWait = () => { try { return JSON.parse(localStorage.getItem(BXQ) || '[]'); } catch (_) { return []; } };
+const bxKeep = L => { try { localStorage.setItem(BXQ, JSON.stringify(L.slice(-20))); } catch (_) {} };
+async function billOut(c, b, via, blob){
+  const id = bxId('s'), at = new Date().toISOString();
+  try { await UNDO.raw().doc('sends/' + id).set({bill: b.id, no: b.no || '', cid: c.id, ownerEmail: c.ownerEmail || null, by: ME_EMAIL, who: myName(), at, via, practice: !!b.practice}); } catch (e) { console.error('bills', e); }
+  try { await addNote(c, `Bill ${b.no || '(practice)'} ${via === 'wa' ? 'sent on WhatsApp' : 'downloaded'}`, 'log'); } catch (_) {}
+  bxKeep(bxWait().concat({id, bill: b.id, cid: c.id, via, at, me: ME_EMAIL})); bxMail();
+}
+let bxMailing = false;
+async function bxMail(){   // the helper reads the bill itself from the database with this login; the app only brings the PDF
+  if (bxMailing || !PF || !db) return; bxMailing = true;
+  try { for (const x of bxWait().filter(x => x.me === ME_EMAIL)) {
+    const d = await UNDO.raw().doc('bills/' + x.bill).get(); if (!d.exists) { bxKeep(bxWait().filter(y => y.id !== x.id)); continue; }
+    const b = Object.assign({id: d.id}, d.data()), data = (await (async blob => new Promise(r => { const f = new FileReader(); f.onload = () => r(String(f.result).split(',')[1]); f.readAsDataURL(blob); }))(await bxPdf(b)));
+    await docsCall('billSent', {cid: x.cid, bill: x.bill, send: x.id, via: x.via, at: x.at, byName: myName(), name: billFile(b), data}); bxKeep(bxWait().filter(y => y.id !== x.id)); } }
+  catch (e) { console.warn('bill copy not mailed yet', e && e.message); }
+  bxMailing = false;
+}
+window.addEventListener('online', () => bxMail());
+
+// ---- Money received (accounts + Purvi). Advance / Part / Final is worked out, nobody has to choose
+async function askMoney(c){
+  if (!canMoney()) return; const s = bxSum(c, bxOf(c.id)), half = Math.round(s.total / 2), left = Math.max(0, s.left);
+  const chips = [!s.got && s.total ? ['50% advance', half] : null, left ? [s.got ? 'Full balance' : 'Full amount', left] : null].filter(Boolean);
+  const kind = a => s.got + a >= s.total - 0.5 ? 'Final payment' : !s.bill ? 'Advance' : 'Part payment';
+  openDlg(`<div class="dlg-in bx-money"><h2 id="dlg-title">Money received</h2><p class="sub">${esc(c.name || '')} · ${rs(s.total)}${s.got ? `, ${rs(s.got)} received` : ''} · <b>balance ${rs(left)}</b></p>
+    <label class="f" for="bx-amt">Amount</label><input type="text" id="bx-amt" inputmode="decimal" autocomplete="off" autofocus placeholder="₹">
+    <div class="bx-chips">${chips.map(([n, a]) => `<button type="button" class="pu-chip" data-amt="${a}">${n} <b>${rs(a)}</b></button>`).join('')}</div>
+    <label class="f">How</label><div class="bx-chips" id="bx-modes">${PAY_MODES.map((m, i) => `<button type="button" class="pu-chip" data-mode="${m}">${m}</button>`).join('')}</div>
+    <div class="bx-two"><div><label class="f" for="bx-date">Date</label><input type="date" id="bx-date" value="${ymd(new Date())}" max="${ymd(new Date())}"></div><div>${fld('bx-ref', 'UPI / cheque no. <small>(optional)</small>', '', 'autocomplete="off"')}</div></div>
+    <p class="bx-kind" id="bx-kind"></p><p class="bx-msg" id="bx-msg" role="alert"></p>
+    <div class="dlg-acts"><button class="btn" data-dlg="close">Cancel</button><button class="btn solid" data-dlg="ok">Save</button></div></div>`, false, async d => {
+    const a = amt(), mode = (d.querySelector('[data-mode].on') || {dataset: {}}).dataset.mode, date = d.querySelector('#bx-date').value, no = t => { d.querySelector('#bx-msg').textContent = t; return false; };
+    if (!(a > 0)) return no('Type the amount.'); if (!mode) return no('Tap how the money came.'); if (!date || date > ymd(new Date())) return no('Pick the date it came.');
+    if (a > left + 0.5 && !d._over) { d._over = true; return no(`This is ${rs(a - left)} more than the balance. Press Save again if it is right.`); }
+    try { const p = await paySave(c, {amount: a, mode, date, ref: d.querySelector('#bx-ref').value.trim(), kind: kind(a)}); toast(`${rs(p.amount)} saved: ${p.kind.toLowerCase()}`); bxDraw(); } catch (e) { return bxFail(e); }
+  });
+  dlg._over = false; const box = dlg.querySelector('.bx-money'), amt = () => p2(String(box.querySelector('#bx-amt').value).replace(/[₹,\s]/g, ''));
+  const show = () => { const a = amt(); dlg._over = false; box.querySelector('#bx-kind').innerHTML = a > 0 ? `<b>${kind(a)}</b> · balance after this ${rs(Math.max(0, left - a))}` : ''; };
+  box.addEventListener('input', show);
+  box.addEventListener('click', e => { const a = e.target.closest('[data-amt]'), m = e.target.closest('[data-mode]'); if (a) { box.querySelector('#bx-amt').value = a.dataset.amt; show(); } if (m) box.querySelectorAll('[data-mode]').forEach(b => { b.classList.toggle('on', b === m); b.setAttribute('aria-pressed', String(b === m)); }); });
+}
+async function paySave(c, p){
+  const raw = UNDO.raw(), id = bxId('p'), practice = isPractice(c), fy = fyOf(ymd(new Date())), ctr = 'rct-' + fy, nref = raw.doc('counters/' + ctr); let out;
+  await raw.runTransaction(async tx => {
+    const cd = await tx.get(raw.doc('clients/' + c.id)), nd = practice ? null : await tx.get(nref); if (!cd.exists) throw bxStop('This client was deleted.');
+    const n = practice ? null : ((nd.exists && nd.data().last) || 0) + 1, cur = cd.data();
+    out = clone(Object.assign({}, p, {cid: c.id, name: cur.name || '', ownerEmail: cur.ownerEmail || null, bill: (cur.bill || {}).id || '', n, no: practice ? '' : `R/${fy}/${n}`, ctr: practice ? '' : ctr, practice, status: 'ok', at: new Date().toISOString(), by: ME_EMAIL, who: myName()}));
+    if (!practice) tx.set(nref, {last: n, id}); tx.set(raw.doc('payments/' + id), out);
+  });
+  return out;
+}
+function askCancel(c, what, doit){
+  openDlg(`<div class="dlg-in"><h2 id="dlg-title">Cancel ${what}?</h2><p class="sub">It stays in the record, marked Cancelled. If it is already in Tally, cancel it there too.</p>
+    <label class="f" for="bx-why">Why?</label><input type="text" id="bx-why" autofocus autocomplete="off"><p class="bx-msg" id="bx-msg" role="alert"></p>
+    <div class="dlg-acts"><button class="btn" data-dlg="close">Keep it</button><button class="btn solid danger-solid" data-dlg="ok">Cancel it</button></div></div>`, false, async d => {
+    const why = d.querySelector('#bx-why').value.trim(); if (!why) { d.querySelector('#bx-msg').textContent = 'Write the reason.'; return false; }
+    try { await doit({at: new Date().toISOString(), by: ME_EMAIL, who: myName(), why}); toast('Cancelled'); bxDraw(); } catch (e) { return bxFail(e); }
+  });
+}
+const billCancel = (c, b, cancel) => UNDO.raw().runTransaction(async tx => { const raw = UNDO.raw(), cr = raw.doc('clients/' + c.id), cd = await tx.get(cr);
+  tx.update(raw.doc('bills/' + b.id), {status: 'cancelled', cancel}); if (cd.exists && (cd.data().bill || {}).id === b.id) tx.update(cr, {bill: null}); });
+
+// ---- the Accounts page: every confirmed order and where its money stands
+const bxWonList = () => CL.all.filter(c => statusOf(c) === 'won' && !hiddenC(c) && isPractice(c) === (BX.practice && isPurvi()));
+const BXF = {todo: 'Not billed', due: 'To collect', paid: 'Paid', all: 'All', old: 'Older orders'};
+const bxOld = s => !s.bill && !s.pays.some(p => p.status === 'ok') && ymd(new Date(s.won || 0)) < BILL_FROM;
+const bxIn = (k, s) => k === 'old' || bxOld(s) ? k === 'old' && bxOld(s) : k === 'todo' ? !s.bill : k === 'due' ? s.left > 0.5 : k === 'paid' ? s.total > 0 && s.left <= 0.5 : true;
+function renderAccounts(){
+  const el = $('#accounts-body'); if (!el) return;
+  const top = `<div class="pu-top"><div><h2>Accounts</h2><p>Every confirmed order: its bill, the money received and what is left to collect.</p></div>${canTally() ? '<button class="n-btn dark" data-bx="tally">↓ Download for Tally</button>' : ''}</div>`;
+  const w = bxWatch('');
+  if (BX.err === 'perm') { el.innerHTML = `<div class="pu">${top}<div class="pu-none"><b>Accounts isn't switched on yet</b>It needs its Firebase rules.</div></div>`; return; }
+  if (w.got < 3 || CL.state !== 'ready') { el.innerHTML = `<div class="pu">${top}<p class="pu-empty">${BX.err ? 'Could not load. Check the internet.' : 'Loading…'}</p></div>`; return; }
+  const L = bxWonList().map(c => bxSum(c, w)), mon = ymd(new Date()).slice(0, 7), prac = BX.practice && isPurvi(), cnt = k => L.filter(s => bxIn(k, s)).length;
+  const inMon = p2(w.payments.filter(p => p.status === 'ok' && !!p.practice === prac && String(p.date).startsWith(mon)).reduce((a, p) => a + p.amount, 0));
+  el.innerHTML = `<div class="pu bx">${top}
+    <div class="pu-kpis"><div class="pu-k y"><small>Left to collect</small><b>${rs(L.reduce((a, s) => a + (bxOld(s) ? 0 : Math.max(0, s.left)), 0))}</b></div><div class="pu-k g"><small>Received this month</small><b>${rs(inMon)}</b></div><div class="pu-k"><small>Not billed yet</small><b>${cnt('todo')} order${cnt('todo') === 1 ? '' : 's'}</b></div></div>
+    <div class="pu-bar">${Object.entries(BXF).filter(([k]) => k !== 'old' || cnt('old')).map(([k, n]) => `<button class="pu-chip${BX.f === k ? ' on' : ''}" data-bxf="${k}">${n} <b>${cnt(k)}</b></button>`).join('')}
+      ${isPurvi() ? `<label class="pu-pr"><input type="checkbox" id="bx-pr"${BX.practice ? ' checked' : ''}> My practice clients</label>` : ''}<input id="bx-q" class="pu-search" type="search" placeholder="Search name, mobile, bill no.…" value="${esc(BX.q)}" autocomplete="off"></div>
+    <div class="pu-grp" id="bx-rows"></div></div>`;
+  bxRows();
+}
+function bxRows(){
+  const box = $('#bx-rows'), w = BX.all; if (!box || !w) return; const q = BX.q.trim().toLowerCase();
+  const R = bxWonList().map(c => ({c, s: bxSum(c, w)})).filter(({c, s}) => (q || bxIn(BX.f, s)) && (!q || [nameWithProj(c), c.phone, (s.bill || {}).no, ownerName(c)].join(' ').toLowerCase().includes(q))).sort((a, b) => String(b.c.outcome.at || '').localeCompare(String(a.c.outcome.at || '')));
+  box.innerHTML = R.length ? `<div class="bx-row bx-hd"><span>Client</span><span class="r">Order</span><span class="r">Received</span><span class="r">Balance</span><span>Bill</span></div>` + R.map(({c, s}) => `<button class="bx-row" data-bx="open" data-cid="${esc(c.id)}"><span class="bx-n"><b>${esc(nameWithProj(c))}</b><small>${esc(ownerName(c) || '')} · won ${esc(agoTxt(c.outcome.at))}</small></span><span class="r">${rs(s.total)}</span><span class="r">${s.got ? rs(s.got) : '—'}</span><span class="r ${s.left > 0.5 ? 'due' : 'ok'}">${s.left > 0.5 ? rs(s.left) : 'Paid ✓'}</span><span>${s.bill ? `${esc(s.bill.no || 'Practice')}<small>${s.sends.length ? 'Sent' : 'Not sent'}</small>` : '<em>Not billed</em>'}</span></button>`).join('') : `<div class="pu-none"><b>${q ? 'Nothing matches' : 'Nothing here'}</b>${q ? 'Try another word.' : 'Confirmed orders show here by themselves.'}</div>`;
+}
+
+// ---- Tally (Purvi's login only): one XML file with the party ledgers, sales and receipts of a period
+const TL0 = {sales: 'Sales - Local', inter: 'Sales - Interstate', cgst: 'Output CGST', sgst: 'Output SGST', igst: 'Output IGST', round: 'Round Off', cash: 'Cash', bank: 'IDBI Bank'};
+const TLN = {sales: 'Sales in Rajasthan', inter: 'Sales outside Rajasthan', cgst: 'CGST', sgst: 'SGST', igst: 'IGST', round: 'Round off', cash: 'Cash', bank: 'Bank (UPI, transfer, cheque, card)'};
+function tallyXML(bills, pays, from, to, TL){
+  const X = s => String(s == null ? '' : s).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'), A = v => (+v).toFixed(2), dt = d => d.replace(/-/g, '');
+  const msg = s => `<TALLYMESSAGE xmlns:UDF="TallyUDF">${s}</TALLYMESSAGE>\n`, real = bills.filter(b => !b.practice && b.no), RP = pays.filter(p => !p.practice && p.no), inP = d => d >= from && d <= to;
+  // one ledger name per customer, always the same: the first keeps the plain name, another person with the same name gets the last 4 digits
+  const cust = new Map(), used = new Map(), info = new Map(), same = n => n.toLowerCase().replace(/\s+/g, ' ').trim();
+  const rootOf = id => { const c = CL.byId.get(id); return c && typeof famRoot === 'function' ? famRoot(c) || id : id; };
+  const who = [...real.map(b => ({at: b.at, cid: b.cid, name: b.buyer.name, b})), ...RP.map(p => ({at: p.at, cid: p.cid, name: p.name}))].sort((a, b) => a.at.localeCompare(b.at));
+  const led = (cid, name) => { const k = rootOf(cid) + '|' + same(name); if (!cust.has(k)) { const c = CL.byId.get(cid) || {}; let n = name.trim() || 'Customer', s = same(n);
+    if (used.has(s) || Object.values(TL).some(x => same(x) === s)) { n += ` (${mobile(c.phone).slice(-4) || cid.slice(-4)})`; s = same(n); while (used.has(s)) { n += ' *'; s = same(n); } } used.set(s, k); cust.set(k, n); } return cust.get(k); };
+  who.forEach(x => { const n = led(x.cid, x.name); if (x.b) info.set(n, x.b.buyer); else if (!info.has(n)) info.set(n, null); });
+  const nameOfPay = p => { const b = real.find(b => b.cid === p.cid && b.status === 'ok'); return led(p.cid, b ? b.buyer.name : p.name); };   // money and bill of one order sit in one ledger
+  const V = [], usedL = new Map(), use = (n, g, extra = '') => { if (!usedL.has(n)) usedL.set(n, [g, extra]); return n; };
+  const entry = (n, dr, amt, party, refs = '') => `<ALLLEDGERENTRIES.LIST><LEDGERNAME>${X(n)}</LEDGERNAME><ISDEEMEDPOSITIVE>${dr ? 'Yes' : 'No'}</ISDEEMEDPOSITIVE><ISPARTYLEDGER>${party ? 'Yes' : 'No'}</ISPARTYLEDGER><AMOUNT>${dr ? '-' : ''}${A(amt)}</AMOUNT>${refs}</ALLLEDGERENTRIES.LIST>`;
+  const ref = (type, n, amt, dr) => `<BILLALLOCATIONS.LIST>${n ? `<NAME>${X(n)}</NAME>` : ''}<BILLTYPE>${type}</BILLTYPE><AMOUNT>${dr ? '-' : ''}${A(amt)}</AMOUNT></BILLALLOCATIONS.LIST>`;
+  const head = (id, type, d, no, party, narr) => `<VOUCHER REMOTEID="charpai-${X(id)}" VCHTYPE="${type}" ACTION="Create" OBJVIEW="Accounting Voucher View"><DATE>${dt(d)}</DATE><EFFECTIVEDATE>${dt(d)}</EFFECTIVEDATE><VOUCHERTYPENAME>${type}</VOUCHERTYPENAME><VOUCHERNUMBER>${X(no)}</VOUCHERNUMBER><REFERENCE>${X(no)}</REFERENCE><PARTYLEDGERNAME>${X(party)}</PARTYLEDGERNAME><PERSISTEDVIEW>Accounting Voucher View</PERSISTEDVIEW><ISINVOICE>No</ISINVOICE><NARRATION>${X(narr)}</NARRATION>`;
+  let nB = 0, nP = 0, sumB = 0, sumP = 0; const cancelled = [];
+  const okPays = RP.filter(p => p.status === 'ok').sort((a, b) => a.at.localeCompare(b.at)), use4 = new Map();   // bill id → money that came before the bill (Advance), up to its total
+  for (const b of real.filter(b => b.status === 'ok')) { let left = b.total; const L = []; for (const p of okPays.filter(p => p.cid === b.cid && p.at < b.at)) { const a = p2(Math.min(left, p.amount)); if (a > 0) { L.push([p, a]); left = p2(left - a); } } use4.set(b.id, {L, left}); }
+  for (const b of real.filter(b => inP(b.date)).sort((a, b) => a.n - b.n)) {
+    if (b.status !== 'ok') { cancelled.push(b.no); continue; }
+    const n = led(b.cid, b.buyer.name), u = use4.get(b.id), t = b.tax, tax = p2(t.basic + t.cgst + t.sgst + t.igst), ro = p2(b.total - tax); usedL.set(n, ['party']);
+    const refs = u.L.map(([p, a]) => ref('Agst Ref', p.no, a, true)).join('') + (u.left > 0 ? ref('New Ref', b.no, u.left, true) : '');
+    V.push(msg(head(b.id, 'Sales', b.date, b.no, n, `Charpai Sales, quotation ${b.qno || ''} v${b.v}`) + entry(n, true, b.total, true, refs)
+      + t.rows.map(r => entry(use(b.inter ? TL.inter : TL.sales, 'Sales Accounts'), false, r.basic)).join('')
+      + (t.cgst ? entry(use(TL.cgst, 'Duties & Taxes', 'Central Tax'), false, t.cgst) + entry(use(TL.sgst, 'Duties & Taxes', 'State Tax'), false, t.sgst) : '') + (t.igst ? entry(use(TL.igst, 'Duties & Taxes', 'Integrated Tax'), false, t.igst) : '')
+      + (ro ? entry(use(TL.round, 'Indirect Expenses'), ro < 0, Math.abs(ro)) : '') + '</VOUCHER>')); nB++; sumB += b.total;
+  }
+  for (const p of RP.filter(p => inP(p.date)).sort((a, b) => a.n - b.n)) {
+    if (p.status !== 'ok') { cancelled.push(p.no); continue; }
+    const b = real.find(b => b.cid === p.cid && b.status === 'ok'), n = nameOfPay(p), before = !b || p.at < b.at; usedL.set(n, ['party']); let refs;
+    if (before) refs = ref('Advance', p.no, p.amount, false);
+    else { let left = use4.get(b.id).left; for (const o of okPays.filter(o => o.cid === p.cid && o.at >= b.at && o.at < p.at)) left = p2(left - o.amount); const a = p2(Math.max(0, Math.min(left, p.amount))), x = p2(p.amount - a); refs = (a ? ref('Agst Ref', b.no, a, false) : '') + (x ? ref('On Account', '', x, false) : ''); }
+    const cash = p.mode === 'Cash', bank = use(cash ? TL.cash : TL.bank, cash ? 'Cash-in-Hand' : 'Bank Accounts');
+    V.push(msg(head(p.id, 'Receipt', p.date, p.no, n, [p.kind, p.mode, p.ref].filter(Boolean).join(', ')) + entry(n, false, p.amount, true, refs) + entry(bank, true, p.amount) + '</VOUCHER>')); nP++; sumP += p.amount;
+  }
+  const M = [...usedL].map(([n, [g, duty]]) => { if (n === 'Cash') return ''; let s = `<LEDGER NAME="${X(n)}" ACTION="Create"><NAME.LIST><NAME>${X(n)}</NAME></NAME.LIST>`;
+    if (g === 'party') { const y = info.get(n) || {}; s += `<PARENT>Sundry Debtors</PARENT><ISBILLWISEON>Yes</ISBILLWISEON><MAILINGNAME>${X(n)}</MAILINGNAME><ADDRESS.LIST TYPE="String">${[y.addr, y.city].filter(Boolean).map(a => `<ADDRESS>${X(a)}</ADDRESS>`).join('')}</ADDRESS.LIST><LEDSTATENAME>${X(GST_STATES[y.st] || 'Rajasthan')}</LEDSTATENAME><COUNTRYNAME>India</COUNTRYNAME>${y.gstin ? `<PARTYGSTIN>${X(y.gstin)}</PARTYGSTIN>` : ''}<GSTREGISTRATIONTYPE>${y.gstin ? 'Regular' : 'Consumer'}</GSTREGISTRATIONTYPE>${y.phone ? `<LEDGERPHONE>${X(y.phone)}</LEDGERPHONE>` : ''}`; }
+    else s += `<PARENT>${X(g)}</PARENT>` + (duty ? `<TAXTYPE>GST</TAXTYPE><GSTDUTYHEAD>${duty}</GSTDUTYHEAD>` : '');
+    return msg(s + '</LEDGER>'); }).join('');
+  return {nB, nP, sumB: p2(sumB), sumP: p2(sumP), cancelled, xml: `<?xml version="1.0" encoding="UTF-8"?>\n<ENVELOPE>\n<HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER>\n<BODY><IMPORTDATA>\n<REQUESTDESC><REPORTNAME>Vouchers</REPORTNAME></REQUESTDESC>\n<REQUESTDATA>\n${M}${V.join('')}</REQUESTDATA>\n</IMPORTDATA></BODY>\n</ENVELOPE>\n`};
+}
+async function askTally(){
+  if (!canTally()) return; const w = BX.all; if (!w || w.got < 3) return;
+  let TL = Object.assign({}, TL0); try { const d = await UNDO.raw().doc('costs/tally').get(); if (d.exists) Object.assign(TL, d.data()); } catch (_) {}   // costs/ = owners only already
+  const t = new Date(), y = t.getFullYear(), m = t.getMonth(), D = (a, b, c) => ymd(new Date(a, b, c)), fy = m >= 3 ? y : y - 1;
+  const P = [['This month', D(y, m, 1), D(y, m + 1, 0)], ['Last month', D(y, m - 1, 1), D(y, m, 0)], ['This year (April to March)', D(fy, 3, 1), D(fy + 1, 2, 31)]];
+  openDlg(`<div class="dlg-in bx-tally"><h2 id="dlg-title">Download for Tally</h2><p class="sub">One file with the bills, the money received and the customers. Only your login has this.</p>
+    <div class="bx-chips">${P.map(([n, a, b], i) => `<button type="button" class="pu-chip${i ? '' : ' on'}" data-a="${a}" data-b="${b}">${n}</button>`).join('')}</div>
+    <div class="bx-two"><div><label class="f" for="bx-from">From</label><input type="date" id="bx-from" value="${P[0][1]}"></div><div><label class="f" for="bx-to">To</label><input type="date" id="bx-to" value="${P[0][2]}"></div></div>
+    <div class="bx-tot" id="bx-tsum"></div>
+    <details class="bx-more"><summary>Names used in your Tally</summary><p class="hint">These must match the ledger names in Tally letter for letter, or Tally makes new ones. Ask accounts once.</p>${Object.keys(TL0).map(k => fld('bx-tl-' + k, TLN[k], TL[k])).join('')}</details>
+    <div class="dlg-acts"><button class="btn" data-dlg="close">Cancel</button><button class="btn solid" data-dlg="ok">↓ XML file</button></div></div>`, false, async d => {
+    const r = make(); if (!r) return false; if (!r.nB && !r.nP) { toast('Nothing in these dates.'); return false; }
+    try { await UNDO.raw().doc('costs/tally').set(TL); } catch (e) { console.warn(e); }
+    return !!await saveFile(`Tally_${from()}_to_${to()}.xml`, new Blob([r.xml], {type: 'application/xml'}));
+  });
+  const box = dlg.querySelector('.bx-tally'), from = () => box.querySelector('#bx-from').value, to = () => box.querySelector('#bx-to').value;
+  const make = () => { for (const k of Object.keys(TL0)) TL[k] = box.querySelector('#bx-tl-' + k).value.trim() || TL0[k]; return from() && to() ? tallyXML(w.bills, w.payments, from(), to(), TL) : null; };
+  const show = () => { const r = make(); box.querySelector('#bx-tsum').innerHTML = r ? `<span>Bills <b>${r.nB}</b> · ${rs(r.sumB)}</span><span>Money received <b>${r.nP}</b> · ${rs(r.sumP)}</span>${r.cancelled.length ? `<span>Left out, cancelled: ${esc(r.cancelled.join(', '))}</span>` : ''}` : ''; };
+  show(); box.addEventListener('change', () => { box.querySelectorAll('[data-a]').forEach(b => b.classList.toggle('on', b.dataset.a === from() && b.dataset.b === to())); show(); });
+  box.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; box.querySelector('#bx-from').value = b.dataset.a; box.querySelector('#bx-to').value = b.dataset.b; box.querySelectorAll('[data-a]').forEach(x => x.classList.toggle('on', x === b)); show(); });
+}
+
+// ---- taps
+document.addEventListener('click', async e => {
+  const f = e.target.closest('[data-bxf]'); if (f) { BX.f = f.dataset.bxf; renderAccounts(); return; }
+  const t = e.target.closest('[data-bx]'); if (!t || t.disabled) return; const act = t.dataset.bx;
+  if (act === 'tally') return askTally();
+  const c = CL.byId.get(t.dataset.cid); if (!c) return;
+  if (act === 'open') { openDlg(`<div class="dlg-in"><h2 id="dlg-title">${esc(nameWithProj(c))}</h2><div data-bxcard="${esc(c.id)}">${bxPanel(c)}</div><div class="dlg-acts"><button class="btn" data-dlg="close">Close</button></div></div>`); return; }
+  if (act === 'make') { t.disabled = true; try { await askBill(c); } finally { t.disabled = false; } return; }
+  if (act === 'pay') return askMoney(c);
+  const s = bxSum(c, bxOf(c.id));
+  if ((act === 'wa' || act === 'pdf') && s.bill) return billSend(c, s.bill, act, t);
+  if (act === 'way' && s.bill) return askWay(c, s.bill);
+  if (act === 'unbill' && s.bill && canMoney()) return askCancel(c, s.bill.no ? 'bill ' + esc(s.bill.no) : 'this practice bill', x => billCancel(c, s.bill, x));
+  if (act === 'unpay' && canMoney()) { const p = s.pays.find(p => p.id === t.dataset.id); if (p) return askCancel(c, `${rs(p.amount)} received`, x => UNDO.raw().doc('payments/' + p.id).update({status: 'cancelled', cancel: x})); }
+});
+document.addEventListener('change', e => { if (e.target.id === 'bx-pr') { BX.practice = e.target.checked; renderAccounts(); } });
+document.addEventListener('input', e => { if (e.target.id === 'bx-q') { BX.q = e.target.value; bxRows(); } });
+// after sign-in: the tab for Purvi, her father, admins and accounts. The accounts login sees Accounts and Settings, nothing else.
+function bxStart(){
+  try { const on = canBill() && (isAccounts() || isPurvi() || (IS_ADMIN && !!BILL_SERIES)); $('#tab-a').hidden = !on;
+    if (isAccounts()) { for (const k of 'dhtp') $('#tab-' + k).hidden = true; go('accounts'); }
+    if (canBill()) setTimeout(bxMail, 8000); } catch (e) { console.error('bills', e); }
+}
+
+// ---- the few places the rest of the app asks (each one steps aside if billing is not in use or the check can't be made)
+async function bxHolds(c, o){   // true = stop: cancel the bill / the money first
+  if (!PF || !c || statusOf(c) !== 'won') return false;
+  if (c.bill && c.bill.id) { toast('This order has a bill. Cancel the bill first (accounts or Purvi).'); return true; }
+  if (o && o.s === 'won') return false;
+  if (!canBill() || (!BILL_SERIES && !isPractice(c))) return false;
+  try { const s = await bxQ('payments', c.id).get(); if (s.docs.some(d => d.data().status === 'ok')) { toast('Money is recorded on this order. Cancel it first (accounts or Purvi).'); return true; } } catch (_) {}
+  return false;
+}
+async function bxBeforeDelete(cid){
+  let L = []; try { for (const col of ['bills', 'payments', 'sends']) for (const d of (await db.collection(col).where('cid', '==', cid).get()).docs) L.push([col, d.id, d.data()]); }
+  catch (e) { if (/permission/i.test(String(e && (e.code || e.message)))) return; throw e; }   // rules not published yet: there can be no bills
+  if (L.some(([col, , d]) => col !== 'sends' && !d.practice)) throw new Error('this client has bills or money received, which must be kept');
+  if (isPurvi()) for (const [col, id] of L) await UNDO.raw().doc(col + '/' + id).delete();
+}
+async function bxReassign(cid, email){
+  try { for (const col of ['bills', 'payments', 'sends']) for (const d of (await db.collection(col).where('cid', '==', cid).get()).docs) await UNDO.raw().doc(col + '/' + d.id).update({ownerEmail: email}); }
+  catch (e) { if (!/permission/i.test(String(e && (e.code || e.message)))) throw e; }
+}
+
 // ================= हिंदी (Purvi, 21 Oct 2026): "one more toggle button for english hindi", for the sales team and the people who
 // measure, install and deliver. Spoken Hindi, common English words kept (क्लाइंट, कोटेशन, पर्दे). The quotation PDF, Settings,
 // Prices and People stay English. How: the app keeps drawing its screens in English; when हिंदी is on, a watcher swaps every text,
@@ -11682,6 +12209,8 @@ document.addEventListener('input', e => { if (e.target.id !== 'pu-q') return; PU
 // or saved is touched (names, fabrics, numbers), and switching back puts the English back. Step 1 (21 Oct): top bar, Home,
 // My Clients, client page, new enquiry, To Do, the to-do window, the page bar. Step 2 (sheets) comes later.
 const HI = {
+  // 27 Dec: bills and payments (bills.js)
+  'Accounts': 'अकाउंट्स', 'Older orders': 'पुराने ऑर्डर', 'bills, payments': 'बिल, पेमेंट', 'Bill and payment': 'बिल और पेमेंट', 'Order': 'ऑर्डर', 'Bill': 'बिल', 'Balance': 'बाकी', 'Extra received': 'ज़्यादा मिला', 'Paid ✓': 'पूरा मिला ✓', 'No bill yet': 'अभी बिल नहीं बना', 'Make bill': 'बिल बनाएँ', '+ Transport / e-way bill': '+ ट्रांसपोर्ट / ई-वे बिल', 'Change transport / e-way': 'ट्रांसपोर्ट / ई-वे बदलें', 'Transport and e-way bill': 'ट्रांसपोर्ट और ई-वे बिल', 'Vehicle no.': 'गाड़ी नंबर', 'Transport': 'ट्रांसपोर्ट', '+ Money received': '+ पैसा मिला', 'Money received': 'पैसा मिला', 'Cancel this bill': 'यह बिल कैंसल करें', 'Bills are not switched on yet. Ask Purvi.': 'बिल अभी चालू नहीं हैं। Purvi से पूछें।', 'Name on the bill': 'बिल पर नाम', 'HSN code needed': 'HSN कोड नहीं है', 'See it first': 'पहले देखें', 'Amount': 'रकम', 'How': 'कैसे मिला', 'Cash': 'कैश', 'Bank transfer': 'बैंक ट्रांसफ़र', 'Cheque': 'चेक', 'Card': 'कार्ड', '50% advance': '50% एडवांस', 'Full balance': 'पूरा बाकी', 'Full amount': 'पूरी रकम', 'Advance': 'एडवांस', 'Part payment': 'पार्ट पेमेंट', 'Final payment': 'फ़ाइनल पेमेंट', 'Left to collect': 'लेना बाकी', 'Received this month': 'इस महीने मिला', 'Not billed yet': 'बिल नहीं बना', 'Not billed': 'बिल नहीं बना', 'To collect': 'लेना है', 'Paid': 'पूरा मिला', 'Not sent': 'नहीं भेजा', 'Sent': 'भेजा', 'Every confirmed order: its bill, the money received and what is left to collect.': 'हर पक्का ऑर्डर: बिल, मिला हुआ पैसा और जो लेना बाकी है।', 'Later': 'बाद में', 'Keep it': 'रहने दें', 'Cancel it': 'कैंसल करें', 'Type the amount.': 'रकम लिखें।', 'Tap how the money came.': 'पैसा कैसे मिला, वह दबाएँ।', 'Search name, mobile, bill no.…': 'नाम, मोबाइल, बिल नंबर से ढूँढें…', 'The bill is in Downloads: drag it into the chat': 'बिल Downloads में है: उसे चैट में खींचें', 'Send on WhatsApp': 'WhatsApp पर भेजें',
   // top bar, menu, page bar
   'Charpai': 'Charpai', 'Home': 'होम', 'your day': 'आज का काम', 'the whole team': 'पूरी टीम', 'Dashboard': 'डैशबोर्ड',
   'Clients': 'क्लाइंट', 'My Clients': 'मेरे क्लाइंट', 'enquiries to won': 'इन्क्वायरी से ऑर्डर तक', 'To Do': 'काम', 'To do': 'करना है',
@@ -11951,6 +12480,7 @@ async function docsFake(op, b){
     by: me, byName: b.byName, at: new Date().toISOString(), thumb: b.thumb || '', data: b.data}; L.unshift(f); return {file: pub(f)}; }
   if (op === 'get') { const f = find(); return {mime: f.mime, name: f.name, data: f.data}; }
   if (op === 'trash' || op === 'untrash') { const f = find(); f.trashed = op === 'trash'; return {file: pub(f)}; }
+  if (op === 'billSent') { (window.__mails = window.__mails || []).push(b); return {mailed: true}; }   // 27 Dec
   if (op === 'edit') { const f = find(); if (b.caption != null) f.caption = b.caption; if (b.type != null) f.type = b.type; return {file: pub(f)}; }
   throw new Error('bad-op');
 }
@@ -12361,6 +12891,7 @@ const MI = {   // small line icons, one style
   home: '<path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/>',
   clients: '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.3.2 4 1.8 4.5 4.8"/>',
   todo: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M8.5 14.5l2.2 2.2 4.3-4.3"/>',
+  accounts: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7"/>',
   purchase: '<path d="M5 8h14l-1.2 11.5H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
   settings: '<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>',
   out: '<path d="M14 5h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h10"/>',
@@ -12374,7 +12905,7 @@ const HOME_FAB = TUI ? (() => { const b = document.createElement('button'); b.cl
   b.innerHTML = '<span aria-hidden="true">+</span>'; b.onclick = () => newEnquiry(); document.body.appendChild(b); return b; })() : null;
 // ---- the top bar: ☰ or ← · the page's title · saved / ⋯
 const MB = TUI ? (() => { const b = document.createElement('div'); b.id = 'mbar'; b.className = 'mbar'; document.querySelector('header.tape').after(b); return b; })() : null;
-const MB_TITLES = {dash: 'Charpai', todo: 'To Do', purchase: 'Purchase', settings: 'Settings', people: 'People'};
+const MB_TITLES = {dash: 'Charpai', todo: 'To Do', purchase: 'Purchase', accounts: 'Accounts', settings: 'Settings', people: 'People'};
 function mbarTitle(){
   if (!$('#cbar').hidden && shared) {   // inside a client
     if (current === 'client' && cpId === NEW) return ['New enquiry', ''];
@@ -12419,7 +12950,7 @@ if (MB) {
 
 // ---- the side drawer: the five pages, Light | Dark, English | हिंदी, who is signed in, Sign out
 let MD = null;
-const MD_ITEMS = [['tab-d', 'home'], ['tab-h', 'clients'], ['tab-t', 'todo'], ['tab-p', 'purchase'], ['tab-s', 'settings']];
+const MD_ITEMS = [['tab-d', 'home'], ['tab-h', 'clients'], ['tab-t', 'todo'], ['tab-p', 'purchase'], ['tab-a', 'accounts'], ['tab-s', 'settings']];
 function mDrawer(on){
   if (!MD) { MD = document.createElement('div'); MD.className = 'mdrawer'; MD.hidden = true; document.body.appendChild(MD);
     MD.addEventListener('click', e => {
@@ -12545,4 +13076,4 @@ if (startQ) openQLink(startQ[0], startQ[1]);
 </body>
 </html>
 
-<!-- build 20261221-131800 -->
+<!-- build 20261227-012123 -->
