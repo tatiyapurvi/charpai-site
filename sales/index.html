@@ -1125,6 +1125,18 @@ tr.dash-r:hover td{background:var(--sel)}
 .bx-hd{border-top:0;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:8px 16px;cursor:default}
 @media (max-width:700px){.bx-hd{display:none}.bx-row{grid-template-columns:1fr auto;gap:3px 12px}.bx-row>span:nth-child(3){display:none}.bx-row>span:nth-child(4){grid-column:2;grid-row:2}.bx-row>span:nth-child(2){grid-column:2;grid-row:1}.bx-row>span:nth-child(5){grid-column:1;grid-row:2;font-size:13px;padding-left:0}.bx-row>span:nth-child(5) small{display:inline;margin-left:6px}.bx-nums b{font-size:17px}.bx-nums div{padding:9px 10px}}
 @media (max-width:480px){.bx-two{grid-template-columns:1fr}}
+/* 28 Dec: ask → check → release */
+.bx-back,.bx-say{border-radius:12px;padding:12px 14px;margin:12px 0;background:var(--tape-soft);font-size:15px}.bx-say{background:color-mix(in srgb,var(--ink) 5%,transparent)}.bx-back p,.bx-say p{margin:3px 0 0;white-space:pre-line;overflow-wrap:anywhere}.bx-back small{color:var(--muted);font-size:13px}.bx-back .n-btn{margin-top:10px}
+.dlg.wide:has(.bx-rev){width:min(1120px,calc(100vw - 32px))}.bx-rev{display:grid;grid-template-columns:minmax(0,1fr) 340px;height:min(88dvh,1000px)}
+.bx-paper{overflow:auto;background:color-mix(in srgb,var(--ink) 9%,transparent);padding:18px;display:grid;gap:14px;align-content:start;justify-items:center}.bx-paper canvas{width:100%;max-width:820px;height:auto;background:#fff;box-shadow:0 1px 8px rgba(0,0,0,.16)}
+.bx-side{padding:22px 20px 0;overflow:auto;display:flex;flex-direction:column}.bx-side .bx-two{grid-template-columns:1fr}.bx-side .bx-hsn label{flex-direction:column;align-items:stretch;gap:4px}.dlg .bx-side .bx-hsn label input{width:100%!important}
+.bx-facts{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:15px}.bx-facts span{color:var(--muted)}.bx-facts b{text-align:right;font-weight:600;overflow-wrap:anywhere}
+.bx-go{display:grid;gap:8px;margin-top:auto;padding:14px 0 16px;position:sticky;bottom:0;background:var(--paper)}.bx-go .btn{display:flex;align-items:center;gap:8px;justify-content:center;width:100%;min-height:46px}.bx-go .quiet{border-color:transparent;background:none}
+.bx-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}.bx-cd{display:grid;gap:3px;justify-items:start;text-align:left;background:var(--paper);color:var(--ink);border:1px solid var(--line2);border-radius:16px;padding:18px;font:15px var(--body);cursor:pointer;min-width:0}.bx-cd:hover{border-color:var(--line)}
+.bx-cn{font-size:17px;font-weight:600;overflow-wrap:anywhere}.bx-cd small{color:var(--muted);font-size:13.5px}.bx-cd strong{font-size:22px;font-weight:600;margin-top:8px;font-variant-numeric:tabular-nums}.bx-cd em{font-style:normal;font-size:14px;margin-top:4px;overflow-wrap:anywhere}.bx-cd .n-btn{margin-top:14px}
+.bx-cnt{font-style:normal;display:inline-block;min-width:20px;margin-left:7px;padding:1px 6px;border-radius:10px;background:var(--tape,#E87A1D);color:#1b1b1b;font-size:12px;line-height:18px;text-align:center}.bx-cnt[hidden]{display:none}
+[data-bxstrip]:not(:empty){max-width:1400px;margin:0 auto 12px;padding:12px 16px 0;display:grid;gap:8px}.bx-st{display:flex;align-items:center;gap:4px 12px;width:100%;text-align:left;border:0;border-radius:12px;padding:12px 16px;background:var(--tape-soft);color:var(--ink);font:15px var(--body);cursor:pointer}.bx-st.ok{background:var(--good-soft)}.bx-st b{font-weight:600;white-space:nowrap}.bx-st span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bx-st i{font-style:normal;font-weight:600}
+@media (max-width:820px){.bx-rev{display:block;height:auto;max-height:92dvh;overflow:auto}.bx-paper{overflow:visible;padding:10px}.bx-side{overflow:visible;padding:16px}.bx-go{position:sticky;bottom:0;background:var(--paper);padding:10px 0 12px;grid-template-columns:1fr 1fr}.bx-go .solid{grid-column:1/-1}.bx-st{flex-wrap:wrap}.bx-st span{flex-basis:100%;order:3;white-space:normal}.bx-st b{flex:1}}
 /* ---- Purchase (29 Oct, purchase.js): option A of the mock. One list grouped by client / company / product, a circle to tick. */
 .pu{--soft:color-mix(in srgb,var(--ink) 5%,transparent);--soft2:color-mix(in srgb,var(--ink) 9%,transparent);max-width:1180px;margin:0 auto;font-family:var(--body)}
 .pu-top{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
@@ -2398,12 +2410,12 @@ body.tui #v-quote #q-left:not(.q-open) #qm-det{border-radius:16px}
     <span class="hint" id="subnote"></span>
   </div>
   <section id="v-clients" hidden>
-    <div id="cl-body"></div>
+    <div data-bxstrip></div><div id="cl-body"></div>
   </section>
   <section id="v-client" hidden>
     <div id="cp-body"></div>
   </section>
-  <section id="v-dash" hidden><div id="dash-body"></div></section>
+  <section id="v-dash" hidden><div data-bxstrip></div><div id="dash-body"></div></section>
   <section id="v-people" hidden><div id="people-body"></div></section>
   <section id="v-todo" hidden><div id="todo-body"></div></section>
   <section id="v-settings" hidden><div id="settings-body"></div></section>
@@ -5725,9 +5737,9 @@ function lineHTML(l, n, showC, ro, vis = QALL, off = () => false, tail = '', dim
   const rate = l.mrp == null ? ro || l.added ? '—' : fixBtn(l) : inr(l.mrp), mn = l.man || [];
   const red = c => l.added || mn.includes(c) || (c === 'amt' && (mn.includes('qty') || mn.includes('mrp')));   // typed by hand (22 Oct)
   const inp = (c, v, num) => `<input class="qin${red(c) ? ' man' : ''}" data-qm="${c}" data-k="${esc(l.okey || '')}" value="${esc(v == null ? '' : String(v))}"${num ? ' inputmode="decimal"' : ''} aria-label="${QCOL_NAME[c]}" placeholder="${c === 'mrp' ? '₹' : ''}">`;
-  const C = typing && l.okey ? {area: ['', inp('area', l.area)], product: ['', inp('product', l.product)], what: ['', inp('what', l.what)], hsn: ['c', inp('hsn', l.hsn)], qty: ['r', inp('qty', l.qty == null ? '' : r2(l.qty), 1)],
+  const C = typing && l.okey ? {area: ['', inp('area', l.area)], product: ['', inp('product', l.product)], what: ['', inp('what', l.what)], hsn: ['c', inp('hsn', hsnShow(l) || (/^9404$/.test(l.hsn) ? '' : l.hsn))], qty: ['r', inp('qty', l.qty == null ? '' : r2(l.qty), 1)],
       unit: ['c', inp('unit', l.unit)], mrp: ['r', inp('mrp', l.mrp, 1)], amt: ['r', inp('amt', l.amt, 1)]}
-    : {area: ['', esc(l.area || '')], product: ['', esc(l.product)], what: ['', esc(l.what)], hsn: ['c', esc(l.hsn || '')], qty: ['r', l.qty == null ? '' : cpF(r2(l.qty))],
+    : {area: ['', esc(l.area || '')], product: ['', esc(l.product)], what: ['', esc(l.what)], hsn: ['c', esc(hsnShow(l))], qty: ['r', l.qty == null ? '' : cpF(r2(l.qty))],
     unit: ['c', esc(l.unit)], mrp: ['r', rate], amt: ['r', `<b>${l.amt == null ? '—' : inr(l.amt)}</b>`]};
   return `<tr${dim ? ' data-off' : ''}><td class="c">${n}</td>${vis.map(c => { const cl = [C[c][0], !typing && red(c) ? 'man' : ''].filter(Boolean).join(' '); return `<td${cl ? ` class="${cl}"` : ''}${off(c) ? ' data-off' : ''}>${C[c][1]}</td>`; }).join('')}
     ${showC ? `<td class="r cost">${l.camt == null ? '—' : inr(l.camt)}</td>` : ''}${tail}</tr>`;
@@ -5881,7 +5893,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => { const x = e.target.closest('input[data-qh]'); if (x) qToggle(x.dataset.qh, x.dataset.k); });
 // typed on View quotation (22 Oct)
-document.addEventListener('change', e => { const x = e.target.closest('input[data-qm]'); if (!x) return; qmSet(x.dataset.k, x.dataset.qm, x.value); reTyped(renderPaper); });
+document.addEventListener('change', e => { const x = e.target.closest('input[data-qm]'); if (!x) return; if (x.dataset.qm === 'hsn' && x.value.trim() && !hsnOk(x.value)) { toast(HSN_SAY); reTyped(renderPaper); return; } qmSet(x.dataset.k, x.dataset.qm, x.value); reTyped(renderPaper); });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches && e.target.matches('input.qin, input.ms-in')) e.target.blur(); });
 document.addEventListener('click', e => {
   if (e.target.closest('[data-qmanual]')) { qEdit = true; renderPaper(); const f = document.querySelector('.qadd-all'); if (f) f.scrollIntoView({block: 'center'}); return; }   // 6 Nov: Create quotation manually
@@ -6005,7 +6017,7 @@ async function quoteXLSX(){
     v.alignment = {horizontal: 'right', vertical: 'middle'}; for (let i = 1; i <= NC; i++) { ws.getCell(r, i).border = box; if (o.fill) ws.getCell(r, i).fill = fill(o.fill); } ws.getRow(r).height = 16; };
   let n = 0;
   const line = l => { r++; n++;
-    const XV = {area: l.area || '', product: l.product, what: l.what, hsn: l.hsn || '', qty: r2(l.qty), unit: l.unit, mrp: l.mrp == null ? '—' : l.mrp, amt: l.amt == null ? '—' : l.amt};
+    const XV = {area: l.area || '', product: l.product, what: l.what, hsn: hsnShow(l), qty: r2(l.qty), unit: l.unit, mrp: l.mrp == null ? '—' : l.mrp, amt: l.amt == null ? '—' : l.amt};
     const keys = ['no', ...cols], vals = [n, ...cols.map(c => XV[c])];
     vals.forEach((v, i) => { const k = keys[i], c = ws.getCell(r, i + 1); c.value = v; c.border = box; c.font = {name: 'Arial', size: 9, bold: k === 'amt'};
       c.alignment = {vertical: 'middle', wrapText: true, horizontal: ['no', 'hsn', 'unit'].includes(k) ? 'center' : ['qty', 'mrp', 'amt'].includes(k) ? 'right' : 'left'};
@@ -6168,7 +6180,7 @@ function quotePDF(v, d = {q: state.quote, house: state.house, t: quoteTotals()})
     two(`Email Id : ${q.email || ''}`, `Accounts : ${q.accounts || ''}`), ...(gstTxt(q) ? [two(`GST No. : ${gstTxt(q)}`, '')] : [])]}));   // Ref. is internal: never on the customer's copy
   // only the columns the client gets (Edit quotation); with Amount hidden there are no totals and no amount in words
   const body = [], cols = t.cols || QALL, NC = 1 + cols.length, amt = cols.includes('amt'); let n = 0;
-  const V = {area: l => (l.area || '').toUpperCase(), product: l => l.product.toUpperCase(), what: l => l.what.toUpperCase(), hsn: l => l.hsn || '', qty: l => cpF(r2(l.qty)), unit: l => l.unit,
+  const V = {area: l => (l.area || '').toUpperCase(), product: l => l.product.toUpperCase(), what: l => l.what.toUpperCase(), hsn: l => hsnShow(l), qty: l => cpF(r2(l.qty)), unit: l => l.unit,
     mrp: l => l.mrp == null ? '—' : inr(l.mrp), amt: l => l.amt == null ? '—' : inr(l.amt)};
   const row = l => body.push([++n, ...cols.map(c => V[c](l))]);
   const tot = (a, b) => [{content: a, colSpan: NC - 1, styles: {halign: 'right', fontStyle: 'bold'}}, {content: b, styles: {halign: 'right', fontStyle: 'bold'}}];
@@ -6247,7 +6259,7 @@ function swMarginSec(){
 }
 function hsnSec(list){
   const H = prices.hsn || {};
-  return `<div class="sec" id="sec-hsn"><div class="sec-h"><h2>HSN codes</h2><p>Printed in the HSN column of the quotation. Supplier fabrics carry their own HSN from the price lists.</p></div>
+  return `<div class="sec" id="sec-hsn"><div class="sec-h"><h2>HSN codes</h2><p>Printed in the HSN column of the quotation and the bill: 8 digits, or 6 for a service code starting with 99. Supplier fabrics carry their own HSN from the price lists.</p></div>
     <div class="q-scroll"><table class="pr"><thead><tr><th>For</th><th>HSN / SAC</th></tr></thead><tbody>${list.map(([k, n]) => `<tr><td class="st"><b>${n}</b></td><td><input data-p="hsn" data-k="${k}" value="${esc(H[k] || '')}" placeholder="not set" style="max-width:160px"${canEditPrices ? '' : ' disabled'}></td></tr>`).join('')}</tbody></table></div></div>`;
 }
 
@@ -6378,6 +6390,7 @@ function priceInput(e){
   const t = e.target;
   if (t.id === 'p-search') { pFilter = t.value; const pos = t.selectionStart; renderPrices(); const s = $('#p-search'); s.focus(); try { s.setSelectionRange(pos, pos); } catch(_){} return; }
   if (t.dataset.p === 'gst' && !prices.gst) prices.gst = Object.assign({}, GST_DEF);
+  if (t.dataset.p === 'hsn' && t.value.trim() && !hsnOk(t.value)) { toast(HSN_SAY); t.value = (prices.hsn || {})[t.dataset.k] || ''; return; }   // 28 Dec: 8 digits everywhere
   if (t.dataset.p === 'hsn') { prices.hsn = Object.assign({}, prices.hsn || {}, {[t.dataset.k]: t.value.trim()}); priceChanged(); return; }
   if (t.dataset.p === 'remotes') { prices.remotes = Object.assign(remoteDefault(), prices.remotes || {}); if (!costs.remotes) costs.remotes = {}; }
   if (t.dataset.p === 'motors') { prices.motors = Object.assign(motorDefault(), prices.motors || {}); if (!costs.motors) costs.motors = {}; }
@@ -6695,7 +6708,7 @@ function watchClients(){
     if (typeof PU !== 'undefined' && PU.docs) puSync();   // a client just marked Won gets its purchase list
     // 29 Oct: not while someone types in the discount boxes (every save updates the client and redrew them under the cursor)
     if (current === 'quote' && !(document.activeElement && document.activeElement.closest && document.activeElement.closest('#q-sum') && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName))) renderQuoteSum();
-    syncExec(); renderCbar();
+    syncExec(); renderCbar(); if (typeof bxNotice === 'function') bxNotice();   // 28 Dec: bills asked for, sent back, released
   }, () => { CL.state = 'error'; if (current === 'clients') renderClients(); });
   syncOpenDraft();
 }
@@ -8980,7 +8993,7 @@ function boardCard(c, admin, showWhy = true){
   const s = statusOf(c), nx = openTodos(c.id)[0], city = cityOf(c), amt = amountOf(c);
   return `<div class="kc${changeAsked(c) ? ' asked' : ''}${s === 'lost' ? ' lost' : ''}" data-cid="${esc(c.id)}" role="button" tabindex="0"${s === 'quoted' ? ' draggable="true"' : ''}>
     <div class="kc-top"><b class="kc-name">${esc(c.name || mobile(c.phone) || 'No name yet')}</b>${c.stars ? starsHTML(c.stars) : ''}</div>${projOf(c) ? `<div class="kc-proj">${PJ_ICON}${esc(projOf(c))}</div>` : ''}
-    ${changeAsked(c) ? '<span class="kc-tag">Changes asked</span>' : ''}${wonChanged(c) ? `<span class="kc-tag" title="The sheet now: ${rs(c.total || 0)}">${wonChangedAfter(c) ? 'Changed after Won' : 'Changed after sending'}</span>` : ''}
+    ${changeAsked(c) ? '<span class="kc-tag">Changes asked</span>' : ''}${wonChanged(c) ? `<span class="kc-tag" title="The sheet now: ${rs(c.total || 0)}">${wonChangedAfter(c) ? 'Changed after Won' : 'Changed after sending'}</span>` : ''}${s === 'won' && canBill() && /^(back|stale)$/.test(bxStage(c)) ? `<span class="kc-tag" title="${esc((c.billAsk || {}).why || 'Send it to accounts again')}">Bill sent back</span>` : ''}
     <div class="kc-sub">${[city, c.phone && c.name ? c.phone : ''].filter(Boolean).map(esc).join(' · ') || '&nbsp;'}</div>
     ${interestTxt(c) ? `<div class="kc-int">${esc(interestTxt(c))}</div>` : ''}
     ${(d => d ? `<div class="kc-add" title="${esc(whenTxt(d.iso))}">${esc(d.txt)}</div>` : '')(cardDate(c, s))}
@@ -11725,10 +11738,12 @@ const HOME_STATE = '08';
 const PAY_MODES = ['Cash', 'UPI', 'Bank transfer', 'Cheque', 'Card'];
 
 // ---- who may do what (firestore.rules says the same)
+// 28 Dec (Purvi): "nobody can directly download a bill from anywhere or even view it". The salesperson asks (clients.billAsk), accounts or
+// Purvi look at the bill the app made, then Release it or send it back with a reason. A bill exists only once it is released.
 const isPurvi = () => !!PF && ME_EMAIL === OWNER_EMAIL;
 const isAccounts = () => !!PF && !IS_ADMIN && !meTrial() && String(PF.job || '').trim().toLowerCase() === 'accounts';
-const canBill = () => canPurchase();
-const canMoney = () => isPurvi() || isAccounts();
+const canBill = () => canPurchase();   // sees the bill card, may ask for a bill
+const canMoney = () => isPurvi() || isAccounts();   // accounts' work: release, send back, cancel, e-invoice, e-way, money received
 const canTally = () => isPurvi();
 
 // ---- the sums. Prices include GST. Each line = its quotation amount less its share of the discounts; per GST rate:
@@ -11755,6 +11770,14 @@ function billTax(lines, inter){
   const sum = k => p2(rows.reduce((a, x) => a + x[k], 0));
   return {rows, basic: sum('basic'), cgst: sum('cgst'), sgst: sum('sgst'), igst: sum('igst')};
 }
+// the summary under the bill (Purvi, 28 Dec, from bills TIS/26-27/163 and 263): one row for each HSN code and GST %, adding up to the bill's own
+// tax totals exactly (a paisa left over goes on the biggest row). Worked out from the lines, so bills made before this print it too.
+function hsnRows(b){
+  const out = []; for (const t of b.tax.rows) { const by = new Map(); for (const l of b.lines) if (l.gst === t.r) by.set(l.hsn || '', (by.get(l.hsn || '') || 0) + l.amt);
+    const G = [...by].sort((a, x) => a[0].localeCompare(x[0])).map(([h, g]) => { const basic = p2(g / (1 + t.r / 100)), half = p2(basic * t.r / 200); return {h, r: t.r, basic, cgst: b.inter ? 0 : half, sgst: b.inter ? 0 : half, igst: b.inter ? p2(basic * t.r / 100) : 0}; });
+    if (G.length) { const big = G.reduce((a, x) => x.basic > a.basic ? x : a); for (const k of ['basic', 'cgst', 'sgst', 'igst']) big[k] = p2(big[k] + t[k] - G.reduce((a, x) => a + x[k], 0)); } out.push(...G); }
+  return out;
+}
 const billWords = n => words(n).toLowerCase().replace(/\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety) (one|two|three|four|five|six|seven|eight|nine)\b/g, '$1-$2').replace(/(^|[\s-])([a-z])/g, (m, a, b) => a + b.toUpperCase()) + ' Only';
 const fyOf = d => { const y = +d.slice(0, 4), s = +d.slice(5, 7) >= 4 ? y : y - 1; return String(s).slice(2) + '-' + String(s + 1).slice(2); };
 const dmyy = d => String(d || '').split('-').reverse().join('/');
@@ -11770,6 +11793,11 @@ function gstinOk(g){   // the 15th character is a check letter, so a typing slip
 // Marvel RRP 2026 p2 print the same codes; real wood is the 5% GST one (and bamboo), faux / PS wood the 18% one; wood at 18% that doesn't say PS or faux is asked. Mattress, pillow, protector:
 // Charpai's own printed bill TIS/25-26/433. Nothing is guessed: what no list names is asked once, then remembered on the device.
 const BXH = 'charpai-hsn-typed', bxTyped = () => { try { return JSON.parse(localStorage.getItem(BXH) || '{}'); } catch (_) { return {}; } };
+// 28 Dec (Purvi): "8 digit hsn codes are compulsory everywhere". Goods: exactly 8. Services (99…: stitching, installation) have 6-digit
+// codes in GST; an 8-digit one does not exist.
+const hsnOk = h => /^(?!99)\d{8}$|^99\d{4}$/.test(String(h || '').trim()), HSN_SAY = 'An HSN code has 8 digits. Only a service code, which starts with 99, has 6.';
+const hsnShow = l => { const own = String(l.hsn || '').trim(); if (hsnOk(own)) return own; const h = String(l.product || '').toLowerCase();   // what the quotation prints: the full code or nothing
+  try { return hsnFor(/\bfabric\b/.test(h) ? 'fabric' : /mattress|pillow|protector/.test(h) ? 'mattress' : /\bblind/.test(h) ? 'blinds' : '', l); } catch (_) { return ''; } };
 const bxKey = l => l.name.toLowerCase().replace(/\s+/g, ' ').trim();
 let bxColl = null;   // collection name → its one HSN code (two codes in one collection = not used)
 function hsnOfFabric(what){
@@ -11777,11 +11805,12 @@ function hsnOfFabric(what){
   let w = String(what || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().replace(/^(dd|ss|ap|sarom|f f|ff) /, '').split(' ');
   for (; w.length; w.pop()) { const h = bxColl.m.get(w.join(' ')); if (h) return h; } return '';
 }
-function hsnFor(k, l){
+function hsnFor(k, l){ const h = hsnGuess(k, l); return hsnOk(h) ? h : ''; }
+function hsnGuess(k, l){
   const p = `${l.product || ''} ${l.what || ''}`.toLowerCase(), head = String(l.product || '').toLowerCase(), own = String(l.hsn || '').trim(), H = prices.hsn || {};
   if (k === 'blinds' || k === 'hw') { if (/\bremote\b/.test(head)) return '85269200'; if (/\bmotor\b/.test(head)) return '85014090'; }
-  if (k === 'mattress' && own.length <= 4) return /protector/.test(p) ? '63041910' : /pillow/.test(p) ? '94049099' : /mattress/.test(head) ? '94042190' : own;
-  if (own) return own;
+  if (k === 'mattress' && !hsnOk(own)) return /protector/.test(p) ? '63041910' : /pillow/.test(p) ? '94049099' : /mattress/.test(head) ? '94042190' : own;
+  if (hsnOk(own)) return own;
   if (/^(installation|fitting|making charges?|stitching)$/.test(head.trim())) return String(H.install || H.stitching || '').trim();
   if (k === 'blinds') return !/\bblind/.test(head) ? '' : /wood/.test(head) ? (/faux|\bps\b|\d+ps\b/.test(p) ? '39253000' : /bamboo/.test(p) || +l.gst === 5 ? '44219990' : '') : '63039990';
   if (k === 'fabric' || (k === 'uph' && /fabric/.test(head))) return hsnOfFabric(l.what);
@@ -11800,7 +11829,7 @@ function billPDF(b){
   const mid = i => (CX[i] + CX[i + 1]) / 2, B = b.buyer || {};
   const addr = fit(B.addr || '', 205, 8).slice(0, 4), EH = b.einv ? 52 : 0, TOP = 86 + EH, yA = TOP + 17 + 17;             // where the address starts; EH = a taller header for the e-invoice QR (Purvi, 27 Dec: top right, under ORIGINAL)
   const yM = yA + Math.max(35, addr.length * 10 + 7), yTab = yM + 34, yRow = yTab + 17;
-  const FOOT = 230, yEnd = Y1 - FOOT;                                                           // the words line starts here on the last page
+  const HR = hsnRows(b), HX = Math.min(330, Math.max(0, HR.length * 11.5 - 46)), FOOT = 230 + HX, yEnd = Y1 - FOOT;                                                           // the words line starts here on the last page
   // every line's height first, then the pages
   const rows = b.lines.map((l, i) => { const L = fit((l.name + (l.area && l.area !== '—' ? ' (' + l.area + ')' : '')).toUpperCase(), 241, 8); return {l, i, L, h: 24 + L.length * 9.6}; });
   const pages = [[]]; let y = yRow;
@@ -11841,24 +11870,36 @@ function billPDF(b){
     // words, total, tax table, bank, terms, signature
     H(yEnd); T('In Words :', 18, yEnd + 12, 7.8, true); fit(billWords(b.total), 265, 7.8, true).slice(0, 2).forEach((s, i) => T(s, 66, yEnd + 12 + i * 8.5 - (i ? 0 : 0), 7.8, true));
     T(m2(b.lines.reduce((a, x) => a + x.qty, 0)), mid(3), yEnd + 12, 8, true, 'center'); V(CX[5], yEnd, yEnd + 21); T((+b.total).toLocaleString('en-IN', {minimumFractionDigits: 2}), X1 - 3, yEnd + 13, 9.5, true, 'right'); H(yEnd + 21);
-    const yT = yEnd + 21, yB = yT + 84, tc = [21, 41, 73, 125, 145, 192, 212, 260, 281, 329], R = b.tax.rows; V(344, yT, yB);
-    doc.setFillColor(...BILL_BLUE); doc.rect(21, yT + 6, 308, 13, 'FD');
-    T('S.No.', 31, yT + 15, 6.6, true, 'center'); T('GST%', 57, yT + 15, 6.8, true, 'center'); T('Basic', 99, yT + 15, 6.8, true, 'center'); T('CGST', 158, yT + 15, 6.8, true, 'center'); T('SGST', 226, yT + 15, 6.8, true, 'center'); T('IGST', 295, yT + 15, 6.8, true, 'center');
-    const rh = Math.min(11.5, 46 / Math.max(1, R.length)); let yt = yT + 19;
-    R.forEach((r, i) => { const yb = yt + rh - 3, n = (v, x) => T(m2(v), x, yb, 7, false, 'right'), pc = b.inter ? 0 : r.r / 2; T(i + 1, 31, yb, 7, false, 'center'); T(m2(r.r), 57, yb, 7, false, 'center'); n(r.basic, 123);
-      T(cpF(pc), 135, yb, 7, false, 'center'); n(r.cgst, 190); T(cpF(pc), 202, yb, 7, false, 'center'); n(r.sgst, 258); T(m2(b.inter ? r.r : 0), 270.5, yb, 6.6, false, 'center'); n(r.igst, 327); yt += rh; doc.line(21, yt, 329, yt); });
-    for (const x of tc.slice(1, 9)) doc.line(x, yT + 19, x, yt); for (const x of [41, 73, 125, 192, 260]) doc.line(x, yT + 6, x, yT + 19);
-    doc.rect(21, yT + 6, 308, yt + 13 - yT - 6); T('Total', 47, yt + 9, 7, true, 'center'); [[b.tax.basic, 123], [b.tax.cgst, 190], [b.tax.sgst, 258], [b.tax.igst, 327]].forEach(([v, x]) => T(m2(v), x, yt + 9, 7, true, 'right'));
+    const yT = yEnd + 21, yB = yT + 84 + HX, tc = [21, 40, 61, 104, 155, 169, 210, 224, 265, 285, 329], mc = i => (tc[i] + tc[i + 1]) / 2; V(344, yT, yB);
+    doc.setFillColor(...BILL_BLUE); doc.rect(21, yT + 6, 308, 13, 'FD'); const hd = (t, x) => T(t, x, yT + 15, 6.6, true, 'center');
+    hd('S.No.', mc(0)); hd('GST%', mc(1)); hd('HSN', mc(2)); hd('Taxable', mc(3)); hd('CGST', (tc[4] + tc[6]) / 2); hd('SGST', (tc[6] + tc[8]) / 2); hd('IGST', (tc[8] + tc[10]) / 2);
+    const rh = Math.min(11.5, (46 + HX) / Math.max(1, HR.length)), fs = Math.min(6.8, rh - 1); let yt = yT + 19;
+    HR.forEach((r, i) => { const yb = yt + rh / 2 + fs * .35, n = (v, j) => T(m2(v), tc[j + 1] - 2, yb, fs, false, 'right'), m = (t, j) => T(t, mc(j), yb, fs, false, 'center'), pc = b.inter ? '0' : cpF(r.r / 2);
+      m(i + 1, 0); m(cpF(r.r), 1); m(r.h, 2); n(r.basic, 3); m(pc, 4); n(r.cgst, 5); m(pc, 6); n(r.sgst, 7); m(b.inter ? cpF(r.r) : '0.00', 8); n(r.igst, 9); yt += rh; doc.line(21, yt, 329, yt); });
+    for (const x of tc.slice(1, 10)) doc.line(x, yT + 19, x, yt); for (const x of [40, 61, 104, 155, 210, 265]) doc.line(x, yT + 6, x, yT + 19);
+    doc.rect(21, yT + 6, 308, yt + 13 - yT - 6); T('Total :', 46, yt + 9, 7, true, 'center'); [[b.tax.basic, 155], [b.tax.cgst, 210], [b.tax.sgst, 265], [b.tax.igst, 329]].forEach(([v, x]) => T(m2(v), x - 2, yt + 9, 6.8, true, 'right'));
     T("Company's Bank Details :", 462, yT + 13, 8.6, true, 'center'); billBank().forEach(([a, v], i) => { T(a, 422, yT + 27 + i * 12, 7.6, true, 'right'); T(v, 508, yT + 27 + i * 12, 7.6, false, 'center'); }); H(yB);
     T('TERMS & CONDITION', 18, yB + 12, 8.4, true); BILL_TNC.forEach((s, i) => T(`${i + 1}.  ${s}`, 19, yB + 23 + i * 9, 6.6));
     T('For: TATIYA INDUSTRIES', X1 - 8, yB + 14, 8.4, true, 'right'); T('Authorized Signatory', X1 - 8, Y1 - 9, 8, true, 'right');
   });
-  const mark = b.practice ? 'PRACTICE' : b.status === 'cancelled' ? 'CANCELLED' : '';
-  if (mark) for (let i = 1; i <= doc.getNumberOfPages(); i++) { doc.setPage(i); doc.setTextColor(226, 180, 170); font(64, true); doc.text(mark, 300, 480, {align: 'center', angle: 32}); }
+  const mark = b.preview ? 'NOT RELEASED' : b.practice ? 'PRACTICE' : b.status === 'cancelled' ? 'CANCELLED' : '';
+  if (mark) for (let i = 1; i <= doc.getNumberOfPages(); i++) { doc.setPage(i); if (b.preview) doc.setGState(new doc.GState({opacity: .3})); doc.setTextColor(226, 180, 170); font(64, true); doc.text(mark, 300, 480, {align: 'center', angle: 32}); if (b.preview) doc.setGState(new doc.GState({opacity: 1})); }
   return doc.output('blob');
 }
 const billFile = b => [b.practice ? 'PRACTICE' : String(b.no).replace(/\//g, '-'), String((b.buyer || {}).name || '').replace(/[\\/:*?"<>|,.;]+/g, ' ').trim().split(/\s+/).join('_')].join('_') + '.pdf';
 const bxPdf = async b => { await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'); await einvQrLib(b); return billPDF(b); };
+
+// the bill on the screen, drawn as pictures (works on phones too, where a PDF can't sit inside a page)
+const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+async function bxPaper(box, b){
+  const run = box._run = {}; box.innerHTML = '<p class="hint">Making the bill…</p>';
+  try { const blob = await bxPdf(b); await loadScript(PDFJS + 'pdf.min.js'); pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js';
+    const pdf = await pdfjsLib.getDocument({data: await blob.arrayBuffer()}).promise, out = [];
+    for (let i = 1; i <= pdf.numPages; i++) { const pg = await pdf.getPage(i), v = pg.getViewport({scale: 2}), cv = document.createElement('canvas'); cv.width = v.width; cv.height = v.height; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', `Bill, page ${i} of ${pdf.numPages}`);
+      await pg.render({canvasContext: cv.getContext('2d'), viewport: v}).promise; out.push(cv); }
+    if (box._run === run) box.replaceChildren(...out); return true;
+  } catch (e) { console.warn('bill view', e); if (box._run === run) box.innerHTML = '<p class="hint">Could not show the bill. Check the internet and open it again.</p>'; return false; }
+}
 
 // ---- bills, payments and sends on screen: one client's (client page) or everyone's (Accounts page)
 const BX = {all: null, one: null, err: '', f: 'todo', q: '', practice: false};
@@ -11878,10 +11919,15 @@ function bxDraw(){ clearTimeout(bxT); bxT = setTimeout(() => { try {
   document.querySelectorAll('[data-bxcard]').forEach(el => { const c = CL.byId.get(el.dataset.bxcard); if (c) el.innerHTML = bxPanel(c); });
 } catch (e) { console.error('bills', e); } }, 30); }
 const bxOf = cid => BX.all && BX.all.got === 3 ? BX.all : bxWatch(cid);
+// where the bill of an order stands: none → asked → billed, or back (accounts sent it back) / stale (another quotation was picked after asking)
+function bxStage(c, bill){
+  if (bill || (c.bill && c.bill.id)) return 'billed'; const a = c.billAsk, n = (c.outcome || {}).n; if (!a) return 'none';
+  return a.s === 'back' ? 'back' : a.s === 'asked' ? (a.n === n ? 'asked' : 'stale') : 'none';
+}
 function bxSum(c, w){   // the money on one order
   const B = w.bills.filter(b => b.cid === c.id), bill = B.find(b => b.status === 'ok'), pays = w.payments.filter(p => p.cid === c.id).sort((a, b) => String(a.at).localeCompare(String(b.at)));
   const got = p2(pays.filter(p => p.status === 'ok').reduce((a, p) => a + p.amount, 0)), total = bill ? bill.total : Math.round((c.outcome || {}).total || 0);
-  return {won: (c.outcome || {}).at || '', bill, old: B.filter(b => b.status !== 'ok'), pays, got, total, left: p2(total - got), sends: bill ? w.sends.filter(s => s.bill === bill.id).sort((a, b) => String(b.at).localeCompare(String(a.at))) : []};
+  return {stage: bxStage(c, bill), ask: c.billAsk || null, won: (c.outcome || {}).at || '', bill, old: B.filter(b => b.status !== 'ok'), pays, got, total, left: p2(total - got), sends: bill ? w.sends.filter(s => s.bill === bill.id).sort((a, b) => String(b.at).localeCompare(String(a.at))) : []};
 }
 // ---- the card on a Won client's page. A mistake here never stops the page from drawing.
 function bxCard(c){
@@ -11894,80 +11940,135 @@ function bxPanel(c){
   if (BX.err === 'perm') return '<h2 class="n-h2">Bill and payment</h2><p class="hint">Bills are not switched on yet. Ask Purvi.</p>';
   if (w.got < 3) return `<h2 class="n-h2">Bill and payment</h2><p class="hint">${BX.err ? 'Could not load. Check the internet.' : 'Loading…'}</p>`;
   const s = bxSum(c, w), b = s.bill, full = s.total > 0 && s.left <= 0.5, sent = s.sends[0];
+  const acc = canMoney(), a = s.ask || {}, who = ownerName(c) || 'the salesperson', say = (t, sub, btn = '') => `<div><b>${t}</b><small>${sub}</small></div>${btn ? `<span>${btn}</span>` : ''}`;
+  const v = `quotation v${c.outcome.n}`, bill = b ? say(esc(b.no || 'Practice bill'), `Released ${esc(dmyy(b.date))}, by ${esc(b.who || '')} · ${needsEinv(b) ? (acc ? 'Can be sent after the e-invoice' : 'Accounts is making the e-invoice') : (b.einv ? 'E-invoice done · ' : '') + (sent ? `${sent.via === 'wa' ? 'Sent on WhatsApp' : 'Downloaded'} ${esc(agoTxt(sent.at))}` : 'Not sent yet')}`,
+        needsEinv(b) ? (acc ? bxBtn('see', c, 'View bill') + bxBtn('einv', c, 'Make e-invoice', 'dark') : '') : bxBtn('see', c, 'View bill') + bxBtn('wa', c, WA_ICON + ' Send on WhatsApp', 'dark'))
+    : s.stage === 'asked' ? say(acc ? 'Bill to check' : 'With accounts', `Sent by ${esc(a.who || '')} ${esc(agoTxt(a.at))}, from ${v}`, (a.by === ME_EMAIL || !acc ? bxBtn('unask', c, 'Take back') : '') + (acc ? bxBtn('review', c, 'View bill', 'dark') : ''))
+    : isAccounts() ? say(s.stage === 'back' ? 'Sent back' : 'Not sent for billing yet', s.stage === 'back' ? `${esc(a.why || '')} · waiting for ${esc(who)}` : `${esc(who)} has to send it to accounts`)
+    : s.stage === 'back' ? say(a.n === c.outcome.n ? 'Fix it, then send it again' : 'Ready to send again', `The bill will be made from ${v}`, bxBtn('quote', c, 'Open quotation') + bxBtn('ask', c, 'Send to accounts again', 'dark'))
+    : s.stage === 'stale' ? say('Send it to accounts again', `You picked v${c.outcome.n} after asking for a bill on v${a.n}`, bxBtn('ask', c, 'Send to accounts again', 'dark'))
+    : say('No bill yet', `Accounts makes it from ${v}`, bxBtn('ask', c, 'Send to accounts for bill', 'dark'));
   return `<h2 class="n-h2">Bill and payment</h2>
     <div class="bx-nums"><div><small>${b ? 'Bill' : 'Order'}</small><b>${rs(s.total)}</b></div><div><small>Received</small><b>${rs(s.got)}</b></div><div class="${full ? 'ok' : 'due'}"><small>${s.left < -0.5 ? 'Extra received' : 'Balance'}</small><b>${full && s.left >= -0.5 ? 'Paid ✓' : rs(Math.abs(s.left))}</b></div></div>
-    <div class="bx-bill">${b ? `<div><b>${esc(b.no || 'Practice bill')}</b><small>${esc(dmyy(b.date))}, by ${esc(b.who || '')} · ${needsEinv(b) ? 'Can be sent after the e-invoice' : (b.einv ? 'E-invoice done · ' : '') + (sent ? `${sent.via === 'wa' ? 'Sent on WhatsApp' : 'Downloaded'} ${esc(agoTxt(sent.at))}` : 'Not sent yet')}</small></div>
-        <span>${needsEinv(b) ? bxBtn('einv', c, 'Make e-invoice', 'dark') : bxBtn('wa', c, WA_ICON + ' Send on WhatsApp', 'dark') + bxBtn('pdf', c, '↓ PDF')}</span>`
-      : `<div><b>No bill yet</b><small>Made from the accepted quotation, v${c.outcome.n}</small></div><span>${bxBtn('make', c, 'Make bill', 'dark')}</span>`}</div>
-    ${b ? `<div class="bx-way">${ewayDue(b) ? `<span class="warn">May need an e-way bill before the goods leave (goods over ${rs(ewayLimit(b))}).</span>` : b.eway ? `<span>E-way bill ${esc(b.eway)}${b.vehicle ? ' · ' + esc(b.vehicle) : ''}</span>` : ''}${bxBtn('way', c, b.eway || b.vehicle || b.transport ? 'Change transport / e-way' : '+ Transport / e-way bill', 'sm')}</div>` : ''}
-    ${s.pays.length || canMoney() ? `<div class="bx-pays">${s.pays.map(p => `<div class="bx-pay${p.status === 'ok' ? '' : ' off'}"><span><b>${rs(p.amount)}</b> ${esc(p.kind)}</span><small>${esc(dmyy(p.date))} · ${esc(p.mode)}${p.ref ? ' · ' + esc(p.ref) : ''} · ${p.status === 'ok' ? 'by ' + esc(p.who || '') : 'Cancelled: ' + esc((p.cancel || {}).why || '')}</small>${p.status === 'ok' && canMoney() ? bxBtn('unpay', c, 'Cancel', 'sm', p.id) : ''}</div>`).join('')}
-      ${canMoney() ? bxBtn('pay', c, '+ Money received', full ? '' : 'good') : ''}</div>` : ''}
-    ${b && canMoney() ? `<button class="n-link sm" data-bx="unbill" data-cid="${esc(c.id)}">Cancel this bill</button>` : ''}${s.old.length ? `<p class="hint">Cancelled: ${s.old.map(x => esc(x.no || 'practice bill')).join(', ')}</p>` : ''}`;
+    ${s.stage === 'back' && !isAccounts() ? `<div class="bx-back"><b>${a.cancelled ? 'The bill was cancelled' : 'Accounts sent it back'}</b><p>${esc(a.why || '')}</p><small>${esc(a.backWho || '')}, ${esc(agoTxt(a.backAt))}</small></div>` : ''}
+    <div class="bx-bill">${bill}</div>
+    ${b && (acc || b.eway) ? `<div class="bx-way">${acc && ewayDue(b) ? `<span class="warn">May need an e-way bill before the goods leave (goods over ${rs(ewayLimit(b))}).</span>` : b.eway ? `<span>E-way bill ${esc(b.eway)}${b.vehicle ? ' · ' + esc(b.vehicle) : ''}</span>` : ''}${acc ? bxBtn('way', c, b.eway || b.vehicle || b.transport ? 'Change transport / e-way' : '+ Transport / e-way bill', 'sm') : ''}</div>` : ''}
+    ${s.pays.length || acc ? `<div class="bx-pays">${s.pays.map(p => `<div class="bx-pay${p.status === 'ok' ? '' : ' off'}"><span><b>${rs(p.amount)}</b> ${esc(p.kind)}</span><small>${esc(dmyy(p.date))} · ${esc(p.mode)}${p.ref ? ' · ' + esc(p.ref) : ''} · ${p.status === 'ok' ? 'by ' + esc(p.who || '') : 'Cancelled: ' + esc((p.cancel || {}).why || '')}</small>${p.status === 'ok' && acc ? bxBtn('unpay', c, 'Cancel', 'sm', p.id) : ''}</div>`).join('')}
+      ${acc ? bxBtn('pay', c, '+ Money received', full ? '' : 'good') : ''}</div>` : ''}
+    ${b && acc ? `<button class="n-link sm" data-bx="unbill" data-cid="${esc(c.id)}">Cancel this bill</button>` : ''}${s.old.length ? `<p class="hint">Cancelled: ${s.old.map(x => esc(x.no || 'practice bill')).join(', ')}</p>` : ''}`;
 }
 const bxFail = e => { console.error('bills', e); const c = String(e && (e.code || e.message) || ''); toast(e && e.bx ? e.message : /permission/i.test(c) ? 'Not allowed for your login, or bills are not switched on yet.' : 'Not saved. Check the internet and try again.'); return false; };
 const bxStop = m => Object.assign(new Error(m), {bx: true});
 const bxId = k => k + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
-// ---- Make bill: check who it is for, then it gets its number
-async function askBill(c){
-  if (!BILL_SERIES && !isPractice(c)) { toast('Real bills start once Purvi sets the bill number series.'); return; }
+// ---- 1. The salesperson sends it to accounts: only who the bill is for is checked here; the rest comes from the quotation they accepted
+const bxTwo = (a, b) => `<div class="bx-two"><div>${a}</div><div>${b}</div></div>`;
+const bxLog = (c, text) => UNDO.raw().doc('notes/' + bxId('n')).set({cid: c.id, ownerEmail: c.ownerEmail || null, by: String(ME_EMAIL || '').toLowerCase(), who: myName(), at: new Date().toISOString(), text, kind: 'log'}).catch(e => console.warn('note', e && e.message));
+const bxNope = (t, sub) => openDlg(`<div class="dlg-in"><h2 id="dlg-title">${t}</h2><p class="sub">${sub}</p><div class="dlg-acts"><button class="btn solid" data-dlg="close">OK</button></div></div>`);
+async function bxVersion(c){   // the accepted quotation, fresh
   delete CL.vers[c.id]; const V = await versionsOf(c.id), x = Array.isArray(V) && V.find(v => v.n === c.outcome.n);
-  if (!x || !x.snap || !x.snap.t) { toast('Could not open the accepted quotation. Check the internet.'); return; }
-  const q = x.snap.q || {}, D = billLines(x.snap.t), g0 = gstTxt(q), st0 = GST_STATES[g0.slice(0, 2)] ? g0.slice(0, 2) : HOME_STATE, city = q.city || cityOf(c) || 'Jodhpur';
-  if (D.missing.length || !D.lines.length) { openDlg(`<div class="dlg-in"><h2 id="dlg-title">Not ready for a bill</h2><p class="sub">${D.lines.length ? `These have no price in v${x.n}: <b>${esc(D.missing.join('; '))}</b>. Fix the quotation, send it, and mark that version won.` : 'The accepted quotation has no lines.'}</p><div class="dlg-acts"><button class="btn solid" data-dlg="close">OK</button></div></div>`); return; }
-  const typed = bxTyped(), need = new Map(); D.lines.forEach(l => { if (!/^(\d{6}|\d{8})$/.test(l.hsn)) { l.hsn = ''; need.set(bxKey(l), l.name); } });   // no price list has these: asked line by line
-  const two = (a, b) => `<div class="bx-two"><div>${a}</div><div>${b}</div></div>`;
-  openDlg(`<div class="dlg-in bx-make"><h2 id="dlg-title">Make bill for ${esc(c.name || '')}</h2><p class="sub">From quotation v${x.n}. Check the details: a bill can't be changed after it is made.</p>
-    ${two(fld('bx-name', 'Name on the bill', x.snap.house || c.name || '', 'autocomplete="off"'), fld('bx-phone', 'Mobile', q.phone || c.phone || '', 'inputmode="tel" autocomplete="off"'))}
-    ${fld('bx-addr', 'Address', q.addr || c.addr || '', 'autocomplete="off"')}
-    ${two(fld('bx-city', 'City', city, 'autocomplete="off"'), `<label class="f" for="bx-st">State</label><select id="bx-st" class="search">${Object.entries(GST_STATES).sort((a, b) => a[1].localeCompare(b[1])).map(([k, n]) => `<option value="${k}"${k === st0 ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>`)}
-    ${fld('bx-gst', 'GSTIN <small>(only if they have one)</small>', g0, 'autocomplete="off" maxlength="15" style="text-transform:uppercase"')}
-    <div id="bx-pinbox"${g0 ? '' : ' hidden'}>${fld('bx-pin', 'PIN code of the address', ((q.addr || c.addr || '').match(/\b[1-9]\d{5}\b/) || [''])[0], 'inputmode="numeric" maxlength="6" autocomplete="off"')}<p class="hint">With a GST number the bill also needs a government e-invoice. The app takes you through it after this.</p></div>
-    ${need.size ? `<div class="bx-hsn"><b>HSN code needed</b><small>The rest came from the company price lists. No list has a full code for these (6 digits, as our turnover is over ₹5 crore).</small>${[...need].map(([k, n], i) => `<label><span>${esc(n)}</span><input type="text" data-hsn="${esc(k)}" id="bx-h${i}" value="${esc(typed[k] || '')}" inputmode="numeric" maxlength="8" placeholder="6 or 8 digits"></label>`).join('')}</div>` : ''}
-    <details class="bx-more"><summary>Transport and vehicle <small>(optional, can be added later)</small></summary>${two(fld('bx-tr', 'Transport', ''), fld('bx-ve', 'Vehicle no.', ''))}${fld('bx-gr', 'GR no.', '')}</details>
-    <div class="bx-tot" id="bx-tot"></div><p class="bx-msg" id="bx-msg" role="alert"></p>
-    <div class="dlg-acts"><button class="btn" data-dlg="close">Cancel</button><button class="btn" id="bx-see">See it first</button><button class="btn solid" data-dlg="ok">Make bill · ${rs(D.total)}</button></div></div>`, false, async d => {
-    const b = bxForm(d, D, c, x); if (!b) return false;
-    try { const made = await billSave(c, b); try { const t = bxTyped(); d.querySelectorAll('[data-hsn]').forEach(i => { t[i.dataset.hsn] = i.value.trim(); }); localStorage.setItem(BXH, JSON.stringify(t)); } catch (_) {} closeDlg(); toast(made.no ? `Bill ${made.no} made` : 'Practice bill made'); bxDraw(); setTimeout(() => bxDone(c, made), 60); } catch (e) { return bxFail(e); }
-  });
-  const box = dlg.querySelector('.bx-make'), tot = () => { const inter = box.querySelector('#bx-st').value !== HOME_STATE, t = billTax(D.lines, inter);
-    box.querySelector('#bx-tot').innerHTML = `<span>Before GST <b>${m2(t.basic)}</b></span>${inter ? `<span>IGST <b>${m2(t.igst)}</b></span>` : `<span>CGST <b>${m2(t.cgst)}</b></span><span>SGST <b>${m2(t.sgst)}</b></span>`}<span class="t">Total <b>${rs(D.total)}</b></span>`; };
-  tot(); box.addEventListener('change', tot);
-  box.addEventListener('input', e => { if (e.target.id !== 'bx-gst') return; box.querySelector('#bx-pinbox').hidden = !e.target.value.trim(); const s = e.target.value.trim().slice(0, 2); if (GST_STATES[s] && e.target.value.trim().length >= 2) { box.querySelector('#bx-st').value = s; tot(); } });
-  box.querySelector('#bx-see').onclick = async e => { const b = bxForm(dlg, D, c, x); if (!b) return; const B0 = e.target; B0.disabled = true;
-    try { await saveFile('CHECK_' + billFile(Object.assign({}, b, {practice: true})), await bxPdf(Object.assign({}, b, {practice: true, no: 'NOT MADE YET'}))); } catch (_) { toast('Could not make the PDF. Check the internet.'); } B0.disabled = false; };
+  if (!x || !x.snap || !x.snap.t) { toast('Could not open the accepted quotation. Check the internet.'); return null; } return x;
 }
-function bxForm(d, D, c, x){
+async function askAsk(c){
+  const x = await bxVersion(c); if (!x) return; const D = billLines(x.snap.t), q = x.snap.q || {}, old = (c.billAsk || {}).buyer || {}, a = c.billAsk || {};
+  if (D.missing.length || !D.lines.length) return bxNope('Not ready for a bill', D.lines.length ? `These have no price in v${x.n}: <b>${esc(D.missing.join('; '))}</b>. Fix the quotation, send it, and mark that version won.` : 'The accepted quotation has no lines.');
+  const g0 = old.gstin || gstTxt(q), st0 = old.st || (GST_STATES[g0.slice(0, 2)] ? g0.slice(0, 2) : HOME_STATE), addr = old.addr || q.addr || c.addr || '';
+  openDlg(`<div class="dlg-in bx-make"><h2 id="dlg-title">Send to accounts for bill</h2><p class="sub">Quotation v${x.n} · <b>${rs(D.total)}</b>. Accounts checks it and releases the bill.</p>
+    ${a.s === 'back' && a.why ? `<div class="bx-back"><b>Accounts said</b><p>${esc(a.why)}</p></div>` : ''}
+    ${wonChanged(c) ? `<div class="bx-back"><b>The sheet has changes that are not in v${x.n}</b><p>The bill will be made from v${x.n}. To bill the new sheet, pick the final quotation first.</p><button type="button" class="n-btn sm" id="bx-pick">Pick the final quotation</button></div>` : ''}
+    ${bxTwo(fld('bx-name', 'Name on the bill', old.name || x.snap.house || c.name || '', 'autocomplete="off"'), fld('bx-phone', 'Mobile', old.phone || q.phone || c.phone || '', 'inputmode="tel" autocomplete="off"'))}
+    ${fld('bx-addr', 'Address', addr, 'autocomplete="off"')}
+    ${bxTwo(fld('bx-city', 'City', old.city || q.city || cityOf(c) || 'Jodhpur', 'autocomplete="off"'), `<label class="f" for="bx-st">State</label><select id="bx-st" class="search">${Object.entries(GST_STATES).sort((a, b) => a[1].localeCompare(b[1])).map(([k, n]) => `<option value="${k}"${k === st0 ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>`)}
+    ${fld('bx-gst', 'GST number <small>(only if they have one)</small>', g0, 'autocomplete="off" maxlength="15" style="text-transform:uppercase"')}
+    <div id="bx-pinbox"${g0 ? '' : ' hidden'}>${fld('bx-pin', 'PIN code of the address', old.pin || (addr.match(/\b[1-9]\d{5}\b/) || [''])[0], 'inputmode="numeric" maxlength="6" autocomplete="off"')}</div>
+    ${fld('bx-note', 'Anything accounts should know <small>(optional)</small>', a.s === 'back' ? '' : a.note || '', 'autocomplete="off"')}
+    <p class="bx-msg" id="bx-msg" role="alert"></p>
+    <div class="dlg-acts"><button class="btn" data-dlg="close">Cancel</button><button class="btn solid" data-dlg="ok">Send to accounts</button></div></div>`, false, async d => {
+    const buyer = bxBuyer(d); if (!buyer) return false;
+    try { await askSave(c, {s: 'asked', n: x.n, total: D.total, buyer, note: d.querySelector('#bx-note').value.trim(), at: new Date().toISOString(), by: ME_EMAIL, who: myName()}); bxLog(c, `Sent to accounts for the bill, v${x.n}`); toast('Sent to accounts'); } catch (e) { return bxFail(e); }
+  });
+  const box = dlg.querySelector('.bx-make'), pk = box.querySelector('#bx-pick'); if (pk) pk.onclick = () => { closeDlg(); askWon(c); };
+  box.addEventListener('input', e => { if (e.target.id !== 'bx-gst') return; const g = e.target.value.trim(); box.querySelector('#bx-pinbox').hidden = !g; if (GST_STATES[g.slice(0, 2)]) box.querySelector('#bx-st').value = g.slice(0, 2); });
+}
+function bxBuyer(d){
   const v = k => d.querySelector('#bx-' + k).value.trim(), no = (m, k) => { d.querySelector('#bx-msg').textContent = m; const f = d.querySelector(k); if (f) f.focus(); return null; }; d.querySelector('#bx-msg').textContent = '';
-  const gstin = v('gst').toUpperCase(), st = v('st'), H = {};
+  const gstin = v('gst').toUpperCase(), st = v('st');
   if (!v('name')) return no('Type the name for the bill.', '#bx-name'); if (!v('addr') && !v('city')) return no('Type the address.', '#bx-addr');
-  if (gstin && !gstinOk(gstin)) return no("This GSTIN isn't right. Check it letter by letter.", '#bx-gst');
-  if (gstin && gstin.slice(0, 2) !== st) return no(`The GSTIN is from ${GST_STATES[gstin.slice(0, 2)]}, but the state says ${GST_STATES[st]}.`, '#bx-st');
+  if (gstin && !gstinOk(gstin)) return no("This GST number isn't right. Check it letter by letter.", '#bx-gst');
+  if (gstin && gstin.slice(0, 2) !== st) return no(`The GST number is from ${GST_STATES[gstin.slice(0, 2)]}, but the state says ${GST_STATES[st]}.`, '#bx-st');
   if (gstin && !/^[1-9]\d{5}$/.test(v('pin'))) return no('Type the 6-digit PIN code: the e-invoice needs it.', '#bx-pin');
   if (gstin && v('city').length < 3) return no('Type the city.', '#bx-city');
-  for (const i of d.querySelectorAll('[data-hsn]')) { const h = i.value.trim(); if (!/^(\d{6}|\d{8})$/.test(h)) return no('An HSN code is 6 or 8 digits.', '#' + i.id); H[i.dataset.hsn] = h; }
-  const lines = D.lines.map(l => { const y = Object.assign({}, l, {hsn: l.hsn || H[bxKey(l)] || ''}); delete y.k; return y; }), inter = st !== HOME_STATE;
-  return {v: x.n, qno: (x.snap.q || {}).no || '', date: ymd(new Date()), buyer: {name: v('name'), addr: v('addr'), city: v('city'), phone: mobile(v('phone')), st, gstin, pin: gstin ? v('pin') : '', place: st === HOME_STATE ? v('city') || 'Rajasthan' : GST_STATES[st]},
-    inter, transport: v('tr'), vehicle: v('ve').toUpperCase(), eway: '', gr: v('gr'), lines, tax: billTax(lines, inter), total: D.total};
+  return {name: v('name'), addr: v('addr'), city: v('city'), phone: mobile(v('phone')), st, gstin, pin: gstin ? v('pin') : '', place: st === HOME_STATE ? v('city') || 'Rajasthan' : GST_STATES[st]};
 }
-// number + document + mark on the client, all or nothing
+// every change of the request checks the client as it is right now, so two people can't cross each other
+const askTx = (c, fn) => UNDO.raw().runTransaction(async tx => { const ref = UNDO.raw().doc('clients/' + c.id), d = await tx.get(ref), now = d.exists ? d.data() : null;
+  if (!now || !now.outcome || now.outcome.s !== 'won') throw bxStop('This order is not confirmed any more.'); if (now.bill) throw bxStop(`Already billed${now.bill.no ? ': ' + now.bill.no : ''}.`); tx.update(ref, {billAsk: clone(fn(now))}); });
+const askSave = (c, a) => askTx(c, now => { if (now.outcome.n !== a.n) throw bxStop('The accepted quotation changed. Open the client again.'); return a; });
+const bxSame = (now, a) => { if (!now.billAsk || now.billAsk.s !== 'asked' || now.billAsk.at !== a.at || now.outcome.n !== a.n) throw bxStop('This request has changed. Open it again.'); };
+async function askTake(c){ const a = c.billAsk || {}; try { await askTx(c, now => { bxSame(now, a); return null; }); bxLog(c, 'Took the bill request back from accounts'); toast('Taken back'); } catch (e) { bxFail(e); } }
+
+// ---- 2. Accounts (and Purvi) look at the bill the app made, then release it or send it back
+async function askReview(c){
+  if (!canMoney()) return; const a = c.billAsk || {}, s = bxSum(c, bxOf(c.id)); if (s.stage !== 'asked') return;
+  const x = await bxVersion(c); if (!x) return; const D = billLines(x.snap.t); if (D.missing.length || !D.lines.length) return bxNope('This quotation has no price on some lines', esc(D.missing.join('; ')));
+  const typed = bxTyped(), need = new Map(); D.lines.forEach(l => { if (!hsnOk(l.hsn)) { l.hsn = ''; need.set(bxKey(l), l.name); } });   // no price list has these: asked line by line
+  const inter = a.buyer.st !== HOME_STATE, oldOne = ymd(new Date(s.won || 0)) < BILL_FROM;
+  openDlg(`<div class="bx-rev"><div class="bx-paper" id="bx-paper"></div><div class="bx-side"><h2 id="dlg-title">Check this bill</h2>
+      <p class="sub">${esc(nameWithProj(c))} · sent by ${esc(a.who || '')} ${esc(agoTxt(a.at))}</p>
+      <div class="bx-facts"><span>Total</span><b>${rs(D.total)}</b><span>Quotation</span><b>v${x.n}</b><span>Money received</span><b>${rs(s.got)}</b><span>GST number</span><b>${esc(a.buyer.gstin || 'None')}</b></div>
+      ${a.note ? `<div class="bx-say"><b>${esc(a.who || '')} says</b><p>${esc(a.note)}</p></div>` : ''}
+      ${oldOne ? '<div class="bx-back"><b>Confirmed before 27 December</b><p>Check it was not already billed in the old software.</p></div>' : ''}
+      ${need.size ? `<div class="bx-hsn"><b>HSN code needed</b><small>8 digits (a service code starting with 99 has 6). No price list has these.</small>${[...need].map(([k, n], i) => `<label><span>${esc(n)}</span><input type="text" data-hsn="${esc(k)}" id="bx-h${i}" value="${esc(hsnOk(typed[k]) ? typed[k] : '')}" inputmode="numeric" maxlength="8" placeholder="8 digits" autocomplete="off"></label>`).join('')}</div>` : ''}
+      <details class="bx-more"><summary>Transport and vehicle <small>(optional, can be added later)</small></summary>${bxTwo(fld('bx-tr', 'Transport', ''), fld('bx-ve', 'Vehicle no.', ''))}${fld('bx-gr', 'GR no.', '')}</details>
+      <p class="hint">${a.buyer.gstin ? 'After this the app takes you through the government e-invoice.' : `After this ${esc(ownerName(c) || 'the salesperson')} can send it to the client.`} A released bill can't be changed, only cancelled.</p>
+      <p class="bx-msg" id="bx-msg" role="alert"></p>
+      <div class="bx-go"><button class="btn solid" data-dlg="ok">Release bill</button><button class="btn" id="bx-no">Send back</button><button class="btn quiet" data-dlg="close">Close</button></div></div></div>`, true, async d => {
+    for (const i of d.querySelectorAll('[data-hsn]')) if (!hsnOk(i.value)) { d.querySelector('#bx-msg').textContent = HSN_SAY; i.focus(); return false; }
+    try { const made = await billSave(c, form()); try { const t = bxTyped(); d.querySelectorAll('[data-hsn]').forEach(i => { t[i.dataset.hsn] = i.value.trim(); }); localStorage.setItem(BXH, JSON.stringify(t)); } catch (_) {}
+      bxLog(c, `Bill ${made.no || '(practice)'} released`); closeDlg(); bxDraw(); setTimeout(() => bxDone(c, made), 60); } catch (e) { return bxFail(e); }
+  });
+  const box = dlg.querySelector('.bx-rev'), v = k => box.querySelector('#bx-' + k).value.trim();
+  const form = () => { const H = {}; box.querySelectorAll('[data-hsn]').forEach(i => { H[i.dataset.hsn] = i.value.trim(); }); const lines = D.lines.map(l => { const y = Object.assign({}, l, {hsn: l.hsn || (hsnOk(H[bxKey(l)]) ? H[bxKey(l)] : '')}); delete y.k; return y; });
+    return {v: x.n, qno: (x.snap.q || {}).no || '', date: ymd(new Date()), buyer: a.buyer, inter, transport: v('tr'), vehicle: v('ve').toUpperCase(), eway: '', gr: v('gr'), lines, tax: billTax(lines, inter), total: D.total, ask: {at: a.at, by: a.by, who: a.who}}; };
+  const paper = () => bxPaper(box.querySelector('#bx-paper'), Object.assign(form(), {preview: true, no: 'ON RELEASE'}));
+  box.addEventListener('change', e => { if (e.target.matches('input')) paper(); }); box.querySelector('#bx-no').onclick = () => askBack(c, a); paper();
+}
+const BACK_WHY = ['Name or address is wrong', 'GST number is wrong or missing', 'Items or quantity are wrong', 'Price or discount is wrong'];
+function askBack(c, a){
+  openDlg(`<div class="dlg-in"><h2 id="dlg-title">Send back to ${esc(ownerName(c) || a.who || 'the salesperson')}</h2><p class="sub">Tell them what to fix. They see this on the client and can send it again.</p>
+    <div class="bx-chips">${BACK_WHY.map(t => `<button type="button" class="pu-chip" data-why="${t}">${t}</button>`).join('')}</div>
+    <label class="f" for="bx-why">What is wrong?</label><textarea id="bx-why" rows="3" autofocus></textarea><p class="bx-msg" id="bx-msg" role="alert"></p>
+    <div class="dlg-acts"><button class="btn" id="bx-rev-again">Back to the bill</button><button class="btn solid" data-dlg="ok">Send back</button></div></div>`, false, async d => {
+    const why = d.querySelector('#bx-why').value.trim(); if (!why) { d.querySelector('#bx-msg').textContent = 'Write what is wrong.'; d.querySelector('#bx-why').focus(); return false; }
+    try { await askTx(c, now => { bxSame(now, a); return Object.assign({}, now.billAsk, {s: 'back', why, backAt: new Date().toISOString(), backBy: ME_EMAIL, backWho: myName()}); }); bxLog(c, `Accounts sent the bill back: ${why}`); toast('Sent back'); } catch (e) { return bxFail(e); }
+  });
+  dlg.querySelector('#bx-why').oninput = () => { dlg.querySelector('#bx-msg').textContent = ''; };
+  dlg.querySelector('#bx-rev-again').onclick = () => { closeDlg(); askReview(c); };
+  dlg.querySelector('.bx-chips').onclick = e => { const b = e.target.closest('[data-why]'); if (!b) return; const t = dlg.querySelector('#bx-why'), has = t.value.trim(); if (!has.includes(b.dataset.why)) t.value = has ? has + '\n' + b.dataset.why + ': ' : b.dataset.why + ': '; t.focus(); };
+}
+// release: number + document + mark on the client, all or nothing
 async function billSave(c, b){
   const raw = UNDO.raw(), id = bxId('b'), practice = isPractice(c), fy = fyOf(b.date), ctr = 'bill-' + fy, cref = raw.doc('clients/' + c.id), nref = raw.doc('counters/' + ctr); let out;
   await raw.runTransaction(async tx => {
     const cd = await tx.get(cref), now = cd.exists ? cd.data() : null, nd = practice ? null : await tx.get(nref);
     if (!now || !now.outcome || now.outcome.s !== 'won' || now.outcome.n !== b.v) throw bxStop('The accepted quotation changed. Open the client again.');
-    if (now.bill) throw bxStop(`Already billed${now.bill.no ? ': ' + now.bill.no : ''}.`);
+    if (now.bill) throw bxStop(`Already billed${now.bill.no ? ': ' + now.bill.no : ''}.`); bxSame(now, {at: b.ask.at, n: b.v});
     const n = practice ? null : ((nd.exists && nd.data().last) || 0) + 1, no = practice ? '' : `${BILL_SERIES}/${fy}/${n}`;
     out = clone(Object.assign({}, b, {cid: c.id, ownerEmail: now.ownerEmail || null, n, no, fy, ctr: practice ? '' : ctr, practice, status: 'ok', at: new Date().toISOString(), by: ME_EMAIL, who: myName()}));
     if (!practice) tx.set(nref, {last: n, id});
-    tx.set(raw.doc('bills/' + id), out); tx.update(cref, {bill: {id, no, total: b.total, at: out.at}});
+    tx.set(raw.doc('bills/' + id), out); tx.update(cref, {bill: {id, no, total: b.total, at: out.at, by: ME_EMAIL, wait: needsEinv(out)}, billAsk: null});
   });
   return Object.assign({id}, out);
 }
 function bxDone(c, b){
   if (needsEinv(b)) return askEinv([b]);
-  openDlg(`<div class="dlg-in"><h2 id="dlg-title">${b.no ? `Bill ${esc(b.no)} is ready` : 'Practice bill is ready'}</h2><p class="sub">${esc(b.buyer.name)} · ${rs(b.total)}</p>
-    <div class="dlg-acts"><button class="btn" data-dlg="close">Later</button><button class="btn" data-bx="pdf" data-cid="${esc(c.id)}">↓ PDF</button><button class="btn solid bx-wa" data-bx="wa" data-cid="${esc(c.id)}">${WA_ICON} Send on WhatsApp</button></div></div>`);
+  openDlg(`<div class="dlg-in"><h2 id="dlg-title">${b.no ? `Bill ${esc(b.no)} is released` : 'Practice bill is released'}</h2><p class="sub">${esc(b.buyer.name)} · ${rs(b.total)}. ${c.ownerEmail && c.ownerEmail !== ME_EMAIL ? esc(ownerName(c)) + ' can now send it to the client. You can send it too.' : 'It can be sent now.'}</p>
+    <div class="dlg-acts"><button class="btn" data-bx="wa" data-cid="${esc(c.id)}">${WA_ICON} Send on WhatsApp</button><button class="btn solid" data-dlg="close">Done</button></div></div>`);
+}
+function bxSee(c, b){   // a released bill
+  openDlg(`<div class="bx-rev"><div class="bx-paper" id="bx-paper"></div><div class="bx-side"><h2 id="dlg-title">${esc(b.no ? 'Bill ' + b.no : 'Practice bill')}</h2><p class="sub">${esc(b.buyer.name)} · ${rs(b.total)}</p>
+    <div class="bx-go">${needsEinv(b) ? '' : `<button class="btn solid" data-bx="wa" data-cid="${esc(c.id)}">${WA_ICON} Send on WhatsApp</button><button class="btn" data-bx="pdf" data-cid="${esc(c.id)}">↓ PDF</button>`}<button class="btn quiet" data-dlg="close">Close</button></div></div></div>`, true);
+  bxPaper(dlg.querySelector('#bx-paper'), needsEinv(b) ? Object.assign({}, b, {preview: true}) : b);
 }
 
 // ---- e-way bill (Purvi, 27 Dec): its number comes from the government site only after the bill has a number, so transport details can be
@@ -11991,7 +12092,7 @@ function askWay(c, b){
 
 // ---- Send on WhatsApp / PDF: the same way as the quotation. Each time, a copy is mailed to Purvi and her father straight away.
 async function billSend(c, b, via, btn){
-  if (needsEinv(b)) return askEinv([b]);   // not a valid GST invoice yet
+  if (needsEinv(b)) return canMoney() ? askEinv([b]) : toast('Accounts has to make the e-invoice first.');   // not a valid GST invoice yet
   const phone = via === 'wa' && sharePdfOk(), m = mobile(b.buyer.phone || c.phone);
   if (via === 'wa' && !phone && m.length !== 10) { toast('Add the client’s 10-digit mobile number first'); return; }
   const tab = via === 'wa' && !phone ? window.open('', WA_TAB) : null, old = btn.innerHTML; btn.disabled = true; btn.textContent = 'Making the PDF…';
@@ -12016,6 +12117,7 @@ const bxKeep = L => { try { localStorage.setItem(BXQ, JSON.stringify(L.slice(-20
 async function billOut(c, b, via, blob){
   const id = bxId('s'), at = new Date().toISOString();
   try { await UNDO.raw().doc('sends/' + id).set({bill: b.id, no: b.no || '', cid: c.id, ownerEmail: c.ownerEmail || null, by: ME_EMAIL, who: myName(), at, via, practice: !!b.practice}); } catch (e) { console.error('bills', e); }
+  try { await UNDO.raw().doc('clients/' + c.id).update({billSent: {id: b.id, at}}); } catch (e) { console.warn('bills', e && e.message); }   // takes it off the salesperson's "ready to send" list
   try { await addNote(c, `Bill ${b.no || '(practice)'} ${via === 'wa' ? 'sent on WhatsApp' : 'downloaded'}`, 'log'); } catch (_) {}
   bxKeep(bxWait().concat({id, bill: b.id, cid: c.id, via, at, me: ME_EMAIL})); bxMail();
 }
@@ -12071,25 +12173,25 @@ function askCancel(c, what, doit, gov){
     try { await doit({at: new Date().toISOString(), by: ME_EMAIL, who: myName(), why}); toast('Cancelled'); bxDraw(); } catch (e) { return bxFail(e); }
   });
 }
-const billCancel = (c, b, cancel) => UNDO.raw().runTransaction(async tx => { const raw = UNDO.raw(), cr = raw.doc('clients/' + c.id), cd = await tx.get(cr);
-  tx.update(raw.doc('bills/' + b.id), {status: 'cancelled', cancel}); if (cd.exists && (cd.data().bill || {}).id === b.id) tx.update(cr, {bill: null}); });
+const billCancel = (c, b, cancel) => UNDO.raw().runTransaction(async tx => { const raw = UNDO.raw(), cr = raw.doc('clients/' + c.id), cd = await tx.get(cr);   // it goes back to the salesperson with the reason, like a bill sent back
+  tx.update(raw.doc('bills/' + b.id), {status: 'cancelled', cancel}); if (cd.exists && (cd.data().bill || {}).id === b.id) tx.update(cr, {bill: null, billAsk: clone({s: 'back', cancelled: true, n: b.v, total: b.total, buyer: b.buyer, note: '', at: (b.ask || {}).at || b.at, by: (b.ask || {}).by || b.by, who: (b.ask || {}).who || b.who, why: cancel.why, backAt: cancel.at, backBy: cancel.by, backWho: cancel.who})}); });
 
 // ---- the Accounts page: every confirmed order and where its money stands
 const bxWonList = () => CL.all.filter(c => statusOf(c) === 'won' && !hiddenC(c) && isPractice(c) === (BX.practice && isPurvi()));
-const BXF = {todo: 'Not billed', due: 'To collect', paid: 'Paid', all: 'All', old: 'Older orders'};
-const bxOld = s => !s.bill && !s.pays.some(p => p.status === 'ok') && ymd(new Date(s.won || 0)) < BILL_FROM;
-const bxIn = (k, s) => k === 'old' || bxOld(s) ? k === 'old' && bxOld(s) : k === 'todo' ? !s.bill : k === 'due' ? s.left > 0.5 : k === 'paid' ? s.total > 0 && s.left <= 0.5 : true;
+const BXF = {todo: 'Bills to make', back: 'Sent back', due: 'To collect', paid: 'Paid', wait: 'Not sent to accounts yet', all: 'All', old: 'Older orders'};
+const bxOld = s => s.stage === 'none' && !s.bill && !s.pays.some(p => p.status === 'ok') && ymd(new Date(s.won || 0)) < BILL_FROM;
+const bxIn = (k, s) => k === 'old' || bxOld(s) ? k === 'old' && bxOld(s) : k === 'todo' ? s.stage === 'asked' : k === 'back' ? s.stage === 'back' || s.stage === 'stale' : k === 'wait' ? s.stage === 'none' : k === 'due' ? s.left > 0.5 : k === 'paid' ? s.total > 0 && s.left <= 0.5 : true;
 function renderAccounts(){
   const el = $('#accounts-body'); if (!el) return;
-  const top = `<div class="pu-top"><div><h2>Accounts</h2><p>Every confirmed order: its bill, the money received and what is left to collect.</p></div><div class="bx-topb">${BX.all && BX.all.bills.some(needsEinv) && !BX.practice ? `<button class="n-btn" data-bx="einvall">E-invoices to make <b>${BX.all.bills.filter(needsEinv).length}</b></button>` : ''}${canTally() ? '<button class="n-btn dark" data-bx="tally">↓ Download for Tally</button>' : ''}</div></div>`;
+  const top = `<div class="pu-top"><div><h2>Accounts</h2><p>Check and release bills, record money received, see what is left to collect.</p></div><div class="bx-topb">${BX.all && BX.all.bills.some(needsEinv) && !BX.practice ? `<button class="n-btn" data-bx="einvall">E-invoices to make <b>${BX.all.bills.filter(needsEinv).length}</b></button>` : ''}${canTally() ? '<button class="n-btn dark" data-bx="tally">↓ Download for Tally</button>' : ''}</div></div>`;
   const w = bxWatch('');
   if (BX.err === 'perm') { el.innerHTML = `<div class="pu">${top}<div class="pu-none"><b>Accounts isn't switched on yet</b>It needs its Firebase rules.</div></div>`; return; }
   if (w.got < 3 || CL.state !== 'ready') { el.innerHTML = `<div class="pu">${top}<p class="pu-empty">${BX.err ? 'Could not load. Check the internet.' : 'Loading…'}</p></div>`; return; }
   const L = bxWonList().map(c => bxSum(c, w)), mon = ymd(new Date()).slice(0, 7), prac = BX.practice && isPurvi(), cnt = k => L.filter(s => bxIn(k, s)).length;
   const inMon = p2(w.payments.filter(p => p.status === 'ok' && !!p.practice === prac && String(p.date).startsWith(mon)).reduce((a, p) => a + p.amount, 0));
   el.innerHTML = `<div class="pu bx">${top}
-    <div class="pu-kpis"><div class="pu-k y"><small>Left to collect</small><b>${rs(L.reduce((a, s) => a + (bxOld(s) ? 0 : Math.max(0, s.left)), 0))}</b></div><div class="pu-k g"><small>Received this month</small><b>${rs(inMon)}</b></div><div class="pu-k"><small>Not billed yet</small><b>${cnt('todo')} order${cnt('todo') === 1 ? '' : 's'}</b></div></div>
-    <div class="pu-bar">${Object.entries(BXF).filter(([k]) => k !== 'old' || cnt('old')).map(([k, n]) => `<button class="pu-chip${BX.f === k ? ' on' : ''}" data-bxf="${k}">${n} <b>${cnt(k)}</b></button>`).join('')}
+    <div class="pu-kpis"><div class="pu-k y"><small>Left to collect</small><b>${rs(L.reduce((a, s) => a + (bxOld(s) ? 0 : Math.max(0, s.left)), 0))}</b></div><div class="pu-k g"><small>Received this month</small><b>${rs(inMon)}</b></div><div class="pu-k"><small>Bills to make</small><b>${cnt('todo')}</b></div></div>
+    <div class="pu-bar">${Object.entries(BXF).filter(([k]) => !/^(old|back)$/.test(k) || cnt(k) || BX.f === k).map(([k, n]) => `<button class="pu-chip${BX.f === k ? ' on' : ''}" data-bxf="${k}">${n} <b>${cnt(k)}</b></button>`).join('')}
       ${isPurvi() ? `<label class="pu-pr"><input type="checkbox" id="bx-pr"${BX.practice ? ' checked' : ''}> My practice clients</label>` : ''}<input id="bx-q" class="pu-search" type="search" placeholder="Search name, mobile, bill no.…" value="${esc(BX.q)}" autocomplete="off"></div>
     <div class="pu-grp" id="bx-rows"></div></div>`;
   bxRows();
@@ -12097,7 +12199,10 @@ function renderAccounts(){
 function bxRows(){
   const box = $('#bx-rows'), w = BX.all; if (!box || !w) return; const q = BX.q.trim().toLowerCase();
   const R = bxWonList().map(c => ({c, s: bxSum(c, w)})).filter(({c, s}) => (q || bxIn(BX.f, s)) && (!q || [nameWithProj(c), c.phone, (s.bill || {}).no, ownerName(c)].join(' ').toLowerCase().includes(q))).sort((a, b) => String(b.c.outcome.at || '').localeCompare(String(a.c.outcome.at || '')));
-  box.innerHTML = R.length ? `<div class="bx-row bx-hd"><span>Client</span><span class="r">Order</span><span class="r">Received</span><span class="r">Balance</span><span>Bill</span></div>` + R.map(({c, s}) => `<button class="bx-row" data-bx="open" data-cid="${esc(c.id)}"><span class="bx-n"><b>${esc(nameWithProj(c))}</b><small>${esc(ownerName(c) || '')} · won ${esc(agoTxt(c.outcome.at))}</small></span><span class="r">${rs(s.total)}</span><span class="r">${s.got ? rs(s.got) : '—'}</span><span class="r ${s.left > 0.5 ? 'due' : 'ok'}">${s.left > 0.5 ? rs(s.left) : 'Paid ✓'}</span><span>${s.bill ? `${esc(s.bill.no || 'Practice')}<small>${needsEinv(s.bill) ? 'E-invoice needed' : s.sends.length ? 'Sent' : 'Not sent'}</small>` : '<em>Not billed</em>'}</span></button>`).join('') : `<div class="pu-none"><b>${q ? 'Nothing matches' : 'Nothing here'}</b>${q ? 'Try another word.' : 'Confirmed orders show here by themselves.'}</div>`;
+  const ST = {none: 'Not sent to accounts', asked: 'Bill to make', back: 'Sent back', stale: 'Sent back'};
+  if (BX.f === 'todo' && !q) { R.sort((a, b) => String(a.s.ask.at).localeCompare(String(b.s.ask.at)));   // the one waiting longest comes first
+    box.className = R.length ? 'bx-cards' : 'pu-grp'; box.innerHTML = R.length ? R.map(({c, s}) => `<button class="bx-cd" data-bx="review" data-cid="${esc(c.id)}"><b class="bx-cn">${esc(nameWithProj(c))}</b><small>${esc(s.ask.who || '')} · ${esc(agoTxt(s.ask.at))}</small><strong>${rs(s.total)}</strong><small>${s.got ? rs(s.got) + ' received' : 'No money received yet'}${s.ask.buyer.gstin ? ' · GST customer' : ''}</small>${s.ask.note ? `<em>${esc(s.ask.note)}</em>` : ''}<span class="n-btn dark">View bill</span></button>`).join('') : '<div class="pu-none"><b>No bills to make</b>When a salesperson sends an order to accounts, it shows here.</div>'; return; }
+  box.className = 'pu-grp'; box.innerHTML = R.length ? `<div class="bx-row bx-hd"><span>Client</span><span class="r">Order</span><span class="r">Received</span><span class="r">Balance</span><span>Bill</span></div>` + R.map(({c, s}) => `<button class="bx-row" data-bx="open" data-cid="${esc(c.id)}"><span class="bx-n"><b>${esc(nameWithProj(c))}</b><small>${esc(ownerName(c) || '')} · won ${esc(agoTxt(c.outcome.at))}</small></span><span class="r">${rs(s.total)}</span><span class="r">${s.got ? rs(s.got) : '—'}</span><span class="r ${s.left > 0.5 ? 'due' : 'ok'}">${s.left > 0.5 ? rs(s.left) : 'Paid ✓'}</span><span>${s.bill ? `${esc(s.bill.no || 'Practice')}<small>${needsEinv(s.bill) ? 'E-invoice needed' : s.sends.length ? 'Sent' : 'Not sent'}</small>` : `<em>${ST[s.stage] || 'Not billed'}</em>`}</span></button>`).join('') : `<div class="pu-none"><b>${q ? 'Nothing matches' : 'Nothing here'}</b>${q ? 'Try another word.' : 'Confirmed orders show here by themselves.'}</div>`;
 }
 
 // ---- Tally (Purvi's login only): one XML file with the party ledgers, sales and receipts of a period
@@ -12174,12 +12279,18 @@ document.addEventListener('click', async e => {
   if (act === 'einvall') return askEinv(BX.all.bills);
   const c = CL.byId.get(t.dataset.cid); if (!c) return;
   if (act === 'open') { openDlg(`<div class="dlg-in"><h2 id="dlg-title">${esc(nameWithProj(c))}</h2><div data-bxcard="${esc(c.id)}">${bxPanel(c)}</div><div class="dlg-acts"><button class="btn" data-dlg="close">Close</button></div></div>`); return; }
-  if (act === 'make') { t.disabled = true; try { await askBill(c); } finally { t.disabled = false; } return; }
+  const busy = async fn => { t.disabled = true; try { await fn(c); } finally { t.disabled = false; } };
+  if (act === 'ask' && !isAccounts()) return busy(askAsk);
+  if (act === 'unask') return busy(askTake);
+  if (act === 'review') return busy(askReview);
+  if (act === 'quote') return busy(() => openClient(c.id, 'quote'));
+  if (act === 'client') { closeDlg(); cpId = c.id; return go('client'); }
   if (act === 'pay') return askMoney(c);
   const s = bxSum(c, bxOf(c.id));
   if ((act === 'wa' || act === 'pdf') && s.bill) return billSend(c, s.bill, act, t);
-  if (act === 'einv' && s.bill) return askEinv([s.bill]);
-  if (act === 'way' && s.bill) return askWay(c, s.bill);
+  if (act === 'see' && s.bill) return bxSee(c, s.bill);
+  if (act === 'einv' && s.bill && canMoney()) return askEinv([s.bill]);
+  if (act === 'way' && s.bill && canMoney()) return askWay(c, s.bill);
   if (act === 'unbill' && s.bill && canMoney()) return askCancel(c, s.bill.no ? 'bill ' + esc(s.bill.no) : 'this practice bill', x => billCancel(c, s.bill, x), !!s.bill.einv);
   if (act === 'unpay' && canMoney()) { const p = s.pays.find(p => p.id === t.dataset.id); if (p) return askCancel(c, `${rs(p.amount)} received`, x => UNDO.raw().doc('payments/' + p.id).update({status: 'cancelled', cancel: x})); }
 });
@@ -12190,6 +12301,24 @@ function bxStart(){
   try { const on = canBill() && (isAccounts() || isPurvi() || (IS_ADMIN && !!BILL_SERIES)); $('#tab-a').hidden = !on;
     if (isAccounts()) { for (const k of 'dhtp') $('#tab-' + k).hidden = true; go('accounts'); }
     if (canBill()) setTimeout(bxMail, 8000); } catch (e) { console.error('bills', e); }
+}
+
+// ---- who needs to know: runs each time the client list changes (it is live, so no extra reads)
+let bxWas = null;
+function bxNotice(){
+  try { if (!PF || !canBill()) return; const now = new Map(), won = CL.all.filter(c => statusOf(c) === 'won' && !hiddenC(c)), mine = c => c.ownerEmail === ME_EMAIL;
+    for (const c of won) now.set(c.id, {c, st: bxStage(c), k: (c.bill && c.bill.id) || (c.billAsk ? c.billAsk.s + c.billAsk.at : '')});
+    if (bxWas) for (const [id, x] of now) { const o = bxWas.get(id); if (!o || o.k === x.k) continue; const a = x.c.billAsk || {};
+      if (x.st === 'asked' && canMoney() && a.by !== ME_EMAIL) toast(`Bill to make: ${x.c.name}`);
+      if (x.st === 'back' && mine(x.c) && a.backBy !== ME_EMAIL) toast(`Accounts sent back the bill of ${x.c.name}`);
+      if (x.st === 'billed' && mine(x.c) && x.c.bill.by !== ME_EMAIL) toast(`The bill of ${x.c.name} is released`); }
+    bxWas = now;
+    const n = canMoney() ? won.filter(c => !isPractice(c) && bxStage(c) === 'asked').length : 0, tb = $('#tab-a b'); let i = tb && tb.querySelector('i'); if (tb && !i) { i = document.createElement('i'); i.className = 'bx-cnt'; tb.append(i); } if (i) { i.textContent = n || ''; i.hidden = !n; }
+    // the salesperson's own list, on Home and My Clients: what came back, and what can go to the client
+    const L = isAccounts() ? [] : won.filter(c => mine(c) && !isPractice(c)).map(c => [c, bxStage(c)]).filter(([c, st]) => st === 'back' || st === 'stale' || (st === 'billed' && c.bill && 'wait' in c.bill && !c.bill.wait && (c.billSent || {}).id !== c.bill.id));
+    const h = L.map(([c, st]) => `<button class="bx-st ${st === 'billed' ? 'ok' : ''}" data-bx="client" data-cid="${esc(c.id)}"><b>${st === 'billed' ? 'Bill ready to send' : 'Bill sent back'}</b><span>${esc(nameWithProj(c))}${st === 'back' ? ': ' + esc(c.billAsk.why || '') : st === 'stale' ? ': send it to accounts again' : ''}</span><i>Open</i></button>`).join('');
+    document.querySelectorAll('[data-bxstrip]').forEach(el => { if (el._h !== h) { el._h = h; el.innerHTML = h; } }); bxDraw();
+  } catch (e) { console.error('bills', e); }
 }
 
 // ---- the few places the rest of the app asks (each one steps aside if billing is not in use or the check can't be made)
@@ -12238,7 +12367,7 @@ function einvDoc(b){
 }
 function einvMissing(b){   // '' = the file can be made
   const B = b.buyer || {}; if (!/^[1-9]\d{5}$/.test(B.pin || '')) return 'PIN code'; if (String(B.city || '').trim().length < 3) return 'city'; if (String(B.name || '').trim().length < 3) return 'name';
-  const l = b.lines.find(l => !/^(\d{6}|\d{8})$/.test(l.hsn || '')); return l ? 'HSN code of ' + l.name : '';
+  const l = b.lines.find(l => !hsnOk(l.hsn)); return l ? 'HSN code of ' + l.name : '';
 }
 // ---- what comes back. Whatever the file looks like (JSON, Excel, pasted text), the signed QR inside it is a token that names the bill
 const jwtBody = t => { try { const s = t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'), o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s + '='.repeat((4 - s.length % 4) % 4)), c => c.charCodeAt(0)))); return typeof o.data === 'string' ? JSON.parse(o.data) : o.data || o; } catch (_) { return null; } };
@@ -12267,8 +12396,8 @@ function einvDraw(doc, b, x, y, w){
   for (let r = 0; r < n; r++) for (let c = 0; c < n;) { if (!q.isDark(r, c)) { c++; continue; } let e = c; while (e < n && q.isDark(r, e)) e++; doc.rect(x + c * s, y + r * s, (e - c) * s, s + .02, 'F'); c = e; }
 }
 // ---- the window: three steps, for one bill or for every waiting one (Accounts page)
-function askEinv(bills){
-  const L = bills.filter(needsEinv); if (!L.length) return; const miss = L.map(b => [b, einvMissing(b)]).filter(x => x[1]), ok = L.filter(b => !einvMissing(b));
+function askEinv(bills){   // 28 Dec: accounts and Purvi only
+  if (!canMoney()) return; const L = bills.filter(needsEinv); if (!L.length) return; const miss = L.map(b => [b, einvMissing(b)]).filter(x => x[1]), ok = L.filter(b => !einvMissing(b));
   openDlg(`<div class="dlg-in bx-einv"><h2 id="dlg-title">E-invoice for ${L.length === 1 ? 'bill ' + esc(L[0].no) : L.length + ' bills'}</h2><p class="sub">${L.length === 1 ? esc(L[0].buyer.name) + ' has a GST number, so the government must' : 'These customers have GST numbers, so the government must'} register the bill before it is sent. Do it the same day.</p>
     ${miss.length ? `<p class="bx-msg">${miss.map(([b, m]) => `${esc(b.no)}: ${esc(m)} is missing. Cancel it and make it again.`).join('<br>')}</p>` : ''}
     <ol class="bx-steps"><li><div><b>Download the file</b><small>Everything on the bill, in the government's format.</small></div><button class="n-btn dark" id="be-file"${ok.length ? '' : ' disabled'}>↓ File</button></li>
@@ -12282,6 +12411,7 @@ function askEinv(bills){
     const r = await einvRead(text, L);
     if (!r.out.length) return msg(r.bad.length ? `This result does not match bill ${r.bad.join(', ')}: a different amount, date or GST number.` : 'No signed QR code for this bill was found in it. Download the result from the government site again, with the QR code.');
     for (const x of r.out) { await UNDO.raw().doc('bills/' + x.b.id).update({einv: Object.assign(x.einv, {by: ME_EMAIL, who: myName(), at: new Date().toISOString()})});
+      try { const cr = UNDO.raw().doc('clients/' + x.b.cid), cd = await cr.get(), cb = cd.exists && cd.data().bill; if (cb && cb.id === x.b.id) await cr.update({bill: Object.assign({}, cb, {wait: false})}); } catch (e) { console.warn('bills', e && e.message); }   // now the salesperson can send it
       if (x.eway && !x.b.eway) await UNDO.raw().doc('bills/' + x.b.id).update({eway: x.eway, way: {by: ME_EMAIL, who: myName(), at: new Date().toISOString()}}); }
     if (!box.isConnected) return; closeDlg(); toast(r.out.length === 1 ? `E-invoice added to ${r.out[0].b.no}. It can be sent now.` : `E-invoice added to ${r.out.length} bills`); bxDraw();
   } catch (e) { msg(''); bxFail(e); } };
@@ -12297,6 +12427,7 @@ function askEinv(bills){
 // My Clients, client page, new enquiry, To Do, the to-do window, the page bar. Step 2 (sheets) comes later.
 const HI = {
   // 27 Dec: bills and payments (bills.js)
+  'Send to accounts for bill': 'बिल के लिए अकाउंट्स को भेजें', 'Send to accounts again': 'अकाउंट्स को फिर भेजें', 'Send to accounts': 'अकाउंट्स को भेजें', 'Sent to accounts': 'अकाउंट्स को भेज दिया', 'With accounts': 'अकाउंट्स के पास है', 'Take back': 'वापस लें', 'Taken back': 'वापस ले लिया', 'View bill': 'बिल देखें', 'Bill to check': 'बिल चेक करना है', 'Accounts sent it back': 'अकाउंट्स ने वापस भेजा', 'The bill was cancelled': 'बिल कैंसल हो गया', 'Fix it, then send it again': 'ठीक करके फिर भेजें', 'Ready to send again': 'फिर भेजने के लिए तैयार', 'Send it to accounts again': 'अकाउंट्स को फिर भेजें', 'Open quotation': 'कोटेशन खोलें', 'Accounts is making the e-invoice': 'अकाउंट्स ई-इनवॉइस बना रहा है', 'Accounts said': 'अकाउंट्स ने कहा', 'Check this bill': 'बिल चेक करें', 'Release bill': 'बिल रिलीज़ करें', 'Send back': 'वापस भेजें', 'Sent back': 'वापस भेजा', 'What is wrong?': 'क्या गलत है?', 'Write what is wrong.': 'क्या गलत है, लिखें।', 'Name or address is wrong': 'नाम या पता गलत है', 'GST number is wrong or missing': 'GST नंबर गलत है या नहीं है', 'Items or quantity are wrong': 'सामान या मात्रा गलत है', 'Price or discount is wrong': 'रेट या डिस्काउंट गलत है', 'Back to the bill': 'बिल पर वापस', 'Bills to make': 'बिल बनाने हैं', 'Bill to make': 'बिल बनाना है', 'Not sent to accounts yet': 'अकाउंट्स को नहीं भेजे', 'Not sent to accounts': 'अकाउंट्स को नहीं भेजा', 'Bill sent back': 'बिल वापस आया', 'Bill ready to send': 'बिल भेजने के लिए तैयार', 'No bills to make': 'कोई बिल नहीं बनाना', 'GST number': 'GST नंबर', 'Check and release bills, record money received, see what is left to collect.': 'बिल चेक करके रिलीज़ करें, मिला पैसा लिखें, और देखें कितना लेना बाकी है।', 'Making the bill…': 'बिल बन रहा है…', 
   'Accounts': 'अकाउंट्स', 'Older orders': 'पुराने ऑर्डर', 'bills, payments': 'बिल, पेमेंट', 'Bill and payment': 'बिल और पेमेंट', 'Order': 'ऑर्डर', 'Bill': 'बिल', 'Balance': 'बाकी', 'Extra received': 'ज़्यादा मिला', 'Paid ✓': 'पूरा मिला ✓', 'No bill yet': 'अभी बिल नहीं बना', 'Make bill': 'बिल बनाएँ', 'Make e-invoice': 'ई-इनवॉइस बनाएँ', 'E-invoice needed': 'ई-इनवॉइस बाकी', 'Can be sent after the e-invoice': 'ई-इनवॉइस के बाद भेज सकते हैं', 'Download the file': 'फ़ाइल डाउनलोड करें', 'Upload it on the government site': 'सरकारी साइट पर अपलोड करें', 'Bring the result here': 'रिज़ल्ट यहाँ लाएँ', 'Choose file': 'फ़ाइल चुनें', 'Open site': 'साइट खोलें', 'PIN code of the address': 'पते का पिन कोड', '+ Transport / e-way bill': '+ ट्रांसपोर्ट / ई-वे बिल', 'Change transport / e-way': 'ट्रांसपोर्ट / ई-वे बदलें', 'Transport and e-way bill': 'ट्रांसपोर्ट और ई-वे बिल', 'Vehicle no.': 'गाड़ी नंबर', 'Transport': 'ट्रांसपोर्ट', '+ Money received': '+ पैसा मिला', 'Money received': 'पैसा मिला', 'Cancel this bill': 'यह बिल कैंसल करें', 'Bills are not switched on yet. Ask Purvi.': 'बिल अभी चालू नहीं हैं। Purvi से पूछें।', 'Name on the bill': 'बिल पर नाम', 'HSN code needed': 'HSN कोड नहीं है', 'See it first': 'पहले देखें', 'Amount': 'रकम', 'How': 'कैसे मिला', 'Cash': 'कैश', 'Bank transfer': 'बैंक ट्रांसफ़र', 'Cheque': 'चेक', 'Card': 'कार्ड', '50% advance': '50% एडवांस', 'Full balance': 'पूरा बाकी', 'Full amount': 'पूरी रकम', 'Advance': 'एडवांस', 'Part payment': 'पार्ट पेमेंट', 'Final payment': 'फ़ाइनल पेमेंट', 'Left to collect': 'लेना बाकी', 'Received this month': 'इस महीने मिला', 'Not billed yet': 'बिल नहीं बना', 'Not billed': 'बिल नहीं बना', 'To collect': 'लेना है', 'Paid': 'पूरा मिला', 'Not sent': 'नहीं भेजा', 'Sent': 'भेजा', 'Every confirmed order: its bill, the money received and what is left to collect.': 'हर पक्का ऑर्डर: बिल, मिला हुआ पैसा और जो लेना बाकी है।', 'Later': 'बाद में', 'Keep it': 'रहने दें', 'Cancel it': 'कैंसल करें', 'Type the amount.': 'रकम लिखें।', 'Tap how the money came.': 'पैसा कैसे मिला, वह दबाएँ।', 'Search name, mobile, bill no.…': 'नाम, मोबाइल, बिल नंबर से ढूँढें…', 'The bill is in Downloads: drag it into the chat': 'बिल Downloads में है: उसे चैट में खींचें', 'Send on WhatsApp': 'WhatsApp पर भेजें',
   // top bar, menu, page bar
   'Charpai': 'Charpai', 'Home': 'होम', 'your day': 'आज का काम', 'the whole team': 'पूरी टीम', 'Dashboard': 'डैशबोर्ड',
@@ -13163,4 +13294,4 @@ if (startQ) openQLink(startQ[0], startQ[1]);
 </body>
 </html>
 
-<!-- build 20261227-014604 -->
+<!-- build 20261228-121022 -->
