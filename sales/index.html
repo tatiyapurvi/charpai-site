@@ -11811,6 +11811,7 @@ function hsnGuess(k, l){
   if (k === 'blinds' || k === 'hw') { if (/\bremote\b/.test(head)) return '85269200'; if (/\bmotor\b/.test(head)) return '85014090'; }
   if (k === 'mattress' && !hsnOk(own)) return /protector/.test(p) ? '63041910' : /pillow/.test(p) ? '94049099' : /mattress/.test(head) ? '94042190' : own;
   if (hsnOk(own)) return own;
+  if (/^foam\b/.test(head.trim())) return '39211310';   // Purvi, 28 Dec. Here and not in Settings: a new code there changes quoteSig and marks sent foam quotations as changed
   if (/^(installation|fitting|making charges?|stitching)$/.test(head.trim())) return String(H.install || H.stitching || '').trim();
   if (k === 'blinds') return !/\bblind/.test(head) ? '' : /wood/.test(head) ? (/faux|\bps\b|\d+ps\b/.test(p) ? '39253000' : /bamboo/.test(p) || +l.gst === 5 ? '44219990' : '') : '63039990';
   if (k === 'fabric' || (k === 'uph' && /fabric/.test(head))) return hsnOfFabric(l.what);
@@ -13294,4 +13295,4 @@ if (startQ) openQLink(startQ[0], startQ[1]);
 </body>
 </html>
 
-<!-- build 20261228-121022 -->
+<!-- build 20261228-123559 -->
