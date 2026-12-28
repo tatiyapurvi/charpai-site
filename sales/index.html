@@ -60,6 +60,11 @@ body{margin:0}
 .sr-hint{color:#5F6964;font-size:13.5px;margin:12px 0 0}
 @media (prefers-color-scheme:dark){.sr{background:#121614;color:#E6EAE6}.sr-chip,.sr-f input,.sr-f textarea{background:#1A1F1C;color:#E6EAE6;border-color:#323A35}.sr-chip[aria-pressed=true]{background:#E6EAE6;color:#121614}.sr-seg{background:#1A1F1C}.sr-seg button[aria-pressed=true]{background:#323A35;color:#E6EAE6}.g-sr{color:#E6EAE6;border-color:#4A534E}}
 .g-wait{text-align:center;color:#5F6964}
+#viewbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:14px;max-width:calc(100vw - 24px);box-sizing:border-box;padding:9px 9px 9px 18px;border-radius:16px;background:#1F2A26;color:#fff;box-shadow:0 6px 24px rgba(0,0,0,.22);font:14px/1.3 system-ui,sans-serif;transition:background .2s}
+#viewbar b,#viewbar small{display:block}#viewbar b{font-weight:600}#viewbar small{font-size:12.5px;opacity:.85}#viewbar.hit{background:#B4531A}
+#viewbar button{border:0;border-radius:10px;padding:9px 15px;font:600 14px system-ui,sans-serif;background:#fff;color:#1F2A26;cursor:pointer;flex:none}
+@media(max-width:700px){#viewbar{left:12px;right:88px;bottom:18px;transform:none;max-width:none;justify-content:space-between;gap:10px;padding-left:14px}#viewbar span{min-width:0}#viewbar b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+@media print{#viewbar{display:none}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -71,6 +76,63 @@ body{margin:0}
 const FIREBASE_CONFIG = {"apiKey": "AIzaSyCI2oZoqbYmVuWhDoXeT_HgJEJsvG7rEko", "authDomain": "charpai-sales.firebaseapp.com", "projectId": "charpai-sales", "storageBucket": "charpai-sales.firebasestorage.app", "messagingSenderId": "116272251297", "appId": "1:116272251297:web:753e336452c64b78b2cbe0"};
 const OWNER = 'tatiyapurvi@gmail.com';
 const CO_OWNERS = ['jtatiya16@gmail.com'];
+// 28 Dec (Purvi: "in setting, people … one more button that shows me the entire app through their login's eyes"). ?view=<email> (or
+// ?view=accounts while nobody has the accounts job) opens the app as that person. Purvi's own Google login only. LOOKING ONLY: her login
+// is still the one Firebase sees, so every write is refused here, and reads that firestore.rules would refuse that person are refused too.
+const VIEW = (new URLSearchParams(location.search).get('view') || '').trim().toLowerCase();
+const VIEW_SAY = 'You are only looking. Nothing is saved or sent.';
+let viewTouch = 0, viewTimer = null;
+function viewFlash(){ const b = document.getElementById('viewbar'); if (!b || Date.now() - viewTouch > 4000) return;   // only when she did something, not for the app's own saves
+  b.classList.add('hit'); clearTimeout(viewTimer); viewTimer = setTimeout(() => b.classList.remove('hit'), 1600); }
+const viewNo = () => { viewFlash(); return Promise.reject(Object.assign(new Error(VIEW_SAY), {code: 'view-only'})); };
+if (VIEW) {   // before the page reads anything: this tab gets its own empty memory, so Purvi's half-typed sheet on this device is never touched
+  const real = window.localStorage, m = new Map(); for (const k of ['charpai-theme', 'charpai-lang']) { try { const v = real.getItem(k); if (v != null) m.set(k, v); } catch (_) {} }
+  const mem = {getItem: k => m.has(String(k)) ? m.get(String(k)) : null, setItem: (k, v) => { m.set(String(k), String(v)); }, removeItem: k => { m.delete(String(k)); }, clear: () => m.clear(), key: i => [...m.keys()][i] ?? null, get length(){ return m.size; }};
+  Object.defineProperty(window, 'localStorage', {configurable: true, get: () => mem});
+  for (const t of ['pointerdown', 'keydown']) document.addEventListener(t, () => { viewTouch = Date.now(); }, true);
+  const open0 = window.open.bind(window);   // no WhatsApp, no mail, no share from here; a map may open
+  window.open = (u, ...a) => /^https:\/\/(www\.)?(google\.[a-z.]+\/maps|maps\.)/.test(String(u || '')) ? open0(u, ...a) : (viewFlash(), null);
+  document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href]'); if (a && /^(mailto:|tel:|sms:|whatsapp:|https:\/\/(wa\.me|[a-z]+\.whatsapp\.com|mail\.google\.com))/i.test(a.href)) { e.preventDefault(); e.stopPropagation(); viewFlash(); } }, true);
+  try { Object.defineProperty(navigator, 'share', {configurable: true, value: () => { viewFlash(); return Promise.reject(Object.assign(new Error(VIEW_SAY), {name: 'AbortError'})); }}); } catch (_) {}
+}
+// the database as this person would get it. who = {email, admin, owner, accounts, trial, noPurchase}
+function viewDb(real, who){
+  const OWNED = ['clients', 'drafts', 'todos', 'notes', 'qversions', 'bills', 'payments', 'sends'], ALL_ACC = ['clients', 'qversions', 'bills', 'payments', 'sends'];
+  const deny = () => Object.assign(new Error('Missing or insufficient permissions.'), {code: 'permission-denied'});
+  const shut = col => ((col === 'costs' || col === 'catcost') && !who.owner) || (col === 'users' && who.trial) || (['purchase', 'counters', 'bills', 'payments', 'sends'].includes(col) && who.noPurchase);
+  const every = col => !OWNED.includes(col) || who.admin || (who.accounts && ALL_ACC.includes(col));
+  const own = (col, d) => every(col) || !d.exists || d.data().ownerEmail === who.email || (col === 'todos' && d.data().by === who.email);
+  const listen = (r, test, a) => { const o = a[0] && typeof a[0] === 'object' && !a[0].next ? a.shift() : null, h = a[0] && a[0].next ? a[0] : {next: a[0], error: a[1]}, no = () => { h.error && h.error(deny()); };
+    if (!test()) { const t = setTimeout(no, 0); return () => clearTimeout(t); }
+    const next = s => test(s) ? h.next(s) : no(), err = e => h.error && h.error(e); return o ? r.onSnapshot(o, next, err) : r.onSnapshot(next, err); };
+  const doc = r => { const col = r.path.split('/')[0], ok = s => !(shut(col) && !(col === 'users' && r.id === who.email)) && (!s || own(col, s));
+    return {id: r.id, path: r.path, _real: r, get: async (...a) => { if (!ok()) throw deny(); const s = await r.get(...a); if (!ok(s)) throw deny(); return s; }, onSnapshot: (...a) => listen(r, ok, a),
+      set: viewNo, update: viewNo, delete: viewNo, collection: () => { throw deny(); }}; };
+  const query = (r, col, mine) => { const ok = () => !shut(col) && (mine || every(col)), again = f => (...a) => query(r[f](...a), col, mine);
+    return {_real: r, get: async (...a) => { if (!ok()) throw deny(); return r.get(...a); }, onSnapshot: (...a) => listen(r, ok, a),
+      where: (f, op, v) => query(r.where(f, op, v), col, mine || (op === '==' && v === who.email && (f === 'ownerEmail' || (f === 'by' && col === 'todos')))),
+      orderBy: again('orderBy'), limit: again('limit'), limitToLast: again('limitToLast'), startAt: again('startAt'), startAfter: again('startAfter'), endAt: again('endAt'), endBefore: again('endBefore')}; };
+  return {doc: p => doc(real.doc(p)), collection: p => { const c = real.collection(p); return Object.assign(query(c, p.split('/')[0], false), {id: c.id, path: c.path, doc: (...a) => doc(c.doc(...a)), add: viewNo}); },
+    batch: () => { const b = {set: () => b, update: () => b, delete: () => b, commit: viewNo}; return b; }, runTransaction: viewNo};
+}
+// who the app thinks is signed in, in this tab
+async function viewOpen(real, uid, platform){
+  const gone = msg => gateShow('g-denied', msg); let p;
+  if (VIEW === 'accounts') p = {name: 'Accounts', role: 'sales', job: 'Accounts', active: true};
+  else { try { const d = await real.doc('users/' + VIEW).get(); p = d.exists ? d.data() : null; } catch (_) {} }
+  if (!p || p.active === false) return gone(`${VIEW} is not on the team list, or is switched off.`);
+  const owner = VIEW === OWNER || CO_OWNERS.includes(VIEW), admin = owner || p.role === 'admin', trial = !!p.trial;
+  const db = viewDb(real, {email: VIEW, admin, owner, trial, accounts: !trial && p.job === 'Accounts', noPurchase: trial || VIEW === 'rhv4748@gmail.com' || VIEW === SHOWROOM_EMAIL});
+  const close = () => { window.close(); setTimeout(() => { location.href = location.pathname + '#people'; }, 150); };
+  const bar = document.createElement('div'); bar.id = 'viewbar';
+  const t = document.createElement('span'), b = document.createElement('b'), s = document.createElement('small'), x = document.createElement('button');
+  b.textContent = 'Seeing as ' + (p.name || VIEW); s.textContent = VIEW_SAY; x.textContent = 'Close'; x.onclick = close; t.append(b, s); bar.append(t, x); document.body.append(bar); document.body.classList.add('viewing');
+  if (VIEW === SHOWROOM_EMAIL) { showroomOpen(db, {email: VIEW, name: p.name || 'Showroom', uid: 'view', signOut: close}); return 'showroom'; }
+  window.CHARPAI_PLATFORM = Object.assign({}, platform, {viewing: true, email: VIEW, name: p.name || VIEW, role: p.role, trial, job: p.job || '', phone: p.phone || '', admin, owner, pw: !!p.pw,
+    signOut: close, emailVerified: () => true, hasPassword: () => !!p.pw, setPassword: viewNo, createPasswordUser: viewNo, gmailToken: viewNo});
+  return {db, user: {isOwner: async () => owner, canEdit: async () => admin, id: async () => 'view', can: async () => true}};
+}
+
 // 8 Dec (Purvi: "a showroom login button … logged in on the iPad at the showroom … they can only add new enquiries from any of the
 // device types and save them, also let them select who attended the customer").
 // The showroom login (SHOWROOM_EMAIL) never opens the app: the shell shows this one screen instead and the app is never handed the
@@ -198,8 +260,8 @@ const auth = firebase.auth(), fs = firebase.firestore();
 // Safari on a Mac, the database uses plain repeated requests (long polling) instead. ?longpoll=1 forces it anywhere (testing).
 const UA = navigator.userAgent, APPLE_WEB = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1) || (/Safari/.test(UA) && !/Chrome|Chromium|Edg|OPR|Firefox/.test(UA));
 if (APPLE_WEB || /[?&]longpoll=1\b/.test(location.search)) { try { fs.settings({experimentalForceLongPolling: true}); __mark('long polling on'); } catch (e) {} }
-let ready, USER = null; const whenReady = new Promise(r => ready = r);
-window.claude = {use: async name => { await whenReady; return name === 'db' ? fs : name === 'user' ? USER : null; }};
+let ready, USER = null, DB = fs; const whenReady = new Promise(r => ready = r);
+window.claude = {use: async name => { await whenReady; return name === 'db' ? DB : name === 'user' ? USER : null; }};
 function gateShow(which, msg){
   const g = document.getElementById('gate'); g.hidden = false;
   for (const id of ['g-login', 'g-wait', 'g-denied', 'g-srlogin']) document.getElementById(id).hidden = id !== which;
@@ -242,6 +304,11 @@ auth.onAuthStateChanged(async u => {
       const r = await sec.auth().signInWithPopup(pr); const out = {token: r.credential && r.credential.accessToken, email: String(r.user && r.user.email || '').toLowerCase()};
       try { await sec.auth().signOut(); } catch (_) {} return out; }};
   USER = {isOwner: async () => owner, canEdit: async () => admin, id: async () => u.uid, can: async () => true};
+  if (VIEW) {   // 28 Dec: see the app as someone else (app/viewas.js), Purvi only
+    if (!(email === OWNER && viaGoogle)) { location.replace(location.pathname); return; }
+    const v = await viewOpen(fs, u.uid, window.CHARPAI_PLATFORM); if (!v) return;
+    if (v === 'showroom') { document.getElementById('gate').hidden = true; return; }
+    DB = v.db; USER = v.user; }
   document.getElementById('gate').hidden = true;
   __mark('app handed the database'); ready();
 });
@@ -2379,6 +2446,7 @@ body.tui #qm-det .qm-chev{display:none}
 body.tui #qm-det .qd-pill{grid-column:3;grid-row:1/3;background:var(--ink);color:var(--paper);font-weight:600;font-size:15px;padding:11px 18px;border-radius:999px;white-space:nowrap}
 body.tui .q-open #qm-det .qd-pill{background:var(--line2);color:var(--ink)}
 body.tui #v-quote #q-left:not(.q-open) #qm-det{border-radius:16px}
+.cl-wrap.pp-wrap{max-width:1240px}.pp-wrap a.btn{color:inherit;text-decoration:none;display:inline-block}@media(min-width:1100px){.pp-wrap .ptable td.r{white-space:nowrap}}
 </style>
 
 <header class="tape">
@@ -6465,6 +6533,7 @@ async function savePrices(){
     }
   } catch (e) {
     if (e && e.code === 'invalid_argument') { canEditPrices = false; renderPrices(); setStatus('You can see prices but not change them', 'err'); }
+    else if (PF && PF.viewing) setStatus('Only looking: not saved', '');
     else setStatus('Not saved. Check the internet, then change any price again.', 'err');
   }
   saving = false;
@@ -7265,6 +7334,7 @@ function renderCbar0(){
   const cid = current === 'client' ? cpId : state.clientId, here = cid === state.clientId;
   const c = CL.byId.get(cid) || {name: here ? state.house : '', latest: 0};
   const saveTxt = !here || current === 'client' ? '' : draftErr === 'perm' ? `<span class="cbar-save err">Not saved for the team: ${PF ? 'ask Purvi to check your access' : 'ask Purvi to make you a Contributor'}</span>`
+    : draftErr && PF && PF.viewing ? '<span class="cbar-save">Only looking: not saved</span>'
     : draftErr ? '<span class="cbar-save err">Not saved yet (no internet?). Kept on this device.</span>'
     : draftBusy || draftTimer ? '<span class="cbar-save">Saving…</span>' : '<span class="cbar-save">Saved ✓</span>';
   const nm = esc((here ? state.house : '') || c.name || 'No name'), page = current === 'quote' ? 'View quotation' : current === 'client' ? '' : current === 'msheet' ? 'View measurement sheet' : current === 'docs' ? 'Documents' : 'Measurement sheet form';   // names as on the buttons (20 Oct)
@@ -7408,7 +7478,7 @@ function setupPlatform(){
     localStorage.setItem(WHOKEY, ME_EMAIL); UNDO.clear(); } } catch(_){}
   document.body.classList.add('platform');
   const acct = document.createElement('div'); acct.className = 'acct';
-  acct.innerHTML = `<span><b>${esc(PF.name || PF.email)}</b><small>${IS_ADMIN ? 'Admin' : 'Sales'}</small></span><button class="btn" id="signout">Sign out</button>`;
+  acct.innerHTML = `<span><b>${esc(PF.name || PF.email)}</b><small>${IS_ADMIN ? 'Admin' : isAccounts() ? 'Accounts' : 'Sales'}</small></span><button class="btn" id="signout">Sign out</button>`;
   document.querySelector('.tape-in').appendChild(acct);
   $('#signout').onclick = () => signOutHere();
   $('#tab-d').hidden = false; $('#tab-s-s').textContent = IS_ADMIN ? 'prices, people' : 'your account'; $('#tab-d-s').textContent = IS_ADMIN ? 'the whole team' : 'your day';
@@ -7492,15 +7562,18 @@ function seedMissing(){   // the executives Purvi sent on 3 Oct that aren't on t
   const byKey = new Map([...PEOPLE].map(([id, p]) => [nameKey(p.name), [id, p]]));
   return TEAM_SEED.filter(([n, ph]) => { const m = byKey.get(nameKey(n)); return !m || !m[1].phone; });
 }
+// 28 Dec (Purvi): the whole app through someone's login (app/viewas.js); her login only
+const canView = () => !!PF && !PF.viewing && ME_EMAIL === OWNER_EMAIL;
 function renderPeople(){
   const el = $('#people-body'); if (!el) return;
   const counts = new Map(); CL.list.forEach(c => counts.set(c.ownerEmail || '', (counts.get(c.ownerEmail || '') || 0) + 1));
   const all = [...PEOPLE].sort((a, b) => (a[1].active === false) - (b[1].active === false) || String(a[1].name).localeCompare(String(b[1].name)));
   const jobs = uniq(all.map(([, p]) => jobOf(p))); if (pJob && !jobs.includes(pJob)) pJob = '';
   const list = all.filter(([, p]) => !pJob || jobOf(p) === pJob), seed = seedMissing();
-  el.innerHTML = `<div class="cl-wrap"><div class="cl-head"><h2>People</h2><button class="btn solid big" data-act="add">+ Add person</button></div>
+  el.innerHTML = `<div class="cl-wrap pp-wrap"><div class="cl-head"><h2>People</h2><button class="btn solid big" data-act="add">+ Add person</button></div>
     <p class="hint" style="margin:-6px 0 12px">Everyone at Charpai. A sales executive's name and mobile go on their clients' quotations. Only people with an email can sign in: sales executives see only their own clients, admins see everyone. Dealer prices and margins are shown to Purvi only.</p>
     ${seed.length ? `<div class="card seed"><div><b>${seed.length} sales executive${seed.length > 1 ? 's' : ''} from your list ${seed.length > 1 ? 'are' : 'is'} not added yet</b><div class="hint">${seed.map(([n, ph]) => esc(n) + ' · ' + ph).join(' &nbsp;·&nbsp; ')}</div></div><button class="btn solid" data-act="seed">Add them</button></div>` : ''}
+    ${canView() && !all.some(([id, p]) => canLogin(id) && p.active !== false && p.job === 'Accounts') ? `<div class="card seed"><div><b>See the app as Accounts</b><div class="hint">Nobody has the accounts login yet. This shows what they will see.</div></div><a class="btn" target="_blank" href="?view=accounts">See as Accounts</a></div>` : ''}
     ${jobs.length > 1 ? `<div class="pfilter">${['', ...jobs].map(j => `<button class="fpill" data-job="${esc(j)}" aria-pressed="${pJob === j}">${j ? esc(j) : 'Everyone'} <small>${all.filter(([, p]) => !j || jobOf(p) === j).length}</small></button>`).join('')}</div>` : ''}
     <div class="clist" style="overflow-x:auto"><table class="ptable"><thead><tr><th>Name</th><th>Job</th><th>Mobile</th><th class="hide-s">Email · sign-in</th><th class="hide-s">Sees</th><th class="hide-s">Clients</th><th></th></tr></thead><tbody>
     ${list.map(([id, p]) => `<tr class="${p.active === false ? 'off' : ''}">
@@ -7510,7 +7583,7 @@ function renderPeople(){
       <td class="hide-s">${canLogin(id) ? `${esc(id)}<div class="hint">${p.pw ? 'email + password' : 'Google'}</div>` : '<span class="none">No email yet: can’t sign in</span>'}</td>
       <td class="hide-s">${canLogin(id) ? (trialP(id) ? 'Own clients · <span class="pill">Jaydurga</span>' : p.role === 'admin' ? 'Every client' : 'Own clients') : '<span class="none">—</span>'}</td>
       <td class="hide-s mono">${trialP(id) ? CL.trial.filter(c => c.ownerEmail === id).length : counts.get(id) || 0}</td>
-      <td class="r">${PF && PF.owner && canLogin(id) && id !== ME_EMAIL && p.active !== false ? `<button class="btn" data-act="setpw" data-e="${esc(id)}">Set password</button> ` : ''}<button class="btn" data-act="edit" data-e="${esc(id)}">Edit</button>${id === ME_EMAIL ? '' : ` <button class="btn" data-act="toggle" data-e="${esc(id)}">${p.active === false ? 'Switch on' : 'Switch off'}</button>`}</td></tr>`).join('')}
+      <td class="r">${canView() && canLogin(id) && id !== ME_EMAIL && p.active !== false ? `<a class="btn" target="_blank" href="?view=${encodeURIComponent(id)}" title="Opens the app as ${esc(p.name || id)} sees it. Nothing you do there is saved.">See as</a> ` : ''}${PF && PF.owner && canLogin(id) && id !== ME_EMAIL && p.active !== false ? `<button class="btn" data-act="setpw" data-e="${esc(id)}">Set password</button> ` : ''}<button class="btn" data-act="edit" data-e="${esc(id)}">Edit</button>${id === ME_EMAIL ? '' : ` <button class="btn" data-act="toggle" data-e="${esc(id)}">${p.active === false ? 'Switch on' : 'Switch off'}</button>`}</td></tr>`).join('')}
     </tbody></table></div>
     ${PF && PF.owner ? `<div class="card" style="margin-top:14px"><h3>Bring in a file from Claude</h3><p class="hint" style="margin:0 0 10px">Adds or replaces supplier lists, prices or costs from a file Claude made for you (for example a new price list). Only the lists in the file change; clients are not touched.</p>
       <label class="btn solid" style="display:inline-block">Choose the file<input type="file" id="imp" accept=".json,application/json" hidden></label> <span class="hint" id="imp-msg"></span></div>` : ''}</div>`;
@@ -9101,7 +9174,7 @@ async function cpFlush(){
   }
 }
 let cpBusy = 0;
-function cpSaving(on, err){ const s = $('#cp-saved'); if (!s) return; s.className = 'cbar-save' + (err ? ' err' : ''); s.textContent = err ? 'Not saved. Check the internet.' : on || cpBusy || Object.keys(cpTimers).length ? 'Saving…' : 'Saved ✓'; }
+function cpSaving(on, err){ const s = $('#cp-saved'); if (!s) return; s.className = 'cbar-save' + (err ? ' err' : ''); s.textContent = err ? (PF && PF.viewing ? 'Only looking: not saved' : 'Not saved. Check the internet.') : on || cpBusy || Object.keys(cpTimers).length ? 'Saving…' : 'Saved ✓'; }
 async function saveField(k, v){
   cpBusy++;
   try {
@@ -10058,7 +10131,7 @@ function renderSettings(){
   const admin = !PF || IS_ADMIN;
   el.innerHTML = `<div class="set">
     <div class="cl-head"><h2>Settings</h2></div>
-    ${PF ? `<div class="card set-me"><span class="av big">${esc(initials(PF.name || PF.email))}</span><div><b>${esc(PF.name || '')}</b><span class="hint">${esc(PF.email)} · ${IS_ADMIN ? 'Admin' : 'Sales executive'}</span></div><button class="btn" data-set="out">Sign out</button></div>` : ''}
+    ${PF ? `<div class="card set-me"><span class="av big">${esc(initials(PF.name || PF.email))}</span><div><b>${esc(PF.name || '')}</b><span class="hint">${esc(PF.email)} · ${IS_ADMIN ? 'Admin' : isAccounts() ? 'Accounts' : 'Sales executive'}</span></div><button class="btn" data-set="out">Sign out</button></div>` : ''}
     ${setPwCard()}
     <div class="card"><h3>Screen</h3><p class="hint" style="margin:0 0 10px">Light or dark. Remembered on this phone or laptop.</p><div class="set-theme"></div></div>
     ${admin ? `<div class="set-grid">
@@ -12667,13 +12740,14 @@ const DK_PDF_ICON = '<svg viewBox="0 0 40 48" width="40" height="48" aria-hidden
 const DK = {lists: new Map(), err: new Map(), loading: new Set(), up: [], full: new Map(), running: 0, lastType: '', snack: null, seq: 0, done: {}};
 try { DK.lastType = localStorage.getItem('charpai-doc-type') || ''; } catch (_) {}
 
-const DOC_ERR = {'not-your-client': "This client isn't yours, so its documents don't open for your login.", 'not-allowed': "Your login can't open documents. Ask Purvi.",
+const DOC_ERR = {'view-only': 'You are only looking. Nothing is saved or sent.', 'not-your-client': "This client isn't yours, so its documents don't open for your login.", 'not-allowed': "Your login can't open documents. Ask Purvi.",
   'no-client': 'This client is not saved yet. Go back and open it again.', 'bad-login': 'Your login has expired. Reload the page and sign in again.',
   'not-set-up': 'Documents are being set up. Ask Purvi.', 'too-big': 'Too big: the most is 20 MB per file.', 'bad-type': 'Only photos and PDFs can be added.',
   'not-yours': 'Only the person who added it (or an admin) can change or delete it.', 'no-file': 'That file is no longer there.', 'no-preview': "Google Drive is still making this photo's preview. Try again in a minute."};
 const docErr = er => DOC_ERR[er && er.message] || (er && /fetch|network|load failed/i.test(er.message || '') ? 'No internet? Try again.' : "Google Drive didn't answer. Try again.");
 
 async function docsCall(op, body = {}, onPct){
+  if (PF && PF.viewing && !['list', 'get'].includes(op)) throw new Error('view-only');   // 28 Dec: seeing the app as someone else changes nothing
   if (DOCS_FAKE) return docsFake(op, body);
   if (!DOCS_URL) throw new Error('not-set-up');
   const token = await PF.idToken();
@@ -13069,7 +13143,7 @@ function askSetPw(email){
   });
 }
 
-function toast(m){ const d = document.createElement('div'); d.className = 'toast'; d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); }
+function toast(m){ if (PF && PF.viewing && /not saved|couldn.t|could not|internet|only looking/i.test(m)) m = 'You are only looking. Nothing is saved or sent.'; const d = document.createElement('div'); d.className = 'toast'; d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); }
 
 // Light / dark switch in the yellow bar (Purvi, 2 Oct). Starts from the phone or laptop's own setting; a tap is remembered on this device.
 function themeSwitch(){
@@ -13192,7 +13266,7 @@ function mDrawerFill(){
   const theme = document.querySelector('.tape .theme-sw:not(.lang-sw)'), lang = document.querySelector('.tape .lang-sw');
   const clone = (el, k) => { if (!el) return ''; const c = el.cloneNode(true); c.removeAttribute('class'); c.className = 'md-seg'; c.dataset.msw = k; return c.outerHTML; };
   MD.innerHTML = `<nav class="md-panel" aria-label="Menu"><div class="md-head"><span class="md-brand">Charpai</span><button class="mb-i" data-md="close" aria-label="Close menu"><svg viewBox="0 0 24 24" width="22" height="22" style="width:22px;height:22px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    ${PF ? `<div class="md-me"><span class="av">${esc(initials(PF.name || PF.email))}</span><span><b>${esc(PF.name || PF.email)}</b><small>${IS_ADMIN ? 'Admin' : 'Sales'}</small></span></div>` : ''}
+    ${PF ? `<div class="md-me"><span class="av">${esc(initials(PF.name || PF.email))}</span><span><b>${esc(PF.name || PF.email)}</b><small>${IS_ADMIN ? 'Admin' : isAccounts() ? 'Accounts' : 'Sales'}</small></span></div>` : ''}
     <div class="md-list">${items}</div>
     <div class="md-opts">${clone(theme, '.theme-sw:not(.lang-sw)')}${clone(lang, '.lang-sw')}</div>
     ${$('#signout') ? `<button class="md-it md-out" data-md="out">${mIcon('out')}<span><b>Sign out</b></span></button>` : ''}</nav>`;
@@ -13295,4 +13369,4 @@ if (startQ) openQLink(startQ[0], startQ[1]);
 </body>
 </html>
 
-<!-- build 20261228-123559 -->
+<!-- build 20261228-125107 -->
