@@ -6703,6 +6703,18 @@ const Store = {
   // 29 Oct: the shared purchase list (purchase.js); every login reads it (firestore.rules: match /purchase). auto = not an undo step
   watchPurchase: (fn, err) => (q => meTrial() ? q.where('ownerEmail', '==', ME_EMAIL) : q)(db.collection('purchase').where('active', '==', true)).onSnapshot(s => fn(s.docs.map(d => Object.assign({id: d.id}, d.data()))), err),
   setPurchase: (id, data, auto) => (auto ? UNDO.raw() : db).doc('purchase/' + id).set(clone(data), {merge: true}),
+  // 28 Dec: an order's item list is written ONCE. Every tick, receipt and sticker hangs on an item's number, so a list made again in another
+  // order put 55 receipts on the wrong items. The server's own copy decides (a transaction), never what this device happens to have loaded.
+  ensurePurchase: (id, d) => { const raw = UNDO.raw(), ref = raw.doc('purchase/' + id); return raw.runTransaction(async tx => {
+    const s = await tx.get(ref), now = s.exists ? s.data() : null;
+    if (now && (now.items || []).length) { if (now.active !== true) tx.set(ref, clone({active: true, confirmedAt: d.confirmedAt, amount: d.amount, name: d.name, ownerEmail: d.ownerEmail, ownerName: d.ownerName}), {merge: true}); return 'kept'; }
+    tx.set(ref, clone(d), {merge: true}); return 'made'; }); },
+  // changes items in place from the server's copy; refuses anything that would add, drop or renumber one
+  fixPurchase: (id, fn) => { const raw = UNDO.raw(), ref = raw.doc('purchase/' + id); return raw.runTransaction(async tx => {
+    const s = await tx.get(ref), now = s.exists ? s.data() : null; if (!now) return null;
+    const items = fn(now); if (!items || JSON.stringify(items) === JSON.stringify(now.items)) return null;
+    if (items.map(x => x.i).join() !== now.items.map(x => x.i).join()) throw new Error('purchase items renumbered: ' + id);
+    tx.set(ref, clone({items}), {merge: true}); return items; }); },
   listVersions: async cid => (await Store.listDocs(cid)).filter(x => x.kind !== 'ms').sort((a, b) => b.n - a.n),
   listSheets: async cid => (await Store.listDocs(cid)).filter(x => x.kind === 'ms').sort((a, b) => b.n - a.n),
   versionExists: async (cid, n) => (await db.doc(`qversions/${cid}_v${n}`).get()).exists,
@@ -11321,7 +11333,8 @@ function greeting(){
 // How it is kept: one shared document per confirmed quotation, purchase/{client}_v{n}: who the client is, the lines to buy (copied from
 // the version the client confirmed, which never changes: line i of version n is item "v{n}_{i}"), and marks per item:
 //   marks: {"v7_3": {o: {at, by, byEmail} | null, r: {at, by, byEmail, qty, sno} | null, s: {at, by, byEmail} | null}}
-//   o = order placed, r = received in our store (qty counted, store number CP-000001…), s = sticker downloaded
+//   o = order placed, r = received in our store (qty counted, store number CP-000001…), s = sticker printed (someone said so, 28 Dec)
+// Because marks hang on the item's number, the item list is written once and never made again (Store.ensurePurchase).
 // Every login reads and marks every order (firestore.rules: match /purchase). The documents are written by whoever can see the client
 // (its salesperson, or an admin): when it is marked Won, and on opening this page for any Won client still missing one (puSync). Practice
 // clients and hidden logins never get one. Stitching and installation are work, not purchases. Ctrl Z takes back a tick or a receipt.
@@ -11373,7 +11386,10 @@ function puRomanFab(l, snap){
   if (!r || !r.x || !(r.m > 0)) return null;
   return {product: PU_TMR + ' fabric', qty: r.m, unit: 'MTR', co: SUPS[r.fs] || 'Company not named', sqft: +l.qty || 0};   // 21 Dec (Purvi): no "For our tailor" line
 }
-const puLines = snap => { const S = (snap.t || {}).S || {}, out = []; let i = 0; for (const sec of Object.keys(S)) for (const l of S[sec] || []) out.push({i: ++i, sec, l}); return out; };
+// numbered in the quotation's own section order (28 Dec): the database gives sections back A to Z, so Object.keys alone numbered the same
+// quotation differently on the device that sent it and on every other one
+const puLines = snap => { const S = (snap.t || {}).S || {}, out = [], rank = k => { const n = SECTIONS.findIndex(([x]) => x === k); return n < 0 ? 99 : n; }; let i = 0;
+  for (const sec of Object.keys(S).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))) for (const l of S[sec] || []) out.push({i: ++i, sec, l}); return out; };
 async function puDoc(c){   // the document for a Won client: its confirmed version's lines
   const V = await versionsOf(c.id), x = Array.isArray(V) && V.find(v => v.n === c.outcome.n); if (!x || !x.snap || !x.snap.t) return null;
   const items = [];
@@ -11397,7 +11413,10 @@ async function puSync(){
   PU.syncing = true; PU.syncSig = sig;
   try {
     const have = new Set(PU.docs.map(d => d.id)), want = new Set(won.map(puId));
-    for (const c of won) if (!have.has(puId(c))) { const d = await puDoc(c); if (d) await Store.setPurchase(puId(c), d, true); }
+    // "not in my list" is not "not made yet": the list may still be loading, or the order was switched off by an undone Won. So the server
+    // is asked, and an order that has its items keeps them (28 Dec)
+    for (const c of won) if (!have.has(puId(c))) { try { const d = await puDoc(c); if (d) await Store.ensurePurchase(puId(c), d); }
+      catch (e) { console.warn('purchase order not made yet', e); PU.syncSig = ''; clearTimeout(PU.retryT); PU.retryT = setTimeout(puSync, 30000); } }
     for (const d of PU.docs) if (!want.has(d.id) && CL.byId.has(d.cid)) await Store.setPurchase(d.id, {active: false}, true);
     await puRomanFix();
   } catch (e) { console.warn('purchase sync', e); }
@@ -11419,15 +11438,16 @@ async function puRomanFix(){
     const T = puLines(x.snap).filter(o => String(o.l.product || '').trim() === PU_TMR).map(o => ({l: o.l, used: false}));
     // in order, by room + details: within the blinds section a version keeps its lines in order, and the sq ft is taken back from the
     // quotation line (the first fix stored another blind's sq ft on some items)
+    const fix = d => { T.forEach(o => { o.used = false; });
     const pick = it => { const o = T.find(o => !o.used && String(o.l.what || '').trim() === it.what && String(o.l.area || '').trim() === it.area) || null; if (o) o.used = true; return o; };
-    const items = d.items.map(it => {
+    return d.items.map(it => {
       if (!isT(it)) return it;
       if (puRec((d.marks || {})[`v${d.n}_${it.i}`] || {}).length) { pick(it); return it; }   // received: left as it is, but it keeps its place in the order
       const base = Object.assign({}, it, {product: PU_TMR, unit: 'SQ FT', qty: it.product === PU_TMR ? +it.qty || 0 : +it.sqft || 0, co: 'Our tailor'});
       delete base.note; delete base.sqft;
       const o = pick(base); if (o) base.qty = +o.l.qty || base.qty;
-      const f = o && puRomanFab(o.l, x.snap); return f ? Object.assign(base, f) : base; });
-    if (JSON.stringify(items) !== JSON.stringify(d.items)) { await Store.setPurchase(d.id, {items}, true); d.items = items; }
+      const f = o && puRomanFab(o.l, x.snap); return f ? Object.assign(base, f) : base; }); };
+    if (JSON.stringify(fix(d)) !== JSON.stringify(d.items)) { const items = await Store.fixPurchase(d.id, x => fix(Object.assign({}, x, {n: d.n}))); if (items) d.items = items; }
   }
 }
 // marking Won / undoing it (setOutcome) keeps the shared list right away
@@ -11496,7 +11516,7 @@ function puReceive(it){
       <dl>${cards.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>
     <label class="pu-qty"><span>Qty that came now</span><span class="pu-qin"><input id="pu-rq" inputmode="decimal" value="${esc(String(left || Math.round(it.qty * 100) / 100))}" autocomplete="off" aria-label="Qty that came now"> ${esc(u)}</span></label>
     ${it.rec.length ? `<p class="pu-close"><button class="linkbtn" data-puclose="1">The rest won't come: close this item</button></p>` : ''}
-    <div class="dlg-acts"><button class="btn" data-dlg="close">Cancel</button><button class="btn" data-pur="only">Mark received</button><button class="btn solid" data-dlg="ok">Mark received and get sticker</button></div></div>`, false, async () => { await puDoReceive(it, true); });
+    <div class="dlg-acts"><button class="btn" data-dlg="close">Cancel</button><button class="btn" data-pur="only">Mark received</button><button class="btn solid" data-dlg="ok">Mark received and get sticker</button></div></div>`, false, () => puDoReceive(it, true));
   dlg._pu = it; setTimeout(() => { const q = $('#pu-rq'); if (q) { q.focus(); q.select(); } }, 40);
 }
 async function puDoReceive(it, sticker){
@@ -11505,7 +11525,7 @@ async function puDoReceive(it, sticker){
   await puWrite(it, Object.assign({rcv: {[rec.sno]: rec}}, it.o ? {} : {o: puStamp()}));   // it came, so it was ordered
   const left = Math.max(0, Math.round(((+it.qty || 0) - it.got - rec.qty) * 100) / 100);
   toast(`${it.name}: ${it.product} · ${puQty(rec.qty, it.unit)} received · ${rec.sno}${left ? ` · ${puQty(left, it.unit)} still to come` : it.rec.length ? ' · all of it has come' : ''}`);
-  if (sticker) await puSticker(puFind(it.did, it.key) || it, rec);
+  return sticker ? puSticker(puFind(it.did, it.key) || it, rec) : undefined;
 }
 dlg.addEventListener('click', async e => {
   const c = e.target.closest('[data-puclose]'); if (c && dlg._pu) { const it = dlg._pu; dlg._pu = null; closeDlg(); await puWrite(it, {c: puStamp()}); toast(`${it.name}: ${it.product} closed with ${puQty(it.got, it.unit)} of ${puQty(it.qty, it.unit)}. Ctrl Z takes it back.`); return; }
@@ -11630,23 +11650,40 @@ async function puSticker(it, rec){
     const {jsPDF} = window.jspdf, doc = new jsPDF({unit: 'mm', format: [100, 70], orientation: 'landscape'}), r = rec;
     puDraw(doc, it, r);
     await saveFile(`Sticker ${r.sno || ''} ${it.name}.pdf`.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' '), doc.output('blob'));
-    if (r.sno && !r.s) await puWrite(it, r.legacy ? {s: puStamp()} : {rcv: {[r.sno]: {s: puStamp()}}}, true, true);   // the third step of the track
+    if (puAskPrinted([{it, x: r, id: r.sno}])) return false;   // false: the question stays open
   } catch (e) { console.warn(e); toast('Could not make the sticker. Check the internet.'); }
+}
+// ---- "Did it print?" (28 Dec 2026, Purvi: "clicking on new … doesnt always include stickers that havent been printed before"). A sticker
+// was marked printed the moment its PDF was made, even if the print window was cancelled or the printer jammed, and then left the New
+// list. Now only a person can say so. Closing the question any other way keeps them as new. Returns false when there is nothing to ask.
+function puAskPrinted(L, again){
+  const N = L.filter(r => r.x.sno && !r.x.s), n = N.length; if (!n) return false;
+  openDlg(`<div class="dlg-in pu-dlg"><h2 id="dlg-title">${n === 1 ? 'Did the sticker print?' : `Did all ${n} stickers print?`}</h2><p class="sub">Say yes only when ${n === 1 ? 'it is' : 'they are'} printed. Until then ${n === 1 ? 'it stays' : 'they stay'} in the new ones.</p>
+    <div class="dlg-acts"><button class="btn" data-puno="1">${again ? 'No, go back' : 'Not yet'}</button><button class="btn solid" data-dlg="ok">Yes, printed</button></div></div>`, false, async () => { puMarkPrinted(N); });
+  dlg._pb = dlg._pus = dlg._pu = null; dlg._pno = again || null;
+  return true;
+}
+dlg.addEventListener('click', e => { if (!e.target.closest('[data-puno]')) return; const again = dlg._pno; dlg._pno = null; closeDlg(); if (again) again(); });
+function puMarkPrinted(L){   // the Sticker step on every row printed: one write per client's document
+  const by = new Map(); for (const {it, x} of L) { const m = by.get(it.did) || {}; m[it.key] = puDeep(m[it.key] || {}, x.legacy ? {s: puStamp()} : {rcv: {[x.sno]: {s: puStamp()}}}); by.set(it.did, m); }
+  for (const [did, marks] of by) { const d = (PU.docs || []).find(z => z.id === did); if (d) d.marks = puDeep(d.marks || {}, marks);
+    Store.setPurchase(did, {marks}, true).catch(() => toast('Not saved. Check the internet and try again.')); }
+  renderPurchase(); toast(`${L.length} sticker${L.length === 1 ? '' : 's'} marked printed`);
 }
 // ---- Print stickers (Purvi, 18 Dec 2026: "a button … bulk print … select multiple … received items and print them together. on one a4
 // size sheet … 8 stickers. currently my employee has to download them all separate then arrange them on printer sheet … most minimum
 // number of clicks"). One button on the Purchase page → every sticker not printed yet is already ticked → Print. Two clicks, then the
 // printer. A4 = 2 across × 4 down of the same 100 × 70 mm sticker, (210 − 200) / 2 = 5 mm at the sides, (297 − 280) / 2 = 8.5 mm top and
-// bottom. Each delivery (CP number) is one sticker, as before; printed ones get the Sticker step on their row.
+// bottom. Each delivery (CP number) is one sticker, as before; once someone says they printed, they get the Sticker step on their row.
 const PU_A4 = {w: 210, h: 297, cols: 2, rows: 4, sw: 100, sh: 70};
 // every sticker, a client's together (the client with the newest delivery first), within a client by store number: the list and the sheet
 // come out in the same order, so the store sticks them on client by client
 const puAllRecs = () => { const L = [], last = new Map(); for (const it of puItems()) for (const x of it.rec) { L.push({it, x, id: x.sno}); if (String(x.at) > (last.get(it.did) || '')) last.set(it.did, String(x.at)); }
   return L.sort((a, b) => last.get(b.it.did).localeCompare(last.get(a.it.did)) || a.it.did.localeCompare(b.it.did) || String(a.x.sno).localeCompare(String(b.x.sno))); };
 const puSheets = n => Math.ceil(n / (PU_A4.cols * PU_A4.rows));
-function puBulk(){
+function puBulk(keep){   // keep: the ones ticked before, when they come back because nothing printed
   const L = puAllRecs(); if (!L.length) { toast('Nothing received yet, so no stickers to print.'); return; }
-  const fresh = L.filter(r => !r.x.s); PU.pick = new Set(fresh.map(r => r.id));
+  const fresh = L.filter(r => !r.x.s); PU.pick = Array.isArray(keep) ? new Set(keep) : new Set(fresh.map(r => r.id));
   const G = new Map(); for (const r of L) { if (!G.has(r.it.did)) G.set(r.it.did, []); G.get(r.it.did).push(r); }
   const rows = [...G.values()].map(g => `<div class="pb-g"><label class="pb-gh"><input type="checkbox" data-pbg="${esc(g[0].it.did)}"><b>${esc(g[0].it.name)}</b><small>${g.length} sticker${g.length === 1 ? '' : 's'}</small></label>
     ${g.map(({it, x, id}) => `<label class="pb-r"><input type="checkbox" data-pbr="${esc(id)}" data-pbd="${esc(it.did)}"><span><b>${esc(it.what || it.product)}</b><small>${esc(x.sno)} · ${puQty(x.qty, it.unit)}${it.area ? ' · ' + esc(it.area) : ''} · ${esc(cardDay(x.at) || '')}</small></span>${x.s ? '<em>printed</em>' : '<em class="new">new</em>'}</label>`).join('')}</div>`).join('');
@@ -11682,10 +11719,8 @@ async function puPrintMany(L){
     const name = `Stickers ${L.length} ${new Date().toLocaleDateString('en-GB', {day: 'numeric', month: 'short'})}.pdf`;
     if (win) { if (!waOnApp()) doc.autoPrint(); win.location.href = doc.output('bloburl'); }
     else if (!frame || !(await puPrintPdf(doc))) await saveFile(name, doc.output('blob'));
-    // the Sticker step on every row printed: one write per client's document
-    const by = new Map(); for (const {it, x} of L) { if (x.s || !x.sno) continue; const m = by.get(it.did) || {}; m[it.key] = puDeep(m[it.key] || {}, x.legacy ? {s: puStamp()} : {rcv: {[x.sno]: {s: puStamp()}}}); by.set(it.did, m); }
-    for (const [did, marks] of by) { const d = (PU.docs || []).find(z => z.id === did); if (d) d.marks = puDeep(d.marks || {}, marks); try { await Store.setPurchase(did, {marks}, true); } catch (_) {} }
-    renderPurchase(); toast(`${L.length} sticker${L.length === 1 ? '' : 's'} on ${puSheets(L.length)} A4 sheet${puSheets(L.length) === 1 ? '' : 's'}`);
+    const ids = L.map(r => r.id); if (puAskPrinted(L, () => puBulk(ids))) return false;   // false: the question stays open
+    toast(`${L.length} sticker${L.length === 1 ? '' : 's'} on ${puSheets(L.length)} A4 sheet${puSheets(L.length) === 1 ? '' : 's'}`);
   } catch (e) { console.warn(e); if (win) win.close(); toast('Could not make the stickers. Check the internet.'); return false; }
   dlg._pb = null;
 }
@@ -12652,7 +12687,7 @@ const HI = {
   'Saved as you type. Done takes you back to their page.': 'लिखते ही सेव होता है। "हो गया" दबाकर उनके पेज पर वापस जाएँ।',
   'Change': 'बदलें', 'Cancel': 'रहने दें',
   'Updated today · not sent': 'आज बदला · भेजा नहीं', 'Part quotation': 'आधा कोटेशन', 'Part quotation, amounts were hidden': 'आधा कोटेशन, रकम छुपी थी',
-  "What's different in the updated one": 'बदले हुए कोटेशन में क्या अलग है', 'They agreed to an older one?': 'कोई पुराना कोटेशन माना?', 'Send updated first': 'पहले बदला हुआ भेजें', 'Pick one to mark won': 'Won के लिए एक चुनें', 'Rest came': 'बाक़ी आ गया', 'Stickers': 'स्टिकर', 'The rest came?': 'बाक़ी आ गया?', 'Qty that came now': 'अभी कितना आया', "The rest won't come: close this item": 'बाक़ी नहीं आएगा: यह आइटम बंद करें', 'Which sticker?': 'कौन सा स्टिकर?', 'Came so far': 'अब तक आया', 'Still to come': 'अभी आना है', 'My practice clients': 'मेरे प्रैक्टिस क्लाइंट', 'Trying the software (Jaydurga)': 'सॉफ़्टवेयर आज़मा रहे हैं (Jaydurga)', 'Sees only their own clients, never the Charpai team or orders. Hidden from everyone; admins see them with the Jaydurga filter.': 'सिर्फ़ अपने क्लाइंट देखते हैं, Charpai की टीम या ऑर्डर कभी नहीं। सबसे छिपे रहते हैं; एडमिन इन्हें Jaydurga फ़िल्टर से देखते हैं।', 'Received': 'आ गया', 'Hand over': 'सौंपें', 'Handed over': 'सौंप दिया', 'Handed over to': 'किसको सौंपा', 'Hand over again': 'फिर से सौंपें', 'Number': 'नंबर', 'Mobile number': 'मोबाइल नंबर', 'Tailor': 'दर्ज़ी', 'Fitter': 'फ़िटर', 'Driver': 'ड्राइवर', 'Who is it? e.g. Polisher': 'कौन है? जैसे पॉलिश वाला', 'See its full trail': 'इसका पूरा हिसाब देखें', 'Tap again to remove': 'हटाने के लिए फिर दबाएँ', 'Ordered, waiting for it to reach the store': 'ऑर्डर हुआ, स्टोर में आने का इंतज़ार', 'In the store, not handed over yet': 'स्टोर में है, अभी किसी को नहीं सौंपा', 'Search client, fabric, company, CP no., person…': 'क्लाइंट, कपड़ा, कंपनी, CP नंबर, व्यक्ति ढूँढें…', 'Hand-over removed.': 'सौंपना हटाया।', 'Get sticker': 'स्टिकर लें', 'Sticker again': 'स्टिकर फिर से', 'Received in store': 'स्टोर में आ गया', 'Ordered, on the way': 'ऑर्डर हुआ, रास्ते में', 'Progress': 'प्रगति', 'Received in the store?': 'स्टोर में आ गया?', 'Mark received': 'आ गया लगाएँ', 'Mark received and get sticker': 'आ गया लगाएँ और स्टिकर लें', 'Qty received': 'कितना आया', 'Not ordered yet': 'अभी ऑर्डर नहीं हुआ', 'All received': 'सब आ गया', 'Sticker': 'स्टिकर', 'Purchase': 'ख़रीद', 'orders to place': 'ऑर्डर देने हैं', 'Everything to order for the quotations clients confirmed. Tick an item once its order is placed.': 'जिन क्लाइंट ने कोटेशन पक्का किया, उनका सारा सामान जो ऑर्डर करना है। ऑर्डर दे दें तो उस आइटम पर टिक करें।', 'By client': 'क्लाइंट के हिसाब से', 'By company': 'कंपनी के हिसाब से', 'By product': 'सामान के हिसाब से', 'To order': 'ऑर्डर करना है', 'Ordered': 'ऑर्डर हो गया', 'Clients waiting': 'इंतज़ार में क्लाइंट', 'Search client, fabric, company…': 'क्लाइंट, कपड़ा, कंपनी ढूँढें…', 'Item': 'आइटम', 'Company': 'कंपनी', 'Qty': 'मात्रा', 'Status': 'स्थिति', 'Client': 'क्लाइंट', 'Room': 'कमरा', 'All ordered': 'सब ऑर्डर हो गया', 'Mark ordered': 'ऑर्डर हो गया लगाएँ', 'Nothing to order yet': 'अभी कुछ ऑर्डर नहीं करना', 'Everything is ordered': 'सब ऑर्डर हो गया', 'Loading the confirmed quotations…': 'पक्के कोटेशन खुल रहे हैं…', 'GST no. · on the quotation only if typed': 'GST नंबर · लिखा हो तभी कोटेशन पर', 'GST no.': 'GST नंबर', 'Colour / design': 'रंग / डिज़ाइन', 'Design not picked yet': 'डिज़ाइन अभी नहीं चुना', 'Soap dish': 'साबुनदानी', 'Toilet brush': 'टॉयलेट ब्रश', 'Bath accessory': 'बाथरूम का सामान', 'Shower mat': 'शावर मैट', 'Shower curtain': 'शावर पर्दा', 'Doormat': 'डोरमैट', 'Table cover': 'टेबल कवर', 'Table mat': 'टेबल मैट', 'Serving tray': 'सर्विंग ट्रे', 'Grip liner': 'ग्रिप लाइनर', 'Dining accessory': 'डाइनिंग का सामान', 'Apron & tea cosy': 'एप्रन और टी कोज़ी', "D'Decor will make it: allow": 'D\'Decor बना देगा: मंज़ूर करें', 'Allow this blind size?': 'यह ब्लाइंड साइज़ मंज़ूर करें?', "Yes, D'Decor will make it": 'हाँ, D\'Decor बना देगा',
+  "What's different in the updated one": 'बदले हुए कोटेशन में क्या अलग है', 'They agreed to an older one?': 'कोई पुराना कोटेशन माना?', 'Send updated first': 'पहले बदला हुआ भेजें', 'Pick one to mark won': 'Won के लिए एक चुनें', 'Rest came': 'बाक़ी आ गया', 'Stickers': 'स्टिकर', 'The rest came?': 'बाक़ी आ गया?', 'Qty that came now': 'अभी कितना आया', "The rest won't come: close this item": 'बाक़ी नहीं आएगा: यह आइटम बंद करें', 'Which sticker?': 'कौन सा स्टिकर?', 'Did the sticker print?': 'स्टिकर प्रिंट हुआ?', 'Say yes only when it is printed. Until then it stays in the new ones.': 'प्रिंट हो जाए तभी हाँ दबाएँ। तब तक यह नए में रहेगा।', 'Say yes only when they are printed. Until then they stay in the new ones.': 'प्रिंट हो जाएँ तभी हाँ दबाएँ। तब तक ये नए में रहेंगे।', 'Yes, printed': 'हाँ, प्रिंट हो गया', 'Not yet': 'अभी नहीं', 'No, go back': 'नहीं, वापस जाएँ', 'Came so far': 'अब तक आया', 'Still to come': 'अभी आना है', 'My practice clients': 'मेरे प्रैक्टिस क्लाइंट', 'Trying the software (Jaydurga)': 'सॉफ़्टवेयर आज़मा रहे हैं (Jaydurga)', 'Sees only their own clients, never the Charpai team or orders. Hidden from everyone; admins see them with the Jaydurga filter.': 'सिर्फ़ अपने क्लाइंट देखते हैं, Charpai की टीम या ऑर्डर कभी नहीं। सबसे छिपे रहते हैं; एडमिन इन्हें Jaydurga फ़िल्टर से देखते हैं।', 'Received': 'आ गया', 'Hand over': 'सौंपें', 'Handed over': 'सौंप दिया', 'Handed over to': 'किसको सौंपा', 'Hand over again': 'फिर से सौंपें', 'Number': 'नंबर', 'Mobile number': 'मोबाइल नंबर', 'Tailor': 'दर्ज़ी', 'Fitter': 'फ़िटर', 'Driver': 'ड्राइवर', 'Who is it? e.g. Polisher': 'कौन है? जैसे पॉलिश वाला', 'See its full trail': 'इसका पूरा हिसाब देखें', 'Tap again to remove': 'हटाने के लिए फिर दबाएँ', 'Ordered, waiting for it to reach the store': 'ऑर्डर हुआ, स्टोर में आने का इंतज़ार', 'In the store, not handed over yet': 'स्टोर में है, अभी किसी को नहीं सौंपा', 'Search client, fabric, company, CP no., person…': 'क्लाइंट, कपड़ा, कंपनी, CP नंबर, व्यक्ति ढूँढें…', 'Hand-over removed.': 'सौंपना हटाया।', 'Get sticker': 'स्टिकर लें', 'Sticker again': 'स्टिकर फिर से', 'Received in store': 'स्टोर में आ गया', 'Ordered, on the way': 'ऑर्डर हुआ, रास्ते में', 'Progress': 'प्रगति', 'Received in the store?': 'स्टोर में आ गया?', 'Mark received': 'आ गया लगाएँ', 'Mark received and get sticker': 'आ गया लगाएँ और स्टिकर लें', 'Qty received': 'कितना आया', 'Not ordered yet': 'अभी ऑर्डर नहीं हुआ', 'All received': 'सब आ गया', 'Sticker': 'स्टिकर', 'Purchase': 'ख़रीद', 'orders to place': 'ऑर्डर देने हैं', 'Everything to order for the quotations clients confirmed. Tick an item once its order is placed.': 'जिन क्लाइंट ने कोटेशन पक्का किया, उनका सारा सामान जो ऑर्डर करना है। ऑर्डर दे दें तो उस आइटम पर टिक करें।', 'By client': 'क्लाइंट के हिसाब से', 'By company': 'कंपनी के हिसाब से', 'By product': 'सामान के हिसाब से', 'To order': 'ऑर्डर करना है', 'Ordered': 'ऑर्डर हो गया', 'Clients waiting': 'इंतज़ार में क्लाइंट', 'Search client, fabric, company…': 'क्लाइंट, कपड़ा, कंपनी ढूँढें…', 'Item': 'आइटम', 'Company': 'कंपनी', 'Qty': 'मात्रा', 'Status': 'स्थिति', 'Client': 'क्लाइंट', 'Room': 'कमरा', 'All ordered': 'सब ऑर्डर हो गया', 'Mark ordered': 'ऑर्डर हो गया लगाएँ', 'Nothing to order yet': 'अभी कुछ ऑर्डर नहीं करना', 'Everything is ordered': 'सब ऑर्डर हो गया', 'Loading the confirmed quotations…': 'पक्के कोटेशन खुल रहे हैं…', 'GST no. · on the quotation only if typed': 'GST नंबर · लिखा हो तभी कोटेशन पर', 'GST no.': 'GST नंबर', 'Colour / design': 'रंग / डिज़ाइन', 'Design not picked yet': 'डिज़ाइन अभी नहीं चुना', 'Soap dish': 'साबुनदानी', 'Toilet brush': 'टॉयलेट ब्रश', 'Bath accessory': 'बाथरूम का सामान', 'Shower mat': 'शावर मैट', 'Shower curtain': 'शावर पर्दा', 'Doormat': 'डोरमैट', 'Table cover': 'टेबल कवर', 'Table mat': 'टेबल मैट', 'Serving tray': 'सर्विंग ट्रे', 'Grip liner': 'ग्रिप लाइनर', 'Dining accessory': 'डाइनिंग का सामान', 'Apron & tea cosy': 'एप्रन और टी कोज़ी', "D'Decor will make it: allow": 'D\'Decor बना देगा: मंज़ूर करें', 'Allow this blind size?': 'यह ब्लाइंड साइज़ मंज़ूर करें?', "Yes, D'Decor will make it": 'हाँ, D\'Decor बना देगा',
   // To Do + the to-do window
   'New to-do': 'नया काम', '+ New to-do': '+ नया काम', 'Change the to-do': 'काम बदलें', 'Add to-do': 'काम जोड़ें', 'Add a to-do': 'काम जोड़ें', 'Save': 'सेव करें',
   'Site / measurement visit': 'साइट / नाप विज़िट', 'Make quotation': 'कोटेशन बनाना', 'Revise quotation': 'कोटेशन बदलना', 'Follow-up call': 'फ़ॉलो-अप कॉल',
@@ -12691,6 +12726,7 @@ const HI = {
 };
 // a few lines with a number or a name inside
 const HI_RE = [
+  [/^Did all (\d+) stickers print\?$/, (m, n) => `सभी ${n} स्टिकर प्रिंट हुए?`], [/^(\d+) stickers? marked printed$/, (m, n) => `${n} स्टिकर प्रिंट हुए मार्क किए`],
   [/^(.+) of (.+) came$/, (m, a, b) => `${b} में से ${a} आया`],
   [/^(\d+) of (\d+) ordered$/, (m, a, b) => `${b} में से ${a} ऑर्डर हुए`], [/^(\d+) items?$/, (m, n) => `${n} आइटम`], [/^Ordered · (.+)$/, (m, w) => `ऑर्डर हुआ · ${w}`],
   [/^Outside D'Decor's size chart\. Allowed by (.+) on (\d{1,2} \w{3}): D'Decor said they will make it\.$/, (m, w, d) => `D'Decor के साइज़ चार्ट से बाहर। ${w} ने ${d} को मंज़ूर किया: D'Decor ने कहा वो बना देगा।`],
@@ -13450,4 +13486,4 @@ if (startQ) openQLink(startQ[0], startQ[1]);
 </body>
 </html>
 
-<!-- build 20261228-161915 -->
+<!-- build 20261228-173345 -->
