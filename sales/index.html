@@ -11864,10 +11864,9 @@ const canMoney = () => isPurvi() || isAccounts();   // accounts' work: release, 
 // Practice clients still use the app's own bill. false = the app makes real bills again.
 // 28 Dec (Purvi: "dont show anything on accounts page right now, just say under construction", then "hide bills entirely from salesperson view also"):
 // no bill card, strip, tag or message anywhere; the Accounts page says Under construction. false = all of it is back
-// 28 Dec, later (Purvi: "for this you will need to let the accounts screens be also visible"): accounts and Purvi see them again; everyone else sees
-// bills only on the one order being tried with the billing software. accSee(c) = may this login see the bill of this client? ACC_OFF = false: all.
-const ACC_OFF = true, BILL_TRY = ['cmwuipn5rm42e'];
-const accSee = c => !ACC_OFF || canMoney() || (!!c && BILL_TRY.includes(c.id));
+// 28 Dec, evening (Purvi: "bring back the feature where salesperson can send a qtn to accounts for billing"): the card, strip, tags and messages are back
+// for everyone on their own orders. ACC_OFF now only keeps the Accounts PAGE for accounts and Purvi
+const ACC_OFF = true, accSee = c => !!c;
 const BILL_OLD = true, inOld = c => BILL_OLD && !isPractice(c), oldBill = c => c && c.bill && c.bill.old ? c.bill : null;
 const canTally = () => isPurvi() && !BILL_OLD;   // the old software feeds Tally; a second file would book the same order twice
 
@@ -12066,7 +12065,7 @@ function bxCard(c){
 }
 const bxBtn = (act, c, label, cls = '', id = '') => `<button class="n-btn ${cls}" data-bx="${act}" data-cid="${esc(c.id)}"${id ? ` data-id="${esc(id)}"` : ''}>${label}</button>`;
 function bxPanel(c){
-  const w = bxOf(c.id);
+  const w = bxOf(c.id);   // salespeople see the money row only once accounts has recorded some, or it would say nothing is paid
   if (BX.err === 'perm') return '<h2 class="n-h2">Bill and payment</h2><p class="hint">Bills are not switched on yet. Ask Purvi.</p>';
   if (w.got < 3) return `<h2 class="n-h2">Bill and payment</h2><p class="hint">${BX.err ? 'Could not load. Check the internet.' : 'Loading…'}</p>`;
   const s = bxSum(c, w), b = s.bill, full = s.total > 0 && s.left <= 0.5, sent = s.sends[0];
@@ -12079,7 +12078,7 @@ function bxPanel(c){
     : s.stage === 'stale' ? say('Send it to accounts again', `You picked v${c.outcome.n} after asking for a bill on v${a.n}`, bxBtn('ask', c, 'Send to accounts again', 'dark'))
     : say('No bill yet', `Accounts makes it from ${v}`, bxBtn('ask', c, 'Send to accounts for bill', 'dark'));
   return `<h2 class="n-h2">Bill and payment</h2>
-    <div class="bx-nums"><div><small>${b || o ? 'Bill' : 'Order'}</small><b>${rs(s.total)}</b></div><div><small>Received</small><b>${rs(s.got)}</b></div><div class="${full ? 'ok' : 'due'}"><small>${s.left < -0.5 ? 'Extra received' : 'Balance'}</small><b>${full && s.left >= -0.5 ? 'Paid ✓' : rs(Math.abs(s.left))}</b></div></div>
+    ${acc || s.pays.length ? `<div class="bx-nums"><div><small>${b || o ? 'Bill' : 'Order'}</small><b>${rs(s.total)}</b></div><div><small>Received</small><b>${rs(s.got)}</b></div><div class="${full ? 'ok' : 'due'}"><small>${s.left < -0.5 ? 'Extra received' : 'Balance'}</small><b>${full && s.left >= -0.5 ? 'Paid ✓' : rs(Math.abs(s.left))}</b></div></div>` : ''}
     ${s.stage === 'back' && !isAccounts() ? `<div class="bx-back"><b>${a.cancelled ? 'The bill was cancelled' : 'Accounts sent it back'}</b><p>${esc(a.why || '')}</p><small>${esc(a.backWho || '')}, ${esc(agoTxt(a.backAt))}</small></div>` : ''}
     <div class="bx-bill">${bill}</div>
     ${b && (acc || b.eway) ? `<div class="bx-way">${acc && ewayDue(b) ? `<span class="warn">May need an e-way bill before the goods leave (goods over ${rs(ewayLimit(b))}).</span>` : b.eway ? `<span>E-way bill ${esc(b.eway)}${b.vehicle ? ' · ' + esc(b.vehicle) : ''}</span>` : ''}${acc ? bxBtn('way', c, b.eway || b.vehicle || b.transport ? 'Change transport / e-way' : '+ Transport / e-way bill', 'sm') : ''}</div>` : ''}
@@ -12172,7 +12171,7 @@ async function askReview(c){
       ${need.size ? `<div class="bx-hsn"><b>HSN code needed</b><small>8 digits (a service code starting with 99 has 6). No price list has these.</small>${[...need].map(([k, n], i) => `<label><span>${esc(n)}</span><input type="text" data-hsn="${esc(k)}" id="bx-h${i}" value="${esc(hsnOk(typed[k]) ? typed[k] : '')}" inputmode="numeric" maxlength="8" placeholder="8 digits" autocomplete="off"></label>`).join('')}</div>` : ''}
       ${old ? `<p class="hint" id="bx-fillmsg">Open Sale Invoice in the old software, then press Fill bill. The bill fills itself there. You check it and press Save.</p>
       <button type="button" class="n-link sm" id="bx-made">Bill already saved there? Add its number</button>
-      <div id="bx-nobox" hidden><label class="f" for="bx-no-old">Bill number the old software gave</label><input type="text" id="bx-no-old" autocomplete="off" placeholder="TIS/${fyOf(ymd(new Date()))}/280" style="text-transform:uppercase"><p class="hint">Two bills? Put a comma between them.</p></div>` : `<details class="bx-more"><summary>Transport and vehicle <small>(optional, can be added later)</small></summary>${bxTwo(fld('bx-tr', 'Transport', ''), fld('bx-ve', 'Vehicle no.', ''))}${fld('bx-gr', 'GR no.', '')}</details>
+      <div id="bx-nobox" hidden><label class="f" for="bx-no-old">Bill number the old software gave</label><input type="text" id="bx-no-old" autocomplete="off" placeholder="TID/${fyOf(ymd(new Date()))}/280" style="text-transform:uppercase"><p class="hint">Two bills? Put a comma between them.</p></div>` : `<details class="bx-more"><summary>Transport and vehicle <small>(optional, can be added later)</small></summary>${bxTwo(fld('bx-tr', 'Transport', ''), fld('bx-ve', 'Vehicle no.', ''))}${fld('bx-gr', 'GR no.', '')}</details>
       <p class="hint">${a.buyer.gstin ? 'After this the app takes you through the government e-invoice.' : `After this ${esc(ownerName(c) || 'the salesperson')} can send it to the client.`} A released bill can't be changed, only cancelled.</p>`}
       <p class="bx-msg" id="bx-msg" role="alert"></p>
       <div class="bx-go">${old ? '<button type="button" class="btn solid" id="bx-fill">Fill bill in old software</button>' : ''}<button class="btn solid" data-dlg="ok"${old ? ' hidden' : ''}>${old ? 'Save bill number' : 'Release bill'}</button><button class="btn" id="bx-no">Send back</button><button class="btn quiet" data-dlg="close">Close</button></div></div></div>`, true, async d => {
@@ -12216,7 +12215,7 @@ function bxFill(c, x, a, say){
 // a real order: the bill was made in the old software, its number goes on the client
 async function oldSave(c, a, d){
   const no = t => { d.querySelector('#bx-msg').textContent = t; d.querySelector('#bx-no-old').focus(); return false; }, L = [...new Set(d.querySelector('#bx-no-old').value.toUpperCase().replace(/\s/g, '').split(',').filter(Boolean))];
-  if (!L.length) return no('Type the bill number.'); const bad = L.find(x => !/^[A-Z]{2,5}\/\d{2}-\d{2}\/\d{1,6}$/.test(x)); if (bad) return no(`${bad} is not a full bill number. It looks like TIS/${fyOf(ymd(new Date()))}/280.`);
+  if (!L.length) return no('Type the bill number.'); const bad = L.find(x => !/^[A-Z]{2,5}\/\d{2}-\d{2}\/\d{1,6}$/.test(x)); if (bad) return no(`${bad} is not a full bill number. It looks like TID/${fyOf(ymd(new Date()))}/280.`);
   const dup = CL.all.find(x => x.id !== c.id && oldBill(x) && x.bill.no.split(', ').some(n => L.includes(n))); if (dup) return no(`This number is already on ${nameWithProj(dup)}.`);
   try { const ref = UNDO.raw().doc('clients/' + c.id); await UNDO.raw().runTransaction(async tx => { const cd = await tx.get(ref), now = cd.exists ? cd.data() : null;
     if (!now || !now.outcome || now.outcome.s !== 'won') throw bxStop('This order is not confirmed any more.'); if (now.bill) throw bxStop(`Already billed${now.bill.no ? ': ' + now.bill.no : ''}.`); bxSame(now, a);
@@ -13500,4 +13499,4 @@ if (startQ) openQLink(startQ[0], startQ[1]);
 </body>
 </html>
 
-<!-- build 20261228-182322 -->
+<!-- build 20261228-184451 -->
