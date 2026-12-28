@@ -11880,11 +11880,15 @@ function billLines(t){
   const missing = L.filter(x => x.l.amt == null).map(x => [x.l.product, x.l.area].filter(Boolean).join(', '));
   const all = L.filter(x => x.l.amt != null), total = all.reduce((a, x) => a + x.l.amt, 0), fab = all.reduce((a, x) => a + (x.k === 'fabric' ? x.l.amt : 0), 0);
   const d1 = Math.min(+t.disc || 0, fab), after = total - d1, d2 = Math.min(+t.disc2 || 0, after), T = Math.round(after - d2);
-  const lines = all.map(({k, l}) => { const g = (k === 'fabric' && fab ? l.amt * (1 - d1 / fab) : l.amt) * (after ? 1 - d2 / after : 1), qty = +l.qty || 1;
+  // Purvi, 28 Dec: "installation, fixing and stitching will not get a discount at all. The discount will only be on goods." Tracks neither. Only if the
+  // discount is bigger than all the goods does the rest go on tracks and parts, then labour, so the bill still comes to the agreed total
+  const tier = ({k, l}) => { const w = fillWords(k, l).kind; return w === 'goods' ? 0 : w === 'track' || w === 'hw' ? 1 : 2; }, net1 = x => x.k === 'fabric' && fab ? x.l.amt * (1 - d1 / fab) : x.l.amt;
+  const sum = [0, 0, 0]; for (const x of all) sum[tier(x)] += net1(x); let rest = d2; const cutBy = sum.map(s => { const c = Math.min(rest, s); rest -= c; return s ? c / s : 0; });
+  const lines = all.map(x => { const {k, l} = x, g = net1(x) * (1 - cutBy[tier(x)]), qty = +l.qty || 1;
     const unitP = l.mrp != null && Math.abs(l.mrp * qty - l.amt) <= Math.max(1, qty) ? +l.mrp : l.amt / qty;
     return {k, name: [l.product, l.what].filter(Boolean).join(' · '), area: String(l.area || '').trim(), hsn: hsnFor(k, l), qty: r2(qty), unit: l.unit || 'PCS', gst: +l.gst || 0, mrp: p2(unitP), amt: p2(g)}; });
   // the paisa left over from rounding go on the biggest line, so the lines add up to the whole-rupee total exactly
-  const left = p2(T - lines.reduce((a, x) => a + x.amt, 0)); if (left && lines.length) { const b = lines.reduce((a, x) => x.amt > a.amt ? x : a); b.amt = p2(b.amt + left); }
+  const left = p2(T - lines.reduce((a, x) => a + x.amt, 0)); if (left && lines.length) { const goods = lines.filter((x, i) => !tier(all[i])), b = (goods.length ? goods : lines).reduce((a, x) => x.amt > a.amt ? x : a); b.amt = p2(b.amt + left); }
   for (const x of lines) { x.rate = p2(x.amt / x.qty); x.dis = Math.max(0, p2(x.mrp * x.qty - x.amt)); if (x.dis < 1) x.dis = 0; }
   return {lines, total: T, missing};
 }
@@ -12199,7 +12203,9 @@ function fillData(c, x, a){
   const t = x.snap.t, by = new Map(); let gross = 0;
   for (const [k] of SECTIONS) for (const l of (t.S || {})[k] || []) { if (l.amt == null) continue; const w = fillWords(k, l), qty = +l.qty || 1, mrp = p2(l.mrp != null ? l.mrp : l.amt / qty), id = [w.kind, l.product, l.what, l.unit, mrp].join('|');
     const o = by.get(id) || {k: w.kind, n: [l.product, l.what].filter(Boolean).join(' · ').slice(0, 90), f: w.find, q: 0, u: l.unit || 'PCS', r: mrp, h: hsnFor(k, l) || ''}; o.q = r2(o.q + qty); by.set(id, o); gross += l.amt; }
-  return {v: 1, id: c.id, ver: x.n, name: a.buyer.name, mob: a.buyer.phone || '', addr: a.buyer.addr || '', city: a.buyer.city || '', st: GST_STATES[a.buyer.st] || '', gst: a.buyer.gstin || '', disc: p2(gross - billLines(t).total), total: billLines(t).total, items: [...by.values()]};
+  const T = billLines(t).total, items = [...by.values()], disc = p2(gross - T), over = () => items.reduce((a, o) => a + (o.k === 'goods' ? o.q * o.r : 0), 0) <= disc;
+  if (disc > 0) for (const ks of [['track', 'hw'], ['stitch', 'install']]) if (over()) for (const o of items) if (ks.includes(o.k)) o.k = 'goods';   // the discount goes on goods only, unless there are not enough goods
+  return {v: 1, id: c.id, ver: x.n, name: a.buyer.name, mob: a.buyer.phone || '', addr: a.buyer.addr || '', city: a.buyer.city || '', st: GST_STATES[a.buyer.st] || '', gst: a.buyer.gstin || '', disc, total: T, items};
 }
 const fillLink = d => 'charpaibill:' + btoa(unescape(encodeURIComponent(JSON.stringify(d)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 function bxFill(c, x, a, say){
@@ -13493,4 +13499,4 @@ if (startQ) openQLink(startQ[0], startQ[1]);
 </body>
 </html>
 
-<!-- build 20261228-173716 -->
+<!-- build 20261228-180011 -->
