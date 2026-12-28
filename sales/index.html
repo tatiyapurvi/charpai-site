@@ -9066,7 +9066,7 @@ function boardCard(c, admin, showWhy = true){
   const s = statusOf(c), nx = openTodos(c.id)[0], city = cityOf(c), amt = amountOf(c);
   return `<div class="kc${changeAsked(c) ? ' asked' : ''}${s === 'lost' ? ' lost' : ''}" data-cid="${esc(c.id)}" role="button" tabindex="0"${s === 'quoted' ? ' draggable="true"' : ''}>
     <div class="kc-top"><b class="kc-name">${esc(c.name || mobile(c.phone) || 'No name yet')}</b>${c.stars ? starsHTML(c.stars) : ''}</div>${projOf(c) ? `<div class="kc-proj">${PJ_ICON}${esc(projOf(c))}</div>` : ''}
-    ${changeAsked(c) ? '<span class="kc-tag">Changes asked</span>' : ''}${wonChanged(c) ? `<span class="kc-tag" title="The sheet now: ${rs(c.total || 0)}">${wonChangedAfter(c) ? 'Changed after Won' : 'Changed after sending'}</span>` : ''}${s === 'won' && canBill() && /^(back|stale)$/.test(bxStage(c)) ? `<span class="kc-tag" title="${esc((c.billAsk || {}).why || 'Send it to accounts again')}">Bill sent back</span>` : ''}
+    ${changeAsked(c) ? '<span class="kc-tag">Changes asked</span>' : ''}${wonChanged(c) ? `<span class="kc-tag" title="The sheet now: ${rs(c.total || 0)}">${wonChangedAfter(c) ? 'Changed after Won' : 'Changed after sending'}</span>` : ''}${!ACC_OFF && s === 'won' && canBill() && /^(back|stale)$/.test(bxStage(c)) ? `<span class="kc-tag" title="${esc((c.billAsk || {}).why || 'Send it to accounts again')}">Bill sent back</span>` : ''}
     <div class="kc-sub">${[city, c.phone && c.name ? c.phone : ''].filter(Boolean).map(esc).join(' · ') || '&nbsp;'}</div>
     ${interestTxt(c) ? `<div class="kc-int">${esc(interestTxt(c))}</div>` : ''}
     ${(d => d ? `<div class="kc-add" title="${esc(whenTxt(d.iso))}">${esc(d.txt)}</div>` : '')(cardDate(c, s))}
@@ -11820,6 +11820,9 @@ const canMoney = () => isPurvi() || isAccounts();   // accounts' work: release, 
 // 28 Dec (Purvi: "keep real bills only in old software"): accounts makes every real bill in the old billing software (TIS / TID numbers, e-invoice,
 // GST reports and Tally stay there). Here a real order only gets that bill's number: clients.bill {id: 'old', old: true, no, …}, no bills/ document.
 // Practice clients still use the app's own bill. false = the app makes real bills again.
+// 28 Dec (Purvi: "dont show anything on accounts page right now, just say under construction", then "hide bills entirely from salesperson view also"):
+// no bill card, strip, tag or message anywhere; the Accounts page says Under construction. false = all of it is back
+const ACC_OFF = true;
 const BILL_OLD = true, inOld = c => BILL_OLD && !isPractice(c), oldBill = c => c && c.bill && c.bill.old ? c.bill : null;
 const canTally = () => isPurvi() && !BILL_OLD;   // the old software feeds Tally; a second file would book the same order twice
 
@@ -12009,7 +12012,7 @@ function bxSum(c, w){   // the money on one order
 }
 // ---- the card on a Won client's page. A mistake here never stops the page from drawing.
 function bxCard(c){
-  try { if (!canBill() || !c || statusOf(c) !== 'won' || hiddenC(c) || (!BILL_SERIES && !isPractice(c))) return '';
+  try { if (ACC_OFF || !canBill() || !c || statusOf(c) !== 'won' || hiddenC(c) || (!BILL_SERIES && !isPractice(c))) return '';
     return `<section class="bx-card n-card" data-bxcard="${esc(c.id)}">${bxPanel(c)}</section>`; } catch (e) { console.error('bills', e); return ''; }
 }
 const bxBtn = (act, c, label, cls = '', id = '') => `<button class="n-btn ${cls}" data-bx="${act}" data-cid="${esc(c.id)}"${id ? ` data-id="${esc(id)}"` : ''}>${label}</button>`;
@@ -12281,7 +12284,6 @@ const bxWonList = () => CL.all.filter(c => statusOf(c) === 'won' && !hiddenC(c) 
 const BXF = {todo: 'Bills to make', back: 'Sent back', due: 'To collect', paid: 'Paid', wait: 'Not sent to accounts yet', all: 'All', old: 'Older orders'};
 const bxOld = s => s.stage === 'none' && !s.bill && !s.pays.some(p => p.status === 'ok') && ymd(new Date(s.won || 0)) < BILL_FROM;
 const bxIn = (k, s) => k === 'old' || bxOld(s) ? k === 'old' && bxOld(s) : k === 'todo' ? s.stage === 'asked' : k === 'back' ? s.stage === 'back' || s.stage === 'stale' : k === 'wait' ? s.stage === 'none' : k === 'due' ? s.left > 0.5 : k === 'paid' ? s.total > 0 && s.left <= 0.5 : true;
-const ACC_OFF = true;   // 28 Dec (Purvi: "dont show anything on accounts page right now, just say under construction"). false = the page is back
 function renderAccounts(){
   const el = $('#accounts-body'); if (!el) return;
   if (ACC_OFF) { el.innerHTML = '<div class="pu"><div class="pu-none"><b>Under construction</b></div></div>'; return; }
@@ -12409,14 +12411,14 @@ function bxStart(){
 // ---- who needs to know: runs each time the client list changes (it is live, so no extra reads)
 let bxWas = null;
 function bxNotice(){
-  try { if (!PF || !canBill()) return; const now = new Map(), won = CL.all.filter(c => statusOf(c) === 'won' && !hiddenC(c)), mine = c => c.ownerEmail === ME_EMAIL;
+  try { if (ACC_OFF || !PF || !canBill()) return; const now = new Map(), won = CL.all.filter(c => statusOf(c) === 'won' && !hiddenC(c)), mine = c => c.ownerEmail === ME_EMAIL;
     for (const c of won) now.set(c.id, {c, st: bxStage(c), k: (c.bill && c.bill.id) || (c.billAsk ? c.billAsk.s + c.billAsk.at : '')});
     if (bxWas) for (const [id, x] of now) { const o = bxWas.get(id); if (!o || o.k === x.k) continue; const a = x.c.billAsk || {};
       if (x.st === 'asked' && canMoney() && a.by !== ME_EMAIL) toast(`Bill to make: ${x.c.name}`);
       if (x.st === 'back' && mine(x.c) && a.backBy !== ME_EMAIL) toast(`Accounts sent back the bill of ${x.c.name}`);
       if (x.st === 'billed' && mine(x.c) && x.c.bill.by !== ME_EMAIL) toast(x.c.bill.old ? `The bill of ${x.c.name} is made: ${x.c.bill.no}` : `The bill of ${x.c.name} is released`); }
     bxWas = now;
-    const n = canMoney() && !ACC_OFF ? won.filter(c => !isPractice(c) && bxStage(c) === 'asked').length : 0, tb = $('#tab-a b'); let i = tb && tb.querySelector('i'); if (tb && !i) { i = document.createElement('i'); i.className = 'bx-cnt'; tb.append(i); } if (i) { i.textContent = n || ''; i.hidden = !n; }
+    const n = canMoney() ? won.filter(c => !isPractice(c) && bxStage(c) === 'asked').length : 0, tb = $('#tab-a b'); let i = tb && tb.querySelector('i'); if (tb && !i) { i = document.createElement('i'); i.className = 'bx-cnt'; tb.append(i); } if (i) { i.textContent = n || ''; i.hidden = !n; }
     // the salesperson's own list, on Home and My Clients: what came back, and what can go to the client
     const L = isAccounts() ? [] : won.filter(c => mine(c) && !isPractice(c)).map(c => [c, bxStage(c)]).filter(([c, st]) => st === 'back' || st === 'stale' || (st === 'billed' && c.bill && 'wait' in c.bill && !c.bill.wait && (c.billSent || {}).id !== c.bill.id));
     const h = L.map(([c, st]) => `<button class="bx-st ${st === 'billed' ? 'ok' : ''}" data-bx="client" data-cid="${esc(c.id)}"><b>${st === 'billed' ? 'Bill ready to send' : 'Bill sent back'}</b><span>${esc(nameWithProj(c))}${st === 'back' ? ': ' + esc(c.billAsk.why || '') : st === 'stale' ? ': send it to accounts again' : ''}</span><i>Open</i></button>`).join('');
@@ -13399,4 +13401,4 @@ if (startQ) openQLink(startQ[0], startQ[1]);
 </body>
 </html>
 
-<!-- build 20261228-151720 -->
+<!-- build 20261228-152621 -->
