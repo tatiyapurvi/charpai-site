@@ -12202,14 +12202,19 @@ function fillWords(k, l){   // what to type in the old software's product search
   return {kind: k === 'hw' ? 'hw' : 'goods', find: [...new Set(w.filter(x => /^[A-Z]{4,}$/.test(x)).sort((a, b) => b.length - a.length).concat(w.filter(x => /\d/.test(x))))].slice(0, 6)};
 }
 function fillData(c, x, a){
-  const t = x.snap.t, by = new Map(), has = k => ((t.S || {})[k] || []).some(l => l.amt != null), mat = has('mattress'), more = SECTIONS.some(([k]) => !['mattress', 'stitch', 'hw'].includes(k) && has(k)); let gross = 0;
-  for (const [k] of SECTIONS) for (const l of (t.S || {})[k] || []) { if (l.amt == null) continue; const w = fillWords(k, l), qty = +l.qty || 1, mrp = p2(l.mrp != null ? l.mrp : l.amt / qty), id = [w.kind, l.product, l.what, l.unit, mrp].join('|');
-    const o = by.get(id) || {k: w.kind, n: [l.product, l.what].filter(Boolean).join(' · ').slice(0, 90), f: w.find, q: 0, u: l.unit || 'PCS', r: mrp, h: hsnFor(k, l) || ''}; o.q = r2(o.q + qty); by.set(id, o); gross += l.amt; }
+  const t = x.snap.t, by = new Map(), B = new Map((x.snap.blinds || []).map(b => [String(b.id), b])), has = k => ((t.S || {})[k] || []).some(l => l.amt != null), mat = has('mattress'), more = SECTIONS.some(([k]) => !['mattress', 'stitch', 'hw'].includes(k) && has(k)); let gross = 0;
+  for (const [k] of SECTIONS) for (const l of (t.S || {})[k] || []) { if (l.amt == null) continue; const w = fillWords(k, l), qty = +l.qty || 1, mrp = p2(l.mrp != null ? l.mrp : l.amt / qty), b = k === 'blinds' ? blindHint(B, l, t.S) : '', id = [w.kind, l.product, l.what, l.unit, mrp, b].join('|');
+    const o = by.get(id) || {k: w.kind, n: [l.product, l.what].filter(Boolean).join(' · ').slice(0, 90), f: w.find, q: 0, u: l.unit || 'PCS', r: mrp, h: hsnFor(k, l) || '', ...(b ? {b} : {})}; o.q = r2(o.q + qty); by.set(id, o); gross += l.amt; }
   const T = billLines(t).total, items = [...by.values()], disc = p2(gross - T), over = () => items.reduce((a, o) => a + (o.k === 'goods' ? o.q * o.r : 0), 0) <= disc;
   if (disc > 0) for (const ks of [['track', 'hw'], ['stitch', 'install']]) if (over()) for (const o of items) if (ks.includes(o.k)) o.k = 'goods';   // the discount goes on goods only, unless there are not enough goods
   return {v: 1, sm: (ownerName(c) || '').slice(0, 40), s: mat && !more ? 'TIS' : 'TID', ...(mat && more ? {mx: 1} : {}), id: c.id,   // TIS = mattress bills, TID = all others, TISK (kitchen) never (Purvi, 28 Dec)
     ver: x.n, name: a.buyer.name, mob: a.buyer.phone || '', addr: a.buyer.addr || '', city: a.buyer.city || '', st: GST_STATES[a.buyer.st] || '', gst: a.buyer.gstin || '', disc, total: T, items};
 }
+// 29 Dec: a blind's company, system, Roman system + lining and hand / motor, which its line on the quotation does not always say. '' = not known, never guessed
+function blindHint(B, l, S){
+  const b = B.get(((l.srcs || [])[0] || '').replace('blinds|', '')) || {}, sys = b.pid ? b.sys : '', rom = b.pid && /^Roman blind$/.test(l.product || '') ? b.shade || b.design : '', word = x => `${x.product || ''} ${x.what || ''}`;
+  const mot = bIsMotor(b) || /motori/i.test(l.what || '') ? 'motor' : (b.adds || []).length || String(b.motor || '').trim() || [...(S.hw || []), ...(S.blinds || [])].some(x => /motor|remote/i.test(word(x)) && !/curtain/i.test(word(x))) ? '' : 'hand';
+  return [b.sup, sys, rom, mot].map(x => String(x || '').replace(/[|\s]+/g, ' ').trim().slice(0, 80)).join('|').slice(0, 118); }
 const fillLink = d => 'charpaibill:' + btoa(unescape(encodeURIComponent(JSON.stringify(d)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const bxWeb = () => { const U = navigator.userAgent; return /Edg\//.test(U) ? 'edge' : /Firefox\//.test(U) ? 'firefox' : /Chrome\//.test(U) ? 'chrome' : ''; };
 function bxFill(c, x, a, say){
@@ -13617,4 +13622,4 @@ if (startQ) openQLink(startQ[0], startQ[1]);
 </body>
 </html>
 
-<!-- build 20261229-162743 -->
+<!-- build 20261229-174401 -->
