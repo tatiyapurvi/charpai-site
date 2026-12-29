@@ -12212,7 +12212,7 @@ function fillData(c, x, a){
 }
 // 29 Dec: a blind's company, system, Roman system + lining and hand / motor, which its line on the quotation does not always say. '' = not known, never guessed
 function blindHint(B, l, S){
-  const b = B.get(((l.srcs || [])[0] || '').replace('blinds|', '')) || {}, sys = b.pid ? b.sys : '', rom = b.pid && /^Roman blind$/.test(l.product || '') ? b.shade || b.design : '', word = x => `${x.product || ''} ${x.what || ''}`;
+  const b = B.get(((l.srcs || [])[0] || '').replace('blinds|', '')) || {}, sys = b.pid ? b.sys : '', rom = b.pid && /^Roman blind$/.test(l.product || '') ? (b.sup === 'AP' ? b.coll || (BL.byId.get(b.pid) || {}).coll : b.shade || b.design) : '', word = x => `${x.product || ''} ${x.what || ''}`;
   const mot = bIsMotor(b) || /motori/i.test(l.what || '') ? 'motor' : (b.adds || []).length || String(b.motor || '').trim() || [...(S.hw || []), ...(S.blinds || [])].some(x => /motor|remote/i.test(word(x)) && !/curtain/i.test(word(x))) ? '' : 'hand';
   return [b.sup, sys, rom, mot].map(x => String(x || '').replace(/[|\s]+/g, ' ').trim().slice(0, 80)).join('|').slice(0, 118); }
 const fillLink = d => 'charpaibill:' + btoa(unescape(encodeURIComponent(JSON.stringify(d)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -13622,4 +13622,4 @@ if (startQ) openQLink(startQ[0], startQ[1]);
 </body>
 </html>
 
-<!-- build 20261229-174401 -->
+<!-- build 20261229-174624 -->
