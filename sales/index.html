@@ -1192,6 +1192,8 @@ tr.dash-r:hover td{background:var(--sel)}
 .bx-hd{border-top:0;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:8px 16px;cursor:default}
 @media (max-width:700px){.bx-hd{display:none}.bx-row{grid-template-columns:1fr auto;gap:3px 12px}.bx-row>span:nth-child(3){display:none}.bx-row>span:nth-child(4){grid-column:2;grid-row:2}.bx-row>span:nth-child(2){grid-column:2;grid-row:1}.bx-row>span:nth-child(5){grid-column:1;grid-row:2;font-size:13px;padding-left:0}.bx-row>span:nth-child(5) small{display:inline;margin-left:6px}.bx-nums b{font-size:17px}.bx-nums div{padding:9px 10px}}
 @media (max-width:480px){.bx-two{grid-template-columns:1fr}}
+/* 29 Dec: the bill that came back from the old software */
+.bx-same{color:var(--good);font-weight:600;margin:4px 0 14px}.bx-row small.bx-off{color:var(--warn);font-weight:600}
 /* 28 Dec: ask → check → release */
 .bx-back,.bx-say{border-radius:12px;padding:12px 14px;margin:12px 0;background:var(--tape-soft);font-size:15px}.bx-say{background:color-mix(in srgb,var(--ink) 5%,transparent)}.bx-back p,.bx-say p{margin:3px 0 0;white-space:pre-line;overflow-wrap:anywhere}.bx-back small{color:var(--muted);font-size:13px}.bx-back .n-btn{margin-top:10px}
 .dlg.wide:has(.bx-rev){width:min(1120px,calc(100vw - 32px))}.bx-rev{display:grid;grid-template-columns:minmax(0,1fr) 340px;height:min(88dvh,1000px)}
@@ -9078,7 +9080,7 @@ function boardCard(c, admin, showWhy = true){
   const s = statusOf(c), nx = openTodos(c.id)[0], city = cityOf(c), amt = amountOf(c);
   return `<div class="kc${changeAsked(c) ? ' asked' : ''}${s === 'lost' ? ' lost' : ''}" data-cid="${esc(c.id)}" role="button" tabindex="0"${s === 'quoted' ? ' draggable="true"' : ''}>
     <div class="kc-top"><b class="kc-name">${esc(c.name || mobile(c.phone) || 'No name yet')}</b>${c.stars ? starsHTML(c.stars) : ''}</div>${projOf(c) ? `<div class="kc-proj">${PJ_ICON}${esc(projOf(c))}</div>` : ''}
-    ${changeAsked(c) ? '<span class="kc-tag">Changes asked</span>' : ''}${wonChanged(c) ? `<span class="kc-tag" title="The sheet now: ${rs(c.total || 0)}">${wonChangedAfter(c) ? 'Changed after Won' : 'Changed after sending'}</span>` : ''}${accSee(c) && s === 'won' && canBill() && /^(back|stale)$/.test(bxStage(c)) ? `<span class="kc-tag" title="${esc((c.billAsk || {}).why || 'Send it to accounts again')}">Bill sent back</span>` : ''}
+    ${changeAsked(c) ? '<span class="kc-tag">Changes asked</span>' : ''}${wonChanged(c) ? `<span class="kc-tag" title="The sheet now: ${rs(c.total || 0)}">${wonChangedAfter(c) ? 'Changed after Won' : 'Changed after sending'}</span>` : ''}${accSee(c) && s === 'won' && canBill() && /^(back|stale)$/.test(bxStage(c)) ? `<span class="kc-tag" title="${esc((c.billAsk || {}).why || 'Send it to accounts again')}">Bill sent back</span>` : ''}${accSee(c) && s === 'won' && canBill() && ((oldBill(c) || {}).diff || []).length ? `<span class="kc-tag" title="${esc(oldBill(c).diff.join('\n'))}">Bill not the same</span>` : ''}
     <div class="kc-sub">${[city, c.phone && c.name ? c.phone : ''].filter(Boolean).map(esc).join(' · ') || '&nbsp;'}</div>
     ${interestTxt(c) ? `<div class="kc-int">${esc(interestTxt(c))}</div>` : ''}
     ${(d => d ? `<div class="kc-add" title="${esc(whenTxt(d.iso))}">${esc(d.txt)}</div>` : '')(cardDate(c, s))}
@@ -9841,7 +9843,7 @@ function cpActivity(c, V){
   const item = e => {
     if (e.k === 'note') { const n = e.n;
       return `<li class="n-ev note"><span class="n-evd who" title="${esc(n.who || '')}">${esc(initials(n.who || n.by))}</span><div class="n-evm"><div class="n-bub">${linkify(n.text || '')}</div><small>${esc(n.who || n.by || '')}, ${esc(agoTxt(n.at))}${mineNote(n) ? ` <button class="n-link sm" data-delnote="${esc(n.id)}">Delete</button>` : ''}</small></div></li>`; }
-    if (e.k === 'log') return `<li class="n-ev"><span class="n-evd">${cpIcon('user', 13)}</span><div class="n-evm"><p>${logText(e.n, c)}</p><small>${esc(agoTxt(e.n.at))}${e.n.who ? ', ' + esc(e.n.who) : ''}</small></div></li>`;
+    if (e.k === 'log') return `<li class="n-ev"><span class="n-evd">${cpIcon('user', 13)}</span><div class="n-evm"><div class="n-vh"><p>${logText(e.n, c)}</p>${oldLog(c, e.n)}</div><small>${esc(agoTxt(e.n.at))}${e.n.who ? ', ' + esc(e.n.who) : ''}</small></div></li>`;
     if (e.k === 'v') { const x = e.v, fin = s === 'won' && o.n === x.n;
       return `<li class="n-ev n-ver"><span class="n-evd v${fin ? ' fin' : ''}">v${x.n}</span><div class="n-evm">
         <div class="n-vh"><p class="n-vt">Quotation v${x.n} ${fin && o.unsent ? 'saved at Won, not sent' : 'sent'} <b>${rs(x.total)}</b>${fin ? ' <span class="n-stat won">Accepted</span>' : ''}</p>
@@ -11974,10 +11976,10 @@ function billPDF(b){
     T('E-4 (A) M.I.A., Basni IInd Phase, Near Medipulse Hospital, Jodhpur (Raj.) 342005', c, 47, 7.6, true, 'center');
     T(`Tel No.: ${FIRM.phone},  Email : ${FIRM.email}`, c, 57.5, 7.6, true, 'center');
     T(`GSTIN : ${FIRM.gstin}`, c, 69, 8.4, true, 'center'); T('MSME REG No. - UDYAM-RJ-22-0092230', c, 81, 7.6, true, 'center');
-    T('ORIGINAL', X1 - 5, 25, 7.6, true, 'right'); doc.setLineWidth(.6); doc.line(X1 - 5 - doc.getTextWidth('ORIGINAL'), 26.6, X1 - 5, 26.6); doc.setLineWidth(.7);
+    const kind = b.copy ? 'COPY' : 'ORIGINAL'; T(kind, X1 - 5, 25, 7.6, true, 'right'); doc.setLineWidth(.6); doc.line(X1 - 5 - doc.getTextWidth(kind), 26.6, X1 - 5, 26.6); doc.setLineWidth(.7);
     if (pages.length > 1) T(`Page ${pi + 1} of ${pages.length}`, b.einv ? X0 + 5 : X1 - 5, TOP - 5, 7.2, false, b.einv ? 'left' : 'right');
     if (b.einv) { einvDraw(doc, b, X1 - 5 - 101, 31, 101); T('IRN : ' + b.einv.irn, c - 5, 97, 6.1, false, 'center'); T([b.einv.ack && 'Ack No. : ' + b.einv.ack, b.einv.ackAt && 'Ack Date : ' + b.einv.ackAt].filter(Boolean).join('      '), c - 5, 108, 7, false, 'center'); }
-    doc.setFillColor(...BILL_BLUE); doc.rect(X0, TOP, X1 - X0, 17, 'FD'); T('GST INVOICE', (X0 + X1) / 2, TOP + 12, 9, true, 'center');
+    doc.setFillColor(...BILL_BLUE); doc.rect(X0, TOP, X1 - X0, 17, 'FD'); T(b.copy ? 'BILL COPY' : 'GST INVOICE', (X0 + X1) / 2, TOP + 12, 9, true, 'center');
     // who it is for
     const y1 = TOP + 29; T('NAME  :', 18, y1, 7.8, true); T(fit(B.name || '', 350, 8.2, true)[0] || '', 71, y1, 8.2, true);
     T('Invoice Date:', 432, y1, 7.8, true); T(dmyy(b.date), 545, y1, 8, true, 'center'); H(yA);
@@ -11993,23 +11995,24 @@ function billPDF(b){
       T(r.i + 1, mid(0), b0, 8, false, 'center'); r.L.forEach((s, i) => T(s, mid(1), b0 + i * 9.6, 8, false, 'center'));
       const yd = b0 + r.L.length * 9.6 + 3; T(`MRP :  ${cpF(l.mrp)}`, 67, yd, 7.6); T(`Dis. :   ${m2(l.dis)}`, 168, yd, 7.6);
       T(l.hsn, mid(2), b0, 7.8, false, 'center'); T(m2(l.qty), mid(3), b0, 7.8, false, 'center'); T(l.unit, mid(4), b0, 7.8, false, 'center');
-      T(m2(l.rate), CX[6] - 3, b0, 7.8, false, 'right'); T(cpF(l.gst), mid(6), b0, 7.8, false, 'center'); T(m2(l.amt), X1 - 3, b0, 7.8, false, 'right');
+      T(m2(l.rate), CX[6] - 3, b0, 7.8, false, 'right'); T(b.copy ? '' : cpF(l.gst), mid(6), b0, 7.8, false, 'center'); T(m2(l.amt), X1 - 3, b0, 7.8, false, 'right');
       yy += r.h; if (yy < end - 2) H(yy); }
     if (!last) return;
     // words, total, tax table, bank, terms, signature
     H(yEnd); T('In Words :', 18, yEnd + 12, 7.8, true); fit(billWords(b.total), 265, 7.8, true).slice(0, 2).forEach((s, i) => T(s, 66, yEnd + 12 + i * 8.5 - (i ? 0 : 0), 7.8, true));
     T(m2(b.lines.reduce((a, x) => a + x.qty, 0)), mid(3), yEnd + 12, 8, true, 'center'); V(CX[5], yEnd, yEnd + 21); T((+b.total).toLocaleString('en-IN', {minimumFractionDigits: 2}), X1 - 3, yEnd + 13, 9.5, true, 'right'); H(yEnd + 21);
     const yT = yEnd + 21, yB = yT + 84 + HX, tc = [21, 40, 61, 104, 155, 169, 210, 224, 265, 285, 329], mc = i => (tc[i] + tc[i + 1]) / 2; V(344, yT, yB);
-    doc.setFillColor(...BILL_BLUE); doc.rect(21, yT + 6, 308, 13, 'FD'); const hd = (t, x) => T(t, x, yT + 15, 6.6, true, 'center');
+    if (b.copy) fit('Office copy, made from the bill saved in the billing software. The address is from Charpai Sales. For the GST split see the printed bill.', 300, 7.6).forEach((t, i) => T(t, 21, yT + 18 + i * 11, 7.6));
+    else { doc.setFillColor(...BILL_BLUE); doc.rect(21, yT + 6, 308, 13, 'FD'); const hd = (t, x) => T(t, x, yT + 15, 6.6, true, 'center');
     hd('S.No.', mc(0)); hd('GST%', mc(1)); hd('HSN', mc(2)); hd('Taxable', mc(3)); hd('CGST', (tc[4] + tc[6]) / 2); hd('SGST', (tc[6] + tc[8]) / 2); hd('IGST', (tc[8] + tc[10]) / 2);
     const rh = Math.min(11.5, (46 + HX) / Math.max(1, HR.length)), fs = Math.min(6.8, rh - 1); let yt = yT + 19;
     HR.forEach((r, i) => { const yb = yt + rh / 2 + fs * .35, n = (v, j) => T(m2(v), tc[j + 1] - 2, yb, fs, false, 'right'), m = (t, j) => T(t, mc(j), yb, fs, false, 'center'), pc = b.inter ? '0' : cpF(r.r / 2);
       m(i + 1, 0); m(cpF(r.r), 1); m(r.h, 2); n(r.basic, 3); m(pc, 4); n(r.cgst, 5); m(pc, 6); n(r.sgst, 7); m(b.inter ? cpF(r.r) : '0.00', 8); n(r.igst, 9); yt += rh; doc.line(21, yt, 329, yt); });
     for (const x of tc.slice(1, 10)) doc.line(x, yT + 19, x, yt); for (const x of [40, 61, 104, 155, 210, 265]) doc.line(x, yT + 6, x, yT + 19);
-    doc.rect(21, yT + 6, 308, yt + 13 - yT - 6); T('Total :', 46, yt + 9, 7, true, 'center'); [[b.tax.basic, 155], [b.tax.cgst, 210], [b.tax.sgst, 265], [b.tax.igst, 329]].forEach(([v, x]) => T(m2(v), x - 2, yt + 9, 6.8, true, 'right'));
+    doc.rect(21, yT + 6, 308, yt + 13 - yT - 6); T('Total :', 46, yt + 9, 7, true, 'center'); [[b.tax.basic, 155], [b.tax.cgst, 210], [b.tax.sgst, 265], [b.tax.igst, 329]].forEach(([v, x]) => T(m2(v), x - 2, yt + 9, 6.8, true, 'right')); }
     T("Company's Bank Details :", 462, yT + 13, 8.6, true, 'center'); billBank().forEach(([a, v], i) => { T(a, 422, yT + 27 + i * 12, 7.6, true, 'right'); T(v, 508, yT + 27 + i * 12, 7.6, false, 'center'); }); H(yB);
     T('TERMS & CONDITION', 18, yB + 12, 8.4, true); BILL_TNC.forEach((s, i) => T(`${i + 1}.  ${s}`, 19, yB + 23 + i * 9, 6.6));
-    T('For: TATIYA INDUSTRIES', X1 - 8, yB + 14, 8.4, true, 'right'); T('Authorized Signatory', X1 - 8, Y1 - 9, 8, true, 'right');
+    T('For: TATIYA INDUSTRIES', X1 - 8, yB + 14, 8.4, true, 'right'); if (!b.copy) T('Authorized Signatory', X1 - 8, Y1 - 9, 8, true, 'right');
   });
   const mark = b.draft ? 'DRAFT' : b.preview ? 'NOT RELEASED' : b.practice ? 'PRACTICE' : b.status === 'cancelled' ? 'CANCELLED' : '';
   if (mark) for (let i = 1; i <= doc.getNumberOfPages(); i++) { doc.setPage(i); if (b.preview) doc.setGState(new doc.GState({opacity: .3})); doc.setTextColor(226, 180, 170); font(64, true); doc.text(mark, 300, 480, {align: 'center', angle: 32}); if (b.preview) doc.setGState(new doc.GState({opacity: 1})); }
@@ -12070,7 +12073,7 @@ function bxPanel(c){
   if (w.got < 3) return `<h2 class="n-h2">Bill and payment</h2><p class="hint">${BX.err ? 'Could not load. Check the internet.' : 'Loading…'}</p>`;
   const s = bxSum(c, w), b = s.bill, full = s.total > 0 && s.left <= 0.5, sent = s.sends[0];
   const acc = canMoney(), a = s.ask || {}, who = ownerName(c) || 'the salesperson', say = (t, sub, btn = '') => `<div><b>${t}</b><small>${sub}</small></div>${btn ? `<span>${btn}</span>` : ''}`;
-  const v = `quotation v${c.outcome.n}`, o = oldBill(c), bill = o ? say(esc(o.no), `Made in the billing software ${esc(agoTxt(o.at))}, by ${esc(o.who || '')}`, acc ? bxBtn('unold', c, 'Change') : '') : b ? say(esc(b.no || 'Practice bill'), `Released ${esc(dmyy(b.date))}, by ${esc(b.who || '')} · ${needsEinv(b) ? (acc ? 'Can be sent after the e-invoice' : 'Accounts is making the e-invoice') : (b.einv ? 'E-invoice done · ' : '') + (sent ? `${sent.via === 'wa' ? 'Sent on WhatsApp' : 'Downloaded'} ${esc(agoTxt(sent.at))}` : 'Not sent yet')}`,
+  const v = `quotation v${c.outcome.n}`, o = oldBill(c), bill = o ? say(esc(o.no), `Made in the billing software ${esc(agoTxt(o.at))}, by ${esc(o.who || '')}`, (o.got ? bxBtn('oldsee', c, 'View bill') : '') + (acc ? bxBtn('unold', c, 'Change') : '')) : b ? say(esc(b.no || 'Practice bill'), `Released ${esc(dmyy(b.date))}, by ${esc(b.who || '')} · ${needsEinv(b) ? (acc ? 'Can be sent after the e-invoice' : 'Accounts is making the e-invoice') : (b.einv ? 'E-invoice done · ' : '') + (sent ? `${sent.via === 'wa' ? 'Sent on WhatsApp' : 'Downloaded'} ${esc(agoTxt(sent.at))}` : 'Not sent yet')}`,
         needsEinv(b) ? (acc ? bxBtn('see', c, 'View bill') + bxBtn('einv', c, 'Make e-invoice', 'dark') : '') : bxBtn('see', c, 'View bill') + bxBtn('wa', c, WA_ICON + ' Send on WhatsApp', 'dark'))
     : s.stage === 'asked' ? say(acc ? 'Bill to check' : 'With accounts', `Sent by ${esc(a.who || '')} ${esc(agoTxt(a.at))}, from ${v}`, (a.by === ME_EMAIL || !acc ? bxBtn('unask', c, 'Take back') : '') + (acc ? bxBtn('review', c, 'View bill', 'dark') : ''))
     : isAccounts() ? say(s.stage === 'back' ? 'Sent back' : 'Not sent for billing yet', s.stage === 'back' ? `${esc(a.why || '')} · waiting for ${esc(who)}` : `${esc(who)} has to send it to accounts`)
@@ -12078,9 +12081,9 @@ function bxPanel(c){
     : s.stage === 'stale' ? say('Send it to accounts again', `You picked v${c.outcome.n} after asking for a bill on v${a.n}`, bxBtn('ask', c, 'Send to accounts again', 'dark'))
     : say('No bill yet', `Accounts makes it from ${v}`, bxBtn('ask', c, 'Send to accounts for bill', 'dark'));
   return `<h2 class="n-h2">Bill and payment</h2>
-    ${acc || s.pays.length ? `<div class="bx-nums"><div><small>${b || o ? 'Bill' : 'Order'}</small><b>${rs(s.total)}</b></div><div><small>Received</small><b>${rs(s.got)}</b></div><div class="${full ? 'ok' : 'due'}"><small>${s.left < -0.5 ? 'Extra received' : 'Balance'}</small><b>${full && s.left >= -0.5 ? 'Paid ✓' : rs(Math.abs(s.left))}</b></div></div>` : ''}
+    ${acc || s.pays.length ? `<div class="bx-nums"><div><small>${b || (o && !(o.got && Math.abs(o.got.t - s.total) >= 1)) ? 'Bill' : 'Order'}</small><b>${rs(s.total)}</b></div><div><small>Received</small><b>${rs(s.got)}</b></div><div class="${full ? 'ok' : 'due'}"><small>${s.left < -0.5 ? 'Extra received' : 'Balance'}</small><b>${full && s.left >= -0.5 ? 'Paid ✓' : rs(Math.abs(s.left))}</b></div></div>` : ''}
     ${s.stage === 'back' && !isAccounts() ? `<div class="bx-back"><b>${a.cancelled ? 'The bill was cancelled' : 'Accounts sent it back'}</b><p>${esc(a.why || '')}</p><small>${esc(a.backWho || '')}, ${esc(agoTxt(a.backAt))}</small></div>` : ''}
-    <div class="bx-bill">${bill}</div>
+    <div class="bx-bill">${bill}</div>${o ? oldFacts(o) : ''}
     ${b && (acc || b.eway) ? `<div class="bx-way">${acc && ewayDue(b) ? `<span class="warn">May need an e-way bill before the goods leave (goods over ${rs(ewayLimit(b))}).</span>` : b.eway ? `<span>E-way bill ${esc(b.eway)}${b.vehicle ? ' · ' + esc(b.vehicle) : ''}</span>` : ''}${acc ? bxBtn('way', c, b.eway || b.vehicle || b.transport ? 'Change transport / e-way' : '+ Transport / e-way bill', 'sm') : ''}</div>` : ''}
     ${s.pays.length || acc ? `<div class="bx-pays">${s.pays.map(p => `<div class="bx-pay${p.status === 'ok' ? '' : ' off'}"><span><b>${rs(p.amount)}</b> ${esc(p.kind)}</span><small>${esc(dmyy(p.date))} · ${esc(p.mode)}${p.ref ? ' · ' + esc(p.ref) : ''} · ${p.status === 'ok' ? 'by ' + esc(p.who || '') : 'Cancelled: ' + esc((p.cancel || {}).why || '')}</small>${p.status === 'ok' && acc ? bxBtn('unpay', c, 'Cancel', 'sm', p.id) : ''}</div>`).join('')}
       ${acc ? bxBtn('pay', c, '+ Money received', full ? '' : 'good') : ''}</div>` : ''}
@@ -12163,7 +12166,7 @@ async function askReview(c){
   const x = await bxVersion(c); if (!x) return; const D = billLines(x.snap.t); if (D.missing.length || !D.lines.length) return bxNope('This quotation has no price on some lines', esc(D.missing.join('; ')));
   const typed = bxTyped(), need = new Map(), old = inOld(c); D.lines.forEach(l => { if (!hsnOk(l.hsn)) { l.hsn = ''; if (!old) need.set(bxKey(l), l.name); } });   // no price list has these: asked line by line
   const inter = a.buyer.st !== HOME_STATE, oldOne = ymd(new Date(s.won || 0)) < BILL_FROM;
-  openDlg(`<div class="bx-rev"><div class="bx-paper" id="bx-paper"></div><div class="bx-side"><h2 id="dlg-title">Check this bill</h2>
+  openDlg(`<div class="bx-rev" data-wait="${esc(c.id)}"><div class="bx-paper" id="bx-paper"></div><div class="bx-side"><h2 id="dlg-title">Check this bill</h2>
       <p class="sub">${esc(nameWithProj(c))} · sent by ${esc(a.who || '')} ${esc(agoTxt(a.at))}</p>
       <div class="bx-facts"><span>Total</span><b>${rs(D.total)}</b><span>Quotation</span><b>v${x.n}</b><span>Money received</span><b>${rs(s.got)}</b><span>GST number</span><b>${esc(a.buyer.gstin || 'None')}</b></div>
       ${a.note ? `<div class="bx-say"><b>${esc(a.who || '')} says</b><p>${esc(a.note)}</p></div>` : ''}
@@ -12186,7 +12189,7 @@ async function askReview(c){
   const paper = () => bxPaper(box.querySelector('#bx-paper'), Object.assign(form(), {preview: true, draft: old, no: old ? 'NOT MADE YET' : 'ON RELEASE'}));
   const fl = box.querySelector('#bx-fill'); if (fl) {   // one step at a time (Purvi, 28 Dec: "why do they have to make a bill there first???"): the number box only comes after Fill, or on request
     const step2 = () => { box.querySelector('#bx-nobox').hidden = false; box.querySelector('#bx-made').hidden = true; const ok = box.querySelector('[data-dlg="ok"]'); ok.hidden = false; fl.classList.remove('solid'); fl.textContent = 'Fill again'; };
-    fl.onclick = () => { if (bxFill(c, x, a, box.querySelector('#bx-fillmsg'))) step2(); }; box.querySelector('#bx-made').onclick = () => { step2(); fl.textContent = 'Fill bill in old software'; box.querySelector('#bx-no-old').focus(); }; }
+    fl.onclick = () => { if (bxFill(c, x, a, box.querySelector('#bx-fillmsg'))) fl.textContent = 'Fill again'; }; box.querySelector('#bx-made').onclick = () => { step2(); fl.textContent = 'Fill bill in old software'; box.querySelector('#bx-no-old').focus(); }; }
   box.addEventListener('change', e => { if (e.target.matches('input')) paper(); }); box.querySelector('#bx-no').onclick = () => askBack(c, a); paper();
 }
 // ---- 28 Dec: hands the order to the helper on the accounts computer (old-software-helper/), which types it into the old software's Sale screen and
@@ -12209,19 +12212,81 @@ function fillData(c, x, a){
 }
 const fillLink = d => 'charpaibill:' + btoa(unescape(encodeURIComponent(JSON.stringify(d)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 function bxFill(c, x, a, say){
-  const d = fillData(c, x, a), link = fillLink(d); if (link.length > 7500) { say.textContent = 'This order is too long for the helper. Make this bill by hand.'; return false; }
-  const f = document.createElement('a'); f.href = link; f.click(); say.innerHTML = 'If Chrome asks, press <b>Open</b>. After you press Save in the old software, type the bill number here. Nothing opened? The helper is not set up on this computer.'; return true;
+  const d = fillData(c, x, a), U = navigator.userAgent; d.key = bxId('k'); d.web = /Edg\//.test(U) ? 'edge' : /Firefox\//.test(U) ? 'firefox' : /Chrome\//.test(U) ? 'chrome' : ''; const link = fillLink(d); if (link.length > 7500) { say.textContent = 'This order is too long for the helper. Make this bill by hand.'; return false; }
+  const f = document.createElement('a'); f.href = link; f.click(); bxKeys({k: d.key, cid: c.id, n: x.n, at: a.at, on: Date.now()});
+  say.innerHTML = 'If Chrome asks, press <b>Open</b>. Check the bill there and press Save. It then comes here by itself. Nothing opened? The helper is not set up on this computer.'; return true;
 }
 // a real order: the bill was made in the old software, its number goes on the client
 async function oldSave(c, a, d){
   const no = t => { d.querySelector('#bx-msg').textContent = t; d.querySelector('#bx-no-old').focus(); return false; }, L = [...new Set(d.querySelector('#bx-no-old').value.toUpperCase().replace(/\s/g, '').split(',').filter(Boolean))];
   if (!L.length) return no('Type the bill number.'); const bad = L.find(x => !/^[A-Z]{2,5}\/\d{2}-\d{2}\/\d{1,6}$/.test(x)); if (bad) return no(`${bad} is not a full bill number. It looks like TID/${fyOf(ymd(new Date()))}/280.`);
   const dup = CL.all.find(x => x.id !== c.id && oldBill(x) && x.bill.no.split(', ').some(n => L.includes(n))); if (dup) return no(`This number is already on ${nameWithProj(dup)}.`);
-  try { const ref = UNDO.raw().doc('clients/' + c.id); await UNDO.raw().runTransaction(async tx => { const cd = await tx.get(ref), now = cd.exists ? cd.data() : null;
-    if (!now || !now.outcome || now.outcome.s !== 'won') throw bxStop('This order is not confirmed any more.'); if (now.bill) throw bxStop(`Already billed${now.bill.no ? ': ' + now.bill.no : ''}.`); bxSame(now, a);
-    tx.update(ref, {bill: clone({id: 'old', old: true, no: L.join(', '), v: a.n, total: now.outcome.total || a.total || 0, at: new Date().toISOString(), by: ME_EMAIL, who: myName(), ask: a}), billAsk: null}); });
-    bxLog(c, `Bill ${L.join(', ')} made in the billing software`); toast('Bill number saved'); } catch (e) { return bxFail(e); }
+  try { await oldPut(c, a, L.join(', ')); toast('Bill number saved'); } catch (e) { return bxFail(e); }
 }
+async function oldPut(c, a, no, got = null, diff = [], hs = 0){
+  const ref = UNDO.raw().doc('clients/' + c.id); await UNDO.raw().runTransaction(async tx => { const cd = await tx.get(ref), now = cd.exists ? cd.data() : null;
+    if (!now || !now.outcome || now.outcome.s !== 'won') throw bxStop('This order is not confirmed any more.'); if (now.bill) throw bxStop(`Already billed${now.bill.no ? ': ' + now.bill.no : ''}.`); bxSame(now, a);
+    tx.update(ref, {bill: clone(Object.assign({id: 'old', old: true, no, v: a.n, total: now.outcome.total || a.total || 0, at: new Date().toISOString(), by: ME_EMAIL, who: myName(), ask: a}, got ? {got, diff, hs} : {})), billAsk: null}); });
+  bxLog(c, `Bill ${no} made in the billing software${got ? ', ' + rs(got.t) : ''}${diff.length ? '. Not the same as the quotation: ' + diff.join('; ') : ''}`);
+}
+// ---- 29 Dec (Purvi: "auto attaches the bill made with our helper to my charpai sales"): after accounts presses Save, the helper opens
+// #oldbill/<the bill as it stood on the Sale screen>. It is added by itself only when it answers a Fill pressed in this browser (one-time key), for the
+// same request, and the helper is sure of the number. Otherwise a person confirms it. The part after # never leaves the computer.
+const BXK = 'charpai-bill-fills', BXI = 'charpai-bill-in', bxLS = k => { try { const L = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(L) ? L : []; } catch (_) { return []; } }, bxPut = (k, L) => { try { localStorage.setItem(k, JSON.stringify(L.slice(-30))); } catch (_) {} };
+const bxKeys = x => bxPut(BXK, bxLS(BXK).filter(y => Date.now() - y.on < 7 * 864e5).concat(x));
+function oldRead(t){   // what the link says, checked piece by piece; null = not a bill
+  try { const d = JSON.parse(decodeURIComponent(escape(atob(String(t).replace(/-/g, '+').replace(/_/g, '/'))))), S = (v, n) => String(v == null ? '' : v).replace(/[\x00-\x1f]/g, ' ').trim().slice(0, n), N = v => { v = +v; if (!isFinite(v)) throw 0; return v; };
+    if (d.v !== 1 || !/^[A-Z]{2,5}\/\d{2}-\d{2}\/\d{1,6}$/.test(d.no) || !/^\d{4}-\d{2}-\d{2}$/.test(d.d) || !Array.isArray(d.r) || !d.r.length || d.r.length > 80 || !(N(d.t) > 0)) return null;
+    return {k: S(d.k, 40), id: S(d.id, 40), ver: N(d.ver), no: d.no, sure: d.sure === 1, got: {d: d.d, t: p2(d.t), p: S(d.p, 80), m: S(d.m, 15), L: d.r.map(r => ({i: N(r[0]), n: S(r[1], 70).replace(/(\s*-\s*)+$/, ''), q: N(r[2]), r: N(r[3]), x: p2(N(r[4])), a: p2(N(r[5])), h: S(r[6], 8)}))}};
+  } catch (_) { return null; }
+}
+function oldStash(t){ if (oldRead(t)) bxPut(BXI, bxLS(BXI).filter(x => x.t !== t).concat({t, on: Date.now()})); else console.warn('bills: the link could not be read'); }
+function oldDiff(c, x, a, g){   // the saved bill against the quotation that was sent, as the helper was given it
+  const F = fillData(c, x, a), goods = F.items.reduce((s, o) => s + (o.k === 'goods' ? o.q * o.r : 0), 0), pct = goods ? F.disc / goods : 0, D = [], q = v => String(r2(v)); let hs = 0;
+  F.items.forEach((o, i) => { const L = g.L.filter(l => l.i === i), n = o.n; if (!L.length) return D.push(`${n}: not on the bill`); const Q = L.reduce((s, l) => s + l.q, 0), A = L.reduce((s, l) => s + l.a, 0), R = L.find(l => Math.abs(l.r - o.r) > 0.011), want = o.q * o.r * (o.k === 'goods' ? 1 - pct : 1);
+    if (Math.abs(Q - o.q) > 0.011) D.push(`${n}: ${q(Q)} ${o.u} on the bill, ${q(o.q)} on the quotation`); else if (R) D.push(`${n}: rate ${rs(R.r)} on the bill, ${rs(o.r)} on the quotation`); else if (Math.abs(A - want) > Math.max(1.5, want * 0.0002)) D.push(`${n}: ${rs(A)} on the bill, ${rs(want)} on the quotation`);
+    if (hsnOk(o.h) && L.some(l => l.h && l.h !== o.h)) hs++; });
+  for (const l of g.L) if (!(l.i >= 0 && l.i < F.items.length)) D.push(`${l.n}: ${q(l.q)} added on the bill, not on the quotation`);
+  if (Math.abs(g.t - F.total) >= 1) D.push(`Total: ${rs(g.t)} on the bill, ${rs(F.total)} on the quotation`); return {diff: D.slice(0, 20).map(t => t.slice(0, 200)), hs};
+}
+let oldBusy = false;
+async function oldIn(){
+  if (oldBusy || !PF || PF.viewing || CL.state !== 'ready') return; const P = bxLS(BXI).filter(x => Date.now() - x.on < 3 * 864e5); if (!P.length) return;
+  if (!canMoney()) return toast('A bill is waiting. Sign in with the accounts login to add it.'); oldBusy = true;
+  try { const p = P[0], b = oldRead(p.t), done = () => bxPut(BXI, bxLS(BXI).filter(x => x.t !== p.t)); if (!b) { done(); return; }
+    const c = CL.byId.get(b.id), key = bxLS(BXK).find(k => k.k === b.k && k.cid === b.id), a = c && c.billAsk; if (!c || !inOld(c)) { done(); return bxNope('This bill has no client here', `Bill ${esc(b.no)} was saved in the old software, but its client is not in Charpai Sales any more.`); }
+    if (oldBill(c)) { done(); if (oldBill(c).no.split(', ').includes(b.no)) return oldSaid(c); return bxNope('Not added', `${esc(nameWithProj(c))} already has bill ${esc(oldBill(c).no)}. Bill ${esc(b.no)} was also saved in the old software. Press Change on the bill to correct it.`); }
+    if (bxStage(c) !== 'asked' || a.n !== b.ver || (key && key.at !== a.at)) { done(); return bxNope('Not added', `Bill ${esc(b.no)} was saved in the old software, but the request for ${esc(nameWithProj(c))} has changed since then. Check which quotation it was made from.`); }
+    const x = await bxVersion(c); if (!x) return;   // no internet: it stays waiting and is tried again
+    const r = oldDiff(c, x, a, b.got), dup = no => CL.all.find(y => y.id !== c.id && oldBill(y) && oldBill(y).no.split(', ').includes(no));
+    if (key && b.sure && !dup(b.no)) { try { await oldPut(c, a, b.no, b.got, r.diff, r.hs); } catch (e) { if (e && e.bx) done(); return bxFail(e); } done(); return oldSaid(CL.byId.get(c.id), {no: b.no, got: b.got, diff: r.diff, hs: r.hs, v: a.n}); }
+    openDlg(`<div class="dlg-in"><h2 id="dlg-title">Is this the bill of ${esc(nameWithProj(c))}?</h2><p class="sub">Saved in the old software for <b>${esc(b.got.p || 'no name')}</b>, ${rs(b.got.t)}. Check its number there.</p>${fld('bx-no-old', 'Bill number', b.no, 'autocomplete="off" style="text-transform:uppercase"')}<p class="bx-msg" id="bx-msg" role="alert"></p>
+      <div class="dlg-acts"><button class="btn" id="bx-notit">No, don't add it</button><button class="btn solid" data-dlg="ok">Yes, add it</button></div></div>`, false, async d => {
+      const no = d.querySelector('#bx-no-old').value.toUpperCase().replace(/\s/g, ''), say = t => { d.querySelector('#bx-msg').textContent = t; return false; }; if (!/^[A-Z]{2,5}\/\d{2}-\d{2}\/\d{1,6}$/.test(no)) return say(`Type the full number, like TID/${fyOf(ymd(new Date()))}/280.`); const y = dup(no); if (y) return say(`This number is already on ${nameWithProj(y)}.`);
+      try { await oldPut(c, a, no, b.got, r.diff, r.hs); done(); setTimeout(() => oldSaid(CL.byId.get(c.id), {no, got: b.got, diff: r.diff, hs: r.hs, v: a.n}), 60); } catch (e) { return bxFail(e); } });
+    dlg.querySelector('#bx-notit').onclick = () => { done(); closeDlg(); };
+  } finally { oldBusy = false; }
+}
+const oldFacts = o => !o.got ? '' : (o.diff.length ? `<div class="bx-back"><b>Not the same as quotation v${o.v}</b><p>${o.diff.map(esc).join('\n')}</p></div>` : `<p class="bx-same">✓ Same as quotation v${o.v}</p>`) + (o.hs ? `<p class="hint">The HSN code is different on ${o.hs} ${o.hs === 1 ? 'line' : 'lines'}. The old software's code is on the bill.</p>` : '');
+function oldSaid(c, o = oldBill(c)){
+  if (!c || !o) return; openDlg(`<div class="dlg-in"><h2 id="dlg-title">Bill ${esc(o.no)} is added</h2><p class="sub">${esc(nameWithProj(c))}${o.got ? ` · ${rs(o.got.t)}` : ''}</p>${oldFacts(o)}<div class="dlg-acts">${o.got ? `<button class="btn" data-bx="oldsee" data-cid="${esc(c.id)}">View bill</button>` : ''}<button class="btn solid" data-dlg="close">Done</button></div></div>`);
+}
+// the PDF is drawn from the saved bill's own lines. The Sale screen does not show the GST % of a line, so the copy says so and shows no split
+function oldDoc(c){
+  const o = oldBill(c), g = o.got, B = (o.ask || {}).buyer || {};
+  return {copy: true, no: o.no, date: g.d, total: g.t, inter: false, tax: {rows: [], basic: 0, cgst: 0, sgst: 0, igst: 0}, buyer: Object.assign({}, B, {name: g.p || B.name, phone: g.m || B.phone}),
+    lines: g.L.map(l => ({name: l.n, area: '', hsn: l.h, qty: l.q, unit: '', mrp: l.r, dis: l.x, rate: l.q ? p2(l.a / l.q) : 0, gst: 0, amt: l.a}))};
+}
+function oldSee(c){
+  const o = oldBill(c); if (!o || !o.got) return; const b = oldDoc(c);
+  openDlg(`<div class="bx-rev"><div class="bx-paper" id="bx-paper"></div><div class="bx-side"><h2 id="dlg-title">Bill ${esc(o.no)}</h2><p class="sub">${esc(b.buyer.name || '')} · ${rs(b.total)}</p>
+    <div class="bx-facts"><span>Bill date</span><b>${esc(dmyy(b.date))}</b><span>Quotation</span><b>v${o.v}</b><span>Made by</span><b>${esc(o.who || '')}</b></div>${oldFacts(o)}
+    <p class="hint">This is a copy for the office. The GST bill for the client is printed from the billing software.</p>
+    <div class="bx-go"><button class="btn solid" id="bx-oldpdf">↓ PDF</button><button class="btn quiet" data-dlg="close">Close</button></div></div></div>`, true);
+  dlg.querySelector('#bx-oldpdf').onclick = async e => { const t = e.target; t.disabled = true; try { await saveFile(billFile(b), await bxPdf(b)); } catch (_) { toast('Could not make the PDF. Check the internet.'); } t.disabled = false; };
+  bxPaper(dlg.querySelector('#bx-paper'), b);
+}
+const oldLog = (c, n) => { const o = oldBill(c); return o && o.got && String(n.text || '').startsWith(`Bill ${o.no} made`) ? `<span class="n-evb"><button class="n-btn sm" data-bx="oldsee" data-cid="${esc(c.id)}">View bill</button></span>` : ''; };   // on the timeline
 function askUnold(c){   // wrong number typed, or the bill was cancelled there: the order goes back to accounts' list, or to the salesperson
   const o = oldBill(c); if (!o || !canMoney()) return;
   openDlg(`<div class="dlg-in"><h2 id="dlg-title">Bill ${esc(o.no)}</h2><p class="sub">This changes only Charpai Sales. A bill made in the billing software has to be cancelled there.</p><p class="bx-msg" id="bx-msg" role="alert"></p>
@@ -12403,7 +12468,7 @@ function bxRows(){
   const ST = {none: 'Not sent to accounts', asked: 'Bill to make', back: 'Sent back', stale: 'Sent back'};
   if (BX.f === 'todo' && !q) { R.sort((a, b) => String(a.s.ask.at).localeCompare(String(b.s.ask.at)));   // the one waiting longest comes first
     box.className = R.length ? 'bx-cards' : 'pu-grp'; box.innerHTML = R.length ? R.map(({c, s}) => `<button class="bx-cd" data-bx="review" data-cid="${esc(c.id)}"><b class="bx-cn">${esc(nameWithProj(c))}</b><small>${esc(s.ask.who || '')} · ${esc(agoTxt(s.ask.at))}</small><strong>${rs(s.total)}</strong><small>${s.got ? rs(s.got) + ' received' : 'No money received yet'}${s.ask.buyer.gstin ? ' · GST customer' : ''}</small>${s.ask.note ? `<em>${esc(s.ask.note)}</em>` : ''}<span class="n-btn dark">View bill</span></button>`).join('') : '<div class="pu-none"><b>No bills to make</b>When a salesperson sends an order to accounts, it shows here.</div>'; return; }
-  box.className = 'pu-grp'; box.innerHTML = R.length ? `<div class="bx-row bx-hd"><span>Client</span><span class="r">Order</span><span class="r">Received</span><span class="r">Balance</span><span>Bill</span></div>` + R.map(({c, s}) => `<button class="bx-row" data-bx="open" data-cid="${esc(c.id)}"><span class="bx-n"><b>${esc(nameWithProj(c))}</b><small>${esc(ownerName(c) || '')} · won ${esc(agoTxt(c.outcome.at))}</small></span><span class="r">${rs(s.total)}</span><span class="r">${s.got ? rs(s.got) : '—'}</span><span class="r ${s.left > 0.5 ? 'due' : 'ok'}">${s.left > 0.5 ? rs(s.left) : 'Paid ✓'}</span><span>${oldBill(c) ? esc(oldBill(c).no) : s.bill ? `${esc(s.bill.no || 'Practice')}<small>${needsEinv(s.bill) ? 'E-invoice needed' : s.sends.length ? 'Sent' : 'Not sent'}</small>` : `<em>${ST[s.stage] || 'Not billed'}</em>`}</span></button>`).join('') : `<div class="pu-none"><b>${q ? 'Nothing matches' : 'Nothing here'}</b>${q ? 'Try another word.' : 'Confirmed orders show here by themselves.'}</div>`;
+  box.className = 'pu-grp'; box.innerHTML = R.length ? `<div class="bx-row bx-hd"><span>Client</span><span class="r">Order</span><span class="r">Received</span><span class="r">Balance</span><span>Bill</span></div>` + R.map(({c, s}) => `<button class="bx-row" data-bx="open" data-cid="${esc(c.id)}"><span class="bx-n"><b>${esc(nameWithProj(c))}</b><small>${esc(ownerName(c) || '')} · won ${esc(agoTxt(c.outcome.at))}</small></span><span class="r">${rs(s.total)}</span><span class="r">${s.got ? rs(s.got) : '—'}</span><span class="r ${s.left > 0.5 ? 'due' : 'ok'}">${s.left > 0.5 ? rs(s.left) : 'Paid ✓'}</span><span>${oldBill(c) ? esc(oldBill(c).no) + ((oldBill(c).diff || []).length ? '<small class="bx-off">Not the same</small>' : '') : s.bill ? `${esc(s.bill.no || 'Practice')}<small>${needsEinv(s.bill) ? 'E-invoice needed' : s.sends.length ? 'Sent' : 'Not sent'}</small>` : `<em>${ST[s.stage] || 'Not billed'}</em>`}</span></button>`).join('') : `<div class="pu-none"><b>${q ? 'Nothing matches' : 'Nothing here'}</b>${q ? 'Try another word.' : 'Confirmed orders show here by themselves.'}</div>`;
 }
 
 // ---- Tally (Purvi's login only): one XML file with the party ledgers, sales and receipts of a period
@@ -12485,6 +12550,7 @@ document.addEventListener('click', async e => {
   if (act === 'unask') return busy(askTake);
   if (act === 'review') return busy(askReview);
   if (act === 'unold') return askUnold(c);
+  if (act === 'oldsee') return oldSee(c);
   if (act === 'quote') return busy(() => openClient(c.id, 'quote'));
   if (act === 'client') { closeDlg(); cpId = c.id; return go('client'); }
   if (act === 'pay') return askMoney(c);
@@ -12515,6 +12581,8 @@ function bxNotice(){
       if (x.st === 'back' && mine(x.c) && a.backBy !== ME_EMAIL) toast(`Accounts sent back the bill of ${x.c.name}`);
       if (x.st === 'billed' && mine(x.c) && x.c.bill.by !== ME_EMAIL) toast(x.c.bill.old ? `The bill of ${x.c.name} is made: ${x.c.bill.no}` : `The bill of ${x.c.name} is released`); }
     bxWas = now;
+    const rv = dlg.querySelector('.bx-rev[data-wait]'), rc = rv && CL.byId.get(rv.dataset.wait); if (rc && oldBill(rc)) { closeDlg(); toast(`Bill ${oldBill(rc).no} is added to ${nameWithProj(rc)}`); }   // Check this bill was still open in this tab
+    if (bxLS(BXI).length) setTimeout(oldIn, 0);
     const n = canMoney() ? won.filter(c => !isPractice(c) && bxStage(c) === 'asked').length : 0, tb = $('#tab-a b'); let i = tb && tb.querySelector('i'); if (tb && !i) { i = document.createElement('i'); i.className = 'bx-cnt'; tb.append(i); } if (i) { i.textContent = n || ''; i.hidden = !n; }
     // the salesperson's own list, on Home and My Clients: what came back, and what can go to the client
     const L = isAccounts() ? [] : won.filter(c => mine(c) && !isPractice(c)).map(c => [c, bxStage(c)]).filter(([c, st]) => st === 'back' || st === 'stale' || (st === 'billed' && c.bill && 'wait' in c.bill && !c.bill.wait && (c.billSent || {}).id !== c.bill.id));
@@ -12630,7 +12698,7 @@ function askEinv(bills){   // 28 Dec: accounts and Purvi only
 // My Clients, client page, new enquiry, To Do, the to-do window, the page bar. Step 2 (sheets) comes later.
 const HI = {
   // 27 Dec: bills and payments (bills.js)
-  'Under construction': 'काम चल रहा है', 'Which quotation should become the bill?': 'किस कोटेशन का बिल बनाना है?', 'Pick one': 'एक चुनें', 'Use the changed sheet': 'बदली हुई शीट लें', 'Fill bill in old software': 'पुराने सॉफ्टवेयर में बिल भरें', 'Open Sale Invoice in the old software, then press Fill bill. The bill fills itself there. You check it and press Save.': 'पुराने सॉफ्टवेयर में Sale Invoice खोलें, फिर बिल भरें दबाएं। बिल वहाँ अपने आप भर जाएगा। आप चेक करके Save दबाएं।', 'Bill already saved there? Add its number': 'बिल वहाँ बन चुका है? उसका नंबर डालें', 'Bill number the old software gave': 'पुराने सॉफ्टवेयर का बिल नंबर', 'Fill again': 'फिर से भरें', 'Two bills? Put a comma between them.': 'दो बिल हैं? बीच में कॉमा लगाएं।', 'Send to accounts for bill': 'बिल के लिए अकाउंट्स को भेजें', 'Send to accounts again': 'अकाउंट्स को फिर भेजें', 'Send to accounts': 'अकाउंट्स को भेजें', 'Sent to accounts': 'अकाउंट्स को भेज दिया', 'With accounts': 'अकाउंट्स के पास है', 'Take back': 'वापस लें', 'Taken back': 'वापस ले लिया', 'View bill': 'बिल देखें', 'Bill to check': 'बिल चेक करना है', 'Accounts sent it back': 'अकाउंट्स ने वापस भेजा', 'The bill was cancelled': 'बिल कैंसल हो गया', 'Fix it, then send it again': 'ठीक करके फिर भेजें', 'Ready to send again': 'फिर भेजने के लिए तैयार', 'Send it to accounts again': 'अकाउंट्स को फिर भेजें', 'Open quotation': 'कोटेशन खोलें', 'Accounts is making the e-invoice': 'अकाउंट्स ई-इनवॉइस बना रहा है', 'Accounts said': 'अकाउंट्स ने कहा', 'Check this bill': 'बिल चेक करें', 'Release bill': 'बिल रिलीज़ करें', 'Send back': 'वापस भेजें', 'Sent back': 'वापस भेजा', 'What is wrong?': 'क्या गलत है?', 'Write what is wrong.': 'क्या गलत है, लिखें।', 'Name or address is wrong': 'नाम या पता गलत है', 'GST number is wrong or missing': 'GST नंबर गलत है या नहीं है', 'Items or quantity are wrong': 'सामान या मात्रा गलत है', 'Price or discount is wrong': 'रेट या डिस्काउंट गलत है', 'Back to the bill': 'बिल पर वापस', 'Bills to make': 'बिल बनाने हैं', 'Bill to make': 'बिल बनाना है', 'Not sent to accounts yet': 'अकाउंट्स को नहीं भेजे', 'Not sent to accounts': 'अकाउंट्स को नहीं भेजा', 'Bill sent back': 'बिल वापस आया', 'Bill ready to send': 'बिल भेजने के लिए तैयार', 'No bills to make': 'कोई बिल नहीं बनाना', 'GST number': 'GST नंबर', 'Check orders, make their bills, record money received, see what is left to collect.': 'ऑर्डर चेक करें, बिल बनाएं, मिला पैसा लिखें, और देखें कितना लेना बाकी है।', 'Save bill number': 'बिल नंबर सेव करें', 'Bill number from the billing software': 'बिलिंग सॉफ्टवेयर का बिल नंबर', 'Bill number saved': 'बिल नंबर सेव हो गया', 'Type the bill number.': 'बिल नंबर लिखें।', 'Type the number again': 'नंबर फिर से लिखें', 'Make the bill there first, then type its number here. Two bills? Put a comma between them.': 'पहले वहाँ बिल बनाएं, फिर उसका नंबर यहाँ लिखें। दो बिल हैं? बीच में कॉमा लगाएं।', 'Making the bill…': 'बिल बन रहा है…', 
+  'Under construction': 'काम चल रहा है', 'Which quotation should become the bill?': 'किस कोटेशन का बिल बनाना है?', 'Pick one': 'एक चुनें', 'Use the changed sheet': 'बदली हुई शीट लें', 'Fill bill in old software': 'पुराने सॉफ्टवेयर में बिल भरें', 'Open Sale Invoice in the old software, then press Fill bill. The bill fills itself there. You check it and press Save.': 'पुराने सॉफ्टवेयर में Sale Invoice खोलें, फिर बिल भरें दबाएं। बिल वहाँ अपने आप भर जाएगा। आप चेक करके Save दबाएं।', 'Bill already saved there? Add its number': 'बिल वहाँ बन चुका है? उसका नंबर डालें', 'Bill number the old software gave': 'पुराने सॉफ्टवेयर का बिल नंबर', 'Fill again': 'फिर से भरें', 'Is this right?': 'क्या यह सही है?', "No, don't add it": 'नहीं, मत जोड़ें', 'Yes, add it': 'हाँ, जोड़ें', 'Bill number': 'बिल नंबर', 'Bill date': 'बिल की तारीख', 'Made by': 'किसने बनाया', 'Not the same': 'फ़र्क है', 'Bill not the same': 'बिल में फ़र्क है', 'This is a copy for the office. The GST bill for the client is printed from the billing software.': 'यह ऑफ़िस की कॉपी है। क्लाइंट का GST बिल बिलिंग सॉफ्टवेयर से प्रिंट होता है।', 'Two bills? Put a comma between them.': 'दो बिल हैं? बीच में कॉमा लगाएं।', 'Send to accounts for bill': 'बिल के लिए अकाउंट्स को भेजें', 'Send to accounts again': 'अकाउंट्स को फिर भेजें', 'Send to accounts': 'अकाउंट्स को भेजें', 'Sent to accounts': 'अकाउंट्स को भेज दिया', 'With accounts': 'अकाउंट्स के पास है', 'Take back': 'वापस लें', 'Taken back': 'वापस ले लिया', 'View bill': 'बिल देखें', 'Bill to check': 'बिल चेक करना है', 'Accounts sent it back': 'अकाउंट्स ने वापस भेजा', 'The bill was cancelled': 'बिल कैंसल हो गया', 'Fix it, then send it again': 'ठीक करके फिर भेजें', 'Ready to send again': 'फिर भेजने के लिए तैयार', 'Send it to accounts again': 'अकाउंट्स को फिर भेजें', 'Open quotation': 'कोटेशन खोलें', 'Accounts is making the e-invoice': 'अकाउंट्स ई-इनवॉइस बना रहा है', 'Accounts said': 'अकाउंट्स ने कहा', 'Check this bill': 'बिल चेक करें', 'Release bill': 'बिल रिलीज़ करें', 'Send back': 'वापस भेजें', 'Sent back': 'वापस भेजा', 'What is wrong?': 'क्या गलत है?', 'Write what is wrong.': 'क्या गलत है, लिखें।', 'Name or address is wrong': 'नाम या पता गलत है', 'GST number is wrong or missing': 'GST नंबर गलत है या नहीं है', 'Items or quantity are wrong': 'सामान या मात्रा गलत है', 'Price or discount is wrong': 'रेट या डिस्काउंट गलत है', 'Back to the bill': 'बिल पर वापस', 'Bills to make': 'बिल बनाने हैं', 'Bill to make': 'बिल बनाना है', 'Not sent to accounts yet': 'अकाउंट्स को नहीं भेजे', 'Not sent to accounts': 'अकाउंट्स को नहीं भेजा', 'Bill sent back': 'बिल वापस आया', 'Bill ready to send': 'बिल भेजने के लिए तैयार', 'No bills to make': 'कोई बिल नहीं बनाना', 'GST number': 'GST नंबर', 'Check orders, make their bills, record money received, see what is left to collect.': 'ऑर्डर चेक करें, बिल बनाएं, मिला पैसा लिखें, और देखें कितना लेना बाकी है।', 'Save bill number': 'बिल नंबर सेव करें', 'Bill number from the billing software': 'बिलिंग सॉफ्टवेयर का बिल नंबर', 'Bill number saved': 'बिल नंबर सेव हो गया', 'Type the bill number.': 'बिल नंबर लिखें।', 'Type the number again': 'नंबर फिर से लिखें', 'Make the bill there first, then type its number here. Two bills? Put a comma between them.': 'पहले वहाँ बिल बनाएं, फिर उसका नंबर यहाँ लिखें। दो बिल हैं? बीच में कॉमा लगाएं।', 'Making the bill…': 'बिल बन रहा है…', 
   'Accounts': 'अकाउंट्स', 'Older orders': 'पुराने ऑर्डर', 'bills, payments': 'बिल, पेमेंट', 'Bill and payment': 'बिल और पेमेंट', 'Order': 'ऑर्डर', 'Bill': 'बिल', 'Balance': 'बाकी', 'Extra received': 'ज़्यादा मिला', 'Paid ✓': 'पूरा मिला ✓', 'No bill yet': 'अभी बिल नहीं बना', 'Make bill': 'बिल बनाएँ', 'Make e-invoice': 'ई-इनवॉइस बनाएँ', 'E-invoice needed': 'ई-इनवॉइस बाकी', 'Can be sent after the e-invoice': 'ई-इनवॉइस के बाद भेज सकते हैं', 'Download the file': 'फ़ाइल डाउनलोड करें', 'Upload it on the government site': 'सरकारी साइट पर अपलोड करें', 'Bring the result here': 'रिज़ल्ट यहाँ लाएँ', 'Choose file': 'फ़ाइल चुनें', 'Open site': 'साइट खोलें', 'PIN code of the address': 'पते का पिन कोड', '+ Transport / e-way bill': '+ ट्रांसपोर्ट / ई-वे बिल', 'Change transport / e-way': 'ट्रांसपोर्ट / ई-वे बदलें', 'Transport and e-way bill': 'ट्रांसपोर्ट और ई-वे बिल', 'Vehicle no.': 'गाड़ी नंबर', 'Transport': 'ट्रांसपोर्ट', '+ Money received': '+ पैसा मिला', 'Money received': 'पैसा मिला', 'Cancel this bill': 'यह बिल कैंसल करें', 'Bills are not switched on yet. Ask Purvi.': 'बिल अभी चालू नहीं हैं। Purvi से पूछें।', 'Name on the bill': 'बिल पर नाम', 'HSN code needed': 'HSN कोड नहीं है', 'See it first': 'पहले देखें', 'Amount': 'रकम', 'How': 'कैसे मिला', 'Cash': 'कैश', 'Bank transfer': 'बैंक ट्रांसफ़र', 'Cheque': 'चेक', 'Card': 'कार्ड', '50% advance': '50% एडवांस', 'Full balance': 'पूरा बाकी', 'Full amount': 'पूरी रकम', 'Advance': 'एडवांस', 'Part payment': 'पार्ट पेमेंट', 'Final payment': 'फ़ाइनल पेमेंट', 'Left to collect': 'लेना बाकी', 'Received this month': 'इस महीने मिला', 'Not billed yet': 'बिल नहीं बना', 'Not billed': 'बिल नहीं बना', 'To collect': 'लेना है', 'Paid': 'पूरा मिला', 'Not sent': 'नहीं भेजा', 'Sent': 'भेजा', 'Every confirmed order: its bill, the money received and what is left to collect.': 'हर पक्का ऑर्डर: बिल, मिला हुआ पैसा और जो लेना बाकी है।', 'Later': 'बाद में', 'Keep it': 'रहने दें', 'Cancel it': 'कैंसल करें', 'Type the amount.': 'रकम लिखें।', 'Tap how the money came.': 'पैसा कैसे मिला, वह दबाएँ।', 'Search name, mobile, bill no.…': 'नाम, मोबाइल, बिल नंबर से ढूँढें…', 'The bill is in Downloads: drag it into the chat': 'बिल Downloads में है: उसे चैट में खींचें', 'Send on WhatsApp': 'WhatsApp पर भेजें',
   // top bar, menu, page bar
   'Charpai': 'Charpai', 'Home': 'होम', 'your day': 'आज का काम', 'the whole team': 'पूरी टीम', 'Dashboard': 'डैशबोर्ड',
@@ -13488,7 +13556,7 @@ fillLists(); renderNote(); renderTable(); renderTotals(); renderSide();
 let startTab = 'dash';
 let startQ = null;   // 10 Dec: #q/<client>/<version> = one sent quotation, full screen (daily report link)
 let startDoc = null;   // 4 Nov: #doc/<client>/<file> = a document link opened in a new tab
-try { const [h, qs] = decodeURIComponent(location.hash.slice(1)).split('?'); if (h === 'clients') cfFromQuery(qs); if (/^q\/[^/]+/.test(h)) { const [, c1, n1] = h.split('/'); cpId = c1; startTab = 'client'; startQ = [c1, +n1 || 0]; } else if (/^doc\/[^/]+\/./.test(h)) { const [, c1, f1] = h.split('/'); cpId = c1; startTab = 'client'; startDoc = [c1, f1]; } else if (/^client\/./.test(h)) { const [c1, sub] = h.slice(7).split('/'); cpId = c1; hubNext = sub === 'projects'; startTab = 'client'; } else startTab = (VIEWS[h] || OLD_VIEW[h]) ? h : 'dash'; } catch(_){}
+try { const [h, qs] = decodeURIComponent(location.hash.slice(1)).split('?'); if (/^oldbill\/./.test(h)) { oldStash(h.slice(8)); history.replaceState(null, '', '#accounts'); startTab = 'accounts'; } else if (h === 'clients') cfFromQuery(qs); if (/^q\/[^/]+/.test(h)) { const [, c1, n1] = h.split('/'); cpId = c1; startTab = 'client'; startQ = [c1, +n1 || 0]; } else if (/^doc\/[^/]+\/./.test(h)) { const [, c1, f1] = h.split('/'); cpId = c1; startTab = 'client'; startDoc = [c1, f1]; } else if (/^client\/./.test(h)) { const [c1, sub] = h.slice(7).split('/'); cpId = c1; hubNext = sub === 'projects'; startTab = 'client'; } else if (!/^oldbill\/./.test(h)) startTab = (VIEWS[h] || OLD_VIEW[h]) ? h : 'dash'; } catch(_){}
 go(startTab);
 connectPrices();
 if (startDoc) (async () => { for (let i = 0; i < 60 && !(PF && CL.state === 'ready' && CL.byId.has(startDoc[0])); i++) await new Promise(r => setTimeout(r, 250));   // wait for the login + clients
@@ -13499,4 +13567,4 @@ if (startQ) openQLink(startQ[0], startQ[1]);
 </body>
 </html>
 
-<!-- build 20261228-184451 -->
+<!-- build 20261229-160258 -->
