@@ -60,12 +60,48 @@ body{margin:0}
 .sr-hint{color:#5F6964;font-size:13.5px;margin:12px 0 0}
 @media (prefers-color-scheme:dark){.sr{background:#121614;color:#E6EAE6}.sr-chip,.sr-f input,.sr-f textarea{background:#1A1F1C;color:#E6EAE6;border-color:#323A35}.sr-chip[aria-pressed=true]{background:#E6EAE6;color:#121614}.sr-seg{background:#1A1F1C}.sr-seg button[aria-pressed=true]{background:#323A35;color:#E6EAE6}.g-sr{color:#E6EAE6;border-color:#4A534E}}
 .g-wait{text-align:center;color:#5F6964}
+/* 31 Dec: a new version is on this device (app/sw.js) */
+#newver{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:calc(env(safe-area-inset-bottom,0px) + 18px);z-index:8999;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 112px);box-sizing:border-box;padding:8px 8px 8px 16px;border-radius:14px;background:#1F2A26;color:#fff;box-shadow:0 6px 24px rgba(0,0,0,.2);font:500 14.5px/1.3 "Barlow",system-ui,sans-serif}
+#newver button{border:0;border-radius:10px;min-height:40px;padding:8px 14px;font:600 14.5px "Barlow",system-ui,sans-serif;background:#fff;color:#1F2A26;cursor:pointer;flex:none}
+#newver button.x{background:transparent;color:#fff;padding:8px 10px;margin-left:-6px;opacity:.8}
+@media print{#newver{display:none}}
 #viewbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:14px;max-width:calc(100vw - 24px);box-sizing:border-box;padding:9px 9px 9px 18px;border-radius:16px;background:#1F2A26;color:#fff;box-shadow:0 6px 24px rgba(0,0,0,.22);font:14px/1.3 system-ui,sans-serif;transition:background .2s}
 #viewbar b,#viewbar small{display:block}#viewbar b{font-weight:600}#viewbar small{font-size:12.5px;opacity:.85}#viewbar.hit{background:#B4531A}
 #viewbar button{border:0;border-radius:10px;padding:9px 15px;font:600 14px system-ui,sans-serif;background:#fff;color:#1F2A26;cursor:pointer;flex:none}
 @media(max-width:700px){#viewbar{left:12px;right:88px;bottom:18px;transform:none;max-width:none;justify-content:space-between;gap:10px;padding-left:14px}#viewbar span{min-width:0}#viewbar b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 @media print{#viewbar{display:none}}
 </style>
+<script>
+// 31 Dec 2026 (Purvi: opening took 3-5 s or more): the app opens from a copy kept on the device (app/sw.js) and new versions come in behind it.
+// Then a small "New version ready" shows; an urgent one, or one that replaces a version taken back, reloads by itself if nothing was touched yet.
+(function(){
+  if (!('serviceWorker' in navigator)) return;   // no copy on this device: the app opens from the internet as before
+  const SW = navigator.serviceWorker, t0 = Date.now(); let touched = false, box = null, asked = Date.now(), told = '';
+  const mine = () => { for (const n of document.childNodes) { const m = n.nodeType === 8 && n.data.match(/^ build (\S+) $/); if (m) return m[1]; } const m = document.documentElement.outerHTML.slice(-300).match(/<!-- build (\S+) -->/); return m ? m[1] : ''; };
+  ['pointerdown', 'keydown'].forEach(k => addEventListener(k, () => { touched = true; }, {capture: true, once: true}));
+  const unsaved = () => { try { return busyHere(); } catch (e) { return false; } };   // the sheet is still saving
+  async function reload(){ for (let i = 0; i < 25 && unsaved(); i++) await new Promise(r => setTimeout(r, 200)); location.reload(); }
+  function show(must){
+    if (box) box.remove();
+    let hi = false; try { hi = localStorage.getItem('charpai-lang') === 'hi'; } catch (e) {}
+    box = document.createElement('div'); box.id = 'newver'; box.setAttribute('role', 'status');
+    box.innerHTML = `<span></span><button type="button" class="go"></button>${must ? '' : '<button type="button" class="x" aria-label="Later">✕</button>'}`;
+    box.children[0].textContent = hi ? 'नया version तैयार है' : 'New version ready'; box.children[1].textContent = hi ? 'Refresh करें' : 'Refresh';
+    box.children[1].onclick = e => { e.target.disabled = true; reload(); }; if (!must) box.children[2].onclick = () => { box.remove(); box = null; };
+    document.body.appendChild(box);
+  }
+  SW.addEventListener('message', e => { const d = e.data; if (!d || d.charpai !== 'version') return;
+    const go = () => { const b = mine(); if (!b || b === d.build) return;
+      const must = (d.must && b < d.must) || (d.bad || []).includes(b);
+      let once = true; try { once = sessionStorage.getItem('charpai-reloaded') !== d.build; if (must && once && !touched) sessionStorage.setItem('charpai-reloaded', d.build); } catch (e) { once = false; }
+      if (must && once && !touched && Date.now() - t0 < 60000) { location.reload(); return; }   // once per version, never in a loop
+      if (told === d.build && !must) return; told = d.build; show(must); };
+    document.readyState === 'loading' ? addEventListener('DOMContentLoaded', go, {once: true}) : go(); });
+  addEventListener('load', () => { SW.register('/sales/sw.js', {scope: '/sales/', updateViaCache: 'none'}).catch(() => {}); });
+  // a tab left open all day: look again when someone comes back to it, at most every 10 minutes
+  document.addEventListener('visibilitychange', () => { if (document.hidden || Date.now() - asked < 600000 || !SW.controller) return; asked = Date.now(); SW.controller.postMessage('check'); });
+})();
+</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
@@ -13880,4 +13916,4 @@ if (startQ) openQLink(startQ[0], startQ[1]);
 </body>
 </html>
 
-<!-- build 20261231-162745 -->
+<!-- build 20261231-163125 -->
