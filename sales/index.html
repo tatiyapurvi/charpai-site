@@ -5155,6 +5155,19 @@ function renderOrders(){
       </tbody></table></div>`; }).join('')}</div>`).join('') + (groups.length ? '<p class="hint" style="padding:0 14px 14px">Sizes are the actual size of the blind, in mm (inches × 25.4). Orange “missing” boxes: tap the blind and fill its order details.</p>' : '');
 }
 const loadScript = src => new Promise((ok, no) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+// ---- one way to start a PDF (31 Dec 2026). jsPDF's own font only has the plain Western letters; one ″, ₹ or → in a piece of text turned the
+// WHOLE piece into junk (foam and mattress sizes on the downloaded quotation; Print was fine, it uses the browser's fonts). pdfDoc() makes
+// the document and cleans every text on its way in, so a new PDF can't forget to. Letters with no plain form (Hindi, emoji) become one "?".
+const PDF_SWAP = {'″': '"', '′': "'", '₹': 'Rs. ', '→': '->', '←': '<-', '↳': '>', '≥': '>=', '≤': '<=', '≈': '~', '−': '-', '‑': '-', '✓': 'Yes', '✕': 'x', '⁄': '/'};
+const pdfSafe = t => String(t == null ? '' : t).replace(/₹\s*/g, 'Rs. ').replace(/[″′→←↳≥≤≈−‑✓✕⁄]/g, c => PDF_SWAP[c]).replace(/[\u2000-\u200A\u202F]/g, ' ').replace(/[\u200B-\u200F\u2060\uFE0F\uFEFF]/g, '')
+  .replace(/[^\n\r\t\x20-\x7E\u00A0-\u00FF–—‘’“”•…]+/g, x => { const y = x.normalize('NFKD').replace(/[\u0300-\u036F]/g, ''); return /^[\x20-\x7E]+$/.test(y) ? y : '?'; });
+function pdfDoc(o){
+  const doc = new window.jspdf.jsPDF(o), text = doc.text, table = doc.autoTable;
+  const cell = c => typeof c === 'string' ? pdfSafe(c) : Array.isArray(c) ? c.map(cell) : c && typeof c === 'object' && 'content' in c ? Object.assign({}, c, {content: cell(c.content)}) : c;
+  doc.text = function(t, ...a){ return text.call(doc, cell(t), ...a); };
+  if (table) doc.autoTable = function(x){ const y = Object.assign({}, x); ['head', 'body', 'foot'].forEach(k => { if (Array.isArray(y[k])) y[k] = y[k].map(cell); }); return table.call(doc, y); };
+  return doc;
+}
 async function saveFile(filename, blob){
   let dl = null;
   if (window.claude && window.claude.use) { try { dl = await window.claude.use('downloads'); } catch(_){} }
@@ -5220,7 +5233,7 @@ function ddSheets(sups){
 async function ddOrderPdf(sup){
   await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
   await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js');
-  const {jsPDF} = window.jspdf, doc = new jsPDF({unit: 'pt', format: 'a4', orientation: 'landscape'}), cust = String(state.house || '').toUpperCase(), who = ddWho().toUpperCase();
+  const doc = pdfDoc({unit: 'pt', format: 'a4', orientation: 'landscape'}), cust = String(state.house || '').toUpperCase(), who = ddWho().toUpperCase();
   const line = {lineColor: [0, 0, 0], lineWidth: .6, textColor: [0, 0, 0]}, base = {theme: 'grid', margin: {left: 28, right: 28}, styles: Object.assign({fontSize: 9, cellPadding: 4, valign: 'middle'}, line)};
   const b = t => ({content: t, styles: {fontStyle: 'bold'}});
   ddSheets(sup).forEach((sh, i) => {
@@ -5247,7 +5260,7 @@ async function orderPdf(sup){
   if (DD_SUPS.includes(sup)) { await saveFile(ddFileName(sup, 'pdf'), await ddOrderPdf(sup)); return; }   // 22 Oct: D'Decor's own layout
   await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
   await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js');
-  const {jsPDF} = window.jspdf, doc = new jsPDF({unit: 'pt', format: 'a4', orientation: 'landscape'}), q = state.quote || {}, W = doc.internal.pageSize.getWidth();
+  const doc = pdfDoc({unit: 'pt', format: 'a4', orientation: 'landscape'}), q = state.quote || {}, W = doc.internal.pageSize.getWidth();
   const today = new Date().toLocaleDateString('en-GB');
   doc.setFont('helvetica', 'bold'); doc.setFontSize(16); doc.text(`${BSUPS[sup]} · blinds order`, 36, 44);
   doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
@@ -6241,7 +6254,7 @@ function quoteFileName(v, house = state.house, no = state.quote.no, d = new Date
   return ['v' + v, name, pj, clean(no), day].filter(Boolean).join('_') + '.pdf';
 }
 function quotePDF(v, d = {q: state.quote, house: state.house, t: quoteTotals()}){   // v = version, printed beside the invoice no.; d = a saved version
-  const {jsPDF} = window.jspdf, doc = new jsPDF({unit: 'pt', format: 'a4'}), q = d.q, t = d.t, house = d.house;
+  const doc = pdfDoc({unit: 'pt', format: 'a4'}), q = d.q, t = d.t, house = d.house;
   const M = 24, blue = [221, 235, 247], line = {lineColor: [0, 0, 0], lineWidth: .6, textColor: [0, 0, 0]};
   const base = {theme: 'grid', margin: {left: M, right: M}, styles: Object.assign({fontSize: 8.5, cellPadding: 3.5, valign: 'middle'}, line)};
   const two = (a, b) => [{content: a, styles: {fontStyle: 'bold'}}, {content: b, styles: {fontStyle: 'bold'}}];
@@ -10618,7 +10631,7 @@ document.addEventListener('click', e => {
 // Height / Width, MZD in green, remarks in red under Fixing (20 Oct). No prices.
 const pdfTxt = t => String(t || '').replace(/″/g, '"').replace(/×/g, 'x').replace(/₹/g, 'Rs. ');   // the PDF's font has no ″ or ×
 function msPDF(n, d = {q: state.quote || {}, house: state.house, D: msShown()}){
-  const {jsPDF} = window.jspdf, doc = new jsPDF({unit: 'pt', format: 'a4', orientation: 'landscape'}), q = d.q, D = d.D, house = d.house;
+  const doc = pdfDoc({unit: 'pt', format: 'a4', orientation: 'landscape'}), q = d.q, D = d.D, house = d.house;
   const M = 22, blue = [221, 235, 247], line = {lineColor: [0, 0, 0], lineWidth: .6, textColor: [0, 0, 0]};
   const base = {theme: 'grid', margin: {left: M, right: M}, styles: Object.assign({fontSize: 8, cellPadding: 3, valign: 'middle'}, line)};
   const b = t => ({content: t, styles: {fontStyle: 'bold'}});
@@ -10881,7 +10894,7 @@ document.addEventListener('click', e => {
 });
 // PDF (A4 landscape) and Excel: the same two tables, as on screen
 function accPDF(d = {q: state.quote || {}, house: state.house}){
-  const {jsPDF} = window.jspdf, doc = new jsPDF({unit: 'pt', format: 'a4', orientation: 'landscape'}), q = d.q, A = accData();
+  const doc = pdfDoc({unit: 'pt', format: 'a4', orientation: 'landscape'}), q = d.q, A = accData();
   const M = 22, blue = [221, 235, 247], line = {lineColor: [0, 0, 0], lineWidth: .6, textColor: [0, 0, 0]};
   const base = {theme: 'grid', margin: {left: M, right: M}, styles: Object.assign({fontSize: 8.5, cellPadding: 3, valign: 'middle'}, line)};
   const b = t => ({content: pdfTxt(t), styles: {fontStyle: 'bold'}}), proj = qProj(q);
@@ -13737,4 +13750,4 @@ if (startQ) openQLink(startQ[0], startQ[1]);
 </body>
 </html>
 
-<!-- build 20261229-191451 -->
+<!-- build 20261231-160959 -->
