@@ -2992,7 +2992,7 @@ const DD_COLS = ['shade', 'W', 'H', 'op', 'motor', 'system', 'control', 'bracket
 // 3 Nov (Purvi): every page title the same shape, "D'DECOR <type> BLIND ORDER FORM" (D'Decor's own forms mixed DDECOR / no name)
 const DD_FORMS = {
   roller: {title: "D'DECOR ROLLER BLIND ORDER FORM", fields: DD_BASE},
-  roman: {title: "D'DECOR ROMAN BLIND ORDER FORM", fields: [...DD_BASE, {k: 'lining', label: 'Lining', opts: ['Blackout Lining', 'Dimout Lining', 'Normal Lining', 'No Lining'], auto: true}]},
+  roman: {title: "D'DECOR ROMAN BLIND ORDER FORM", fields: [DD_OP, Object.assign({}, DD_SYS, {opts: ['Classic System', 'Evo System']}), DD_CONTROL, DD_BRACKET, {k: 'lining', label: 'Lining', opts: ['Blackout Lining', 'Dimout Lining', 'Normal Lining', 'No Lining'], auto: true}]},
   duplex: {title: "D'DECOR DUPLEX BLIND ORDER FORM", fields: DD_BASE},
   sheer: {title: "D'DECOR SHEER HORIZON BLIND ORDER FORM", fields: DD_BASE},
   panel: {title: "D'DECOR PANEL BLIND ORDER FORM", fields: [...DD_BASE, {k: 'stack', label: 'Stack', opts: ['As per Control', 'Split']}, {k: 'ways', label: 'Ways', opts: ['3 Way', '4 Way', '6 Way']}],
@@ -3016,6 +3016,15 @@ const DD_FORMS = {
   arcline: {title: "D'DECOR ARC LINE PANEL BLIND ORDER FORM", fields: [DD_OP, {k: 'bar', label: 'Arc bottom bar', opts: ['Gold', 'Rose Gold']}, {k: 'panels', label: 'No. of panels', text: 'e.g. 6'}, DD_SYS, DD_CONTROL, DD_BRACKET],
     cols: ['shade', 'W', 'H', 'op', 'bar', 'panels', 'system', 'control', 'bracket', 'loc', 'qty']},
 };
+// 31 Dec 2026 (Purvi: "every company has different names like evo classic, some have two, some have 4 … company/blind specific details will be
+// filled through a form on the right panel"): FabriCare has its own lists, and they never say Classic / Evo / Hybrid (that is Folio and
+// Express), so it isn't asked, isn't counted as empty and has no column. Ladder and lining in FabriCare's own words. Hive keeps the form's
+// opening kinds: its list doesn't name them, but the form writes the shade under the kind.
+const FC_BASE = [DD_OP, DD_CONTROL, DD_BRACKET], FC_COLS = DD_COLS.filter(c => c !== 'system');
+const DD_OWN = {FC: {
+  duplex: {fields: FC_BASE, cols: FC_COLS}, sheer: {fields: FC_BASE, cols: FC_COLS},
+  roman: {fields: [...FC_BASE, {k: 'lining', label: 'Lining', opts: ['With Lining', 'No Lining'], auto: true}], cols: FC_COLS},
+  wooden: {fields: [DD_OP, DD_CONTROL, DD_MOUNT, DD_BRACKET, {k: 'ladder', label: 'Ladder', opts: ['Ladder Cord', 'Ladder Tape'], auto: true}]}}};
 const DD_TITLE = {Romex: 'DDECOR ROMAX BLIND ORDER FORM'};   // a family with its own form title
 const DD_FAM = {Romex: {fields: DD_BASE}};   // a family whose form differs from its type's: Romex (ready-made roman) has no lining column
 // The heading of each column on D'Decor's forms: [first line, second line]
@@ -3028,6 +3037,7 @@ const DD_HEAD = {shade: ['Shade No.', ''], W: ['Width', 'mm'], H: ['Drop', 'mm']
 // entering double data on row and on side in some cases in roman making from sansaar"): a value the row already says is shown, not asked.
 function ddAuto(k, sys, p){
   const s = String(sys || ''), t = p ? `${p.coll || ''} ${p.design || ''}` : '';
+  if (p && p.sup === 'FC') return k === 'lining' ? (/without|main\s*\+\s*sheer/i.test(t) ? 'No Lining' : /lining/i.test(t) ? 'With Lining' : '') : k === 'ladder' ? (/^ladder/i.test(s) ? s : '') : '';   // FabriCare's own words
   if (k === 'system') { const x = `${s} ${t}`; return /classic/i.test(x) ? 'Classic System' : /evo/i.test(x) ? 'Evo System' : /hybrid/i.test(x) ? 'Hybrid System' : ''; }   // Roman (making): the row's option says it
   if (k === 'kind') return /day\s*&\s*night/i.test(s) ? 'Day & Night' : /top.?down/i.test(s) ? 'Top Down Bottom Up (TDBU)' : /free hanging/i.test(s) ? 'Bottom To Top (BT)' : '';
   if (k === 'lining') return /without|w\/o|no lining/i.test(t) ? 'No Lining' : /black\s*-?out/i.test(t) ? 'Blackout Lining' : /dim\s*-?out/i.test(t) ? 'Dimout Lining' : /lining/i.test(t) ? 'Normal Lining' : '';
@@ -3035,7 +3045,7 @@ function ddAuto(k, sys, p){
   return '';
 }
 const blindType = (sup, fam) => { const n = (BLIND_NAMES[sup] || []).find(x => x[0] === fam); if (!n) return null;
-  const t = Object.assign({key: n[1], shades: n[2]}, BLIND_TYPES[n[1]]), dd = DD_SUPS.includes(sup) && DD_FORMS[n[1]];
+  const t = Object.assign({key: n[1], shades: n[2]}, BLIND_TYPES[n[1]]), dd = DD_SUPS.includes(sup) && DD_FORMS[n[1]] && Object.assign({}, DD_FORMS[n[1]], (DD_OWN[sup] || {})[n[1]]);
   return dd ? Object.assign(t, {dd: true, title: DD_TITLE[fam] || dd.title, fields: (DD_FAM[fam] || dd).fields, cols: dd.cols || DD_COLS, rules: dd.rules || [], notes: dd.notes || ''}) : t; };
 // Order-form columns: Marvel's order (width before drop, as on Marvel's form), the same for everyone. Special keys: shade, series, W, H, motor, loc, qty.
 const ORDER_COLS = {
@@ -4428,7 +4438,7 @@ function romanFabric(b, W, H, q){
   const fs = ROMAN_FAB[b.sup], r = {fs};
   if (!fs) { r.warn = `${BSUPS[b.sup]} has no fabric list here yet: the Roman fabric can't be priced`; return r; }
   const fl = fs === '*' ? b.rsup : fs, x = b.rkey && fl ? (CAT.rows[fl] || []).find(y => y.k === b.rkey) || null : null; r.x = x; if (x) r.fs = fl;
-  if (!x) { r.warn = CAT.state === 'ready' || !b.rkey ? `Roman fabric not picked yet: pick ${fs === '*' ? 'the' : 'a ' + SUPS[fs]} fabric in the panel on the right` : ''; return r; }
+  if (!x) { r.warn = CAT.state === 'ready' || !b.rkey ? `Roman fabric not picked yet: pick ${fs === '*' ? 'the' : 'a ' + SUPS[fs]} fabric in the row (Fabric / shade)` : ''; return r; }
   r.roll = (x.w >= 100 ? x.w : 140) / 2.54; r.listed = x.w >= 100;
   let n = 1; while (W / n + 4 > r.roll + 1e-9 && n < 20) n++;
   Object.assign(r, {n, pw: W / n + 4, drop: H + 20});
@@ -4515,13 +4525,13 @@ const bIsMotor = b => /motori[sz]/i.test((b.o || {}).op || '') || (b.adds || [])
 // the manual Operating value: set by itself when there is one manual choice; D'Decor wood from its pull (Cord → Cord System, Ball chain → Clutch System)
 function bManualOp(b, t){
   const f = bOpField(t); if (!f || !f.opts) return '';
-  if (t.key === 'wooden' && t.dd) return /ball/i.test(b.sys || '') ? 'Clutch System' : /cord/i.test(b.sys || '') ? 'Cord System' : '';
+  if (t.key === 'wooden' && t.dd && f.opts.includes('Cord System')) return /ball/i.test(b.sys || '') ? 'Clutch System' : /cord/i.test(b.sys || '') ? 'Cord System' : '';
   const man = f.opts.filter(x => !/motori[sz]/i.test(x)); return man.includes('Manual') ? 'Manual' : man.length === 1 ? man[0] : '';
 }
 function bWorksHTML(b, t){
   if (!t) return '<span class="hint">—</span>';
   const o = b.o || {}, mot = bIsMotor(b), hasC = bHasF(t, 'control'), mo = bMotorOpt(t);
-  const btns = (hasC ? [['L', 'L', 'Chain or cord on the left'], ['R', 'R', 'Chain or cord on the right']] : [['man', 'Hand', 'Worked by hand']]).concat(mo ? [['M', 'Motor', 'With a motor']] : []);
+  const btns = (hasC ? [['L', 'L', 'Chain or cord on the left'], ['R', 'R', 'Chain or cord on the right']] : bOpField(t) && bOpField(t).opts && bOpField(t).opts.every(x => /motori[sz]/i.test(x)) ? [] : [['man', 'Hand', 'Worked by hand']]).concat(mo ? [['M', 'Motor', 'With a motor']] : []);
   const on = k => k === 'M' ? mot : !mot && (k === 'man' ? has(o.op) : o.control === k);
   return `<div class="bseg${btns.some(x => on(x[0])) ? '' : ' todo'}" role="group" aria-label="Works by">${btns.map(([k, l, ti]) => `<button type="button" data-bw="${k}" class="${on(k) ? 'on' : ''}" title="${ti}">${l}</button>`).join('')}</div>`;
 }
@@ -5068,15 +5078,19 @@ function rmSet(b, k, v){
   else { b.pid = ''; b.shade = ''; o.rmM = cur.m; o.rmL = cur.l; o.rmB = cur.bd; }
   b.pidAuto = false;
 }
+// 31 Dec 2026 (Purvi: "it is asking for data for which there is no space to fill it"): a double Roman's price
+// line doesn't say Classic / Evo, so the order form counted it as empty while the right side never asked (FabriCare: DD_OWN, not asked at all). A value the price list gives is still not asked;
+// one that it can't give (the picked line, or every line of this blind, is silent) gets its cards. Test: 'every blind can be finished'.
+const bAsksAuto = (b, k, p) => !ddAuto(k, b.sys, p) && (!!p || !bFamRows(b).some(r => ddAuto(k, r.sys, r)));
 // the order form's other questions (what the row and the price list don't already say)
 function bMoreHTML(b, c){
   const t = c.t, o = b.o || {}, mot = bIsMotor(b), out = [];
   for (const f of t.fields) {
     if (f.when && !f.when(o)) continue;
-    if (f.k === 'bracket' || (f.auto && (f.k !== 'ladder' || ddAuto(f.k, b.sys, c.p)))) continue;
+    if (f.k === 'bracket' || (f.auto && !bAsksAuto(b, f.k, c.p))) continue;
     if ((f.k === 'motorType' || f.k === 'remoteType') && BL.addons.some(a => a.sup === b.sup)) continue;   // filled by the Motor / Remote picked below   // the row, the Model and the making cards already say these
     if (f.k === 'control' && !mot) continue;   // L / R in the row
-    if (f.k === 'op' && (mot || bManualOp(b, t) || (t.key === 'wooden' && t.dd) || (bHasF(t, 'control') && !has(o.control)))) continue;   // said by Works by; asked only when there are several ways by hand
+    if (f.k === 'op' && (mot || bManualOp(b, t) || (t.key === 'wooden' && t.dd && !b.sys) || (bHasF(t, 'control') && !has(o.control)))) continue;   // said by Works by; asked only when there are several ways by hand
     const v = o[f.k] || '', label = f.k === 'control' ? 'Motor on which side' : f.k === 'op' ? 'Worked by (hand)' : f.label.replace(/ \((?:L \/ R|Wall \/ Ceiling)\)$/, '');
     const opts = f.opts ? (f.k === 'op' ? f.opts.filter(x => !/motori[sz]/i.test(x)) : f.opts) : null;
     if (opts && opts.length <= 8) out.push(bQ(label, has(v) || B_OPTIONAL.has(f.k), uniq([...opts, ...(v && !opts.includes(v) ? [v] : [])]).map(x => bCard(`data-bo="${f.k}" data-v="${esc(x)}"`, v === x, x.replace(/ System$/, ''), '')).join('')));
@@ -5102,7 +5116,9 @@ function bSumHTML(b, c){
 }
 function renderBSide(){
   const b = state.blinds[state.bsel] || state.blinds[0], el = $('#bside'); if (!b) { el.innerHTML = ''; return; }
-  const i = state.blinds.indexOf(b), c = bCalc(b), t = c.t; if (!b.o) b.o = {};
+  if (!b.o) b.o = {};
+  { const t = blindType(b.sup, b.fam), v = t && !has(b.o.op) && has(b.o.control) && !bIsMotor(b) && bManualOp(b, t); if (v) { b.o.op = v; save(); } }   // 31 Dec: L / R was tapped but Operating stayed empty: worked by hand
+  const i = state.blinds.indexOf(b), c = bCalc(b), t = c.t;
   const fab = bRomanRow(b) ? (b.rfabric || '') : bShadeName(b, c.p);
   const head = `<div class="side-h"><h2>${i + 1}. ${esc(b.room || 'Opening')}</h2>${manTag(b)}<span class="sub">${esc(BSUPS[b.sup])}${b.fam ? ' · ' + esc(b.fam) : ''}${fab ? ' · ' + esc(fab) : ''}${c.ok ? ` · ${fmt(c.W)}″ × ${fmt(c.H)}″` : ''}</span></div>`;
   if (!t) { el.innerHTML = head + `<div class="empty">Pick the blind in the row first. This side fills in after that.</div>`; return; }
@@ -5159,7 +5175,7 @@ function orderHead(gr, col){ if (gr.t.dd) return DD_HEAD[col] ? DD_HEAD[col].fil
 function ddCell(col, {b, c}){
   const o = b.o || {}, val = k => ddAuto(k, b.sys, c.p) || o[k] || '', up = v => String(v || '').toUpperCase();
   const lin = c.t.key === 'roman' ? val('lining') : '', base = c.rom && c.rom.x ? c.rom.x.n : [c.p ? c.p.coll : bCollOf(b) || b.series, bShadeName(b, c.p || null)].filter(Boolean).join(' ');
-  const shade = up(base + (lin && lin !== 'No Lining' ? ' WITH ' + lin : '')), kind = val('kind'), mot = o.op === 'Motorized';
+  const shade = up(base + (lin && lin !== 'No Lining' ? ' WITH ' + lin.replace(/^with /i, '') : '')), kind = val('kind'), mot = o.op === 'Motorized';
   switch (col) {
     case 'shade': return shade; case 'W': return c.mmW; case 'H': return c.mmH; case 'loc': return up(b.room); case 'qty': return c.q;
     case 'motor': return orderCell('motor', {b, c});
@@ -13956,4 +13972,4 @@ if (startQ) openQLink(startQ[0], startQ[1]);
 </body>
 </html>
 
-<!-- build 20261231-171222 -->
+<!-- build 20261231-172607 -->
