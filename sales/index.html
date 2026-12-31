@@ -1284,7 +1284,7 @@ tr.dash-r:hover td{background:var(--sel)}
   .pu-row .pu-w,.pu-row .pu-cocell,.pu-row .pu-trk{grid-column:2/4}.pu-row .pu-act{grid-column:2/4;text-align:left;margin-top:4px}.pu-row > span:empty{display:none}}
 /* ---- admin dashboard (25 Oct, dash.js): a bento of cards, each titled with a plain question. Chart colours: the validated
    categorical set (fixed order = fixed product), checked against --paper in light and dark; labels sit in text colours, never the series colour. */
-.dbx{--pp-fabric:#2a78d6;--pp-stitch:#184f95;--pp-hw:#86b6ef;--p-cur:#2a78d6;--p-bli:#eb6834;--p-wal:#1baf7a;--p-uph:#eda100;--p-flo:#e87ba4;--p-mat:#008300;--p-bed:#6250d6;--p-oth:#98A19C;--acc:#2a78d6;
+.dbx{--pp-fabric:#2a78d6;--pp-stitch:#184f95;--pp-hw:#86b6ef;--p-cur:#2a78d6;--p-bli:#eb6834;--p-wal:#1baf7a;--p-uph:#eda100;--p-flo:#e87ba4;--p-mat:#008300;--p-bed:#6250d6;--p-fur:#8a5a3b;--p-oth:#98A19C;--acc:#2a78d6;
   --soft:color-mix(in srgb,var(--ink) 5%,transparent);--soft2:color-mix(in srgb,var(--ink) 9%,transparent);--grid:color-mix(in srgb,var(--ink) 9%,transparent);
   max-width:1500px;margin:0 auto;font-family:var(--body);display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
 .dbx > *{min-width:0}
@@ -1294,8 +1294,8 @@ tr.dash-r:hover td{background:var(--sel)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .db-gi{color:var(--tape)}}:root[data-theme="dark"] .db-gi{color:var(--tape)}
 .cl-head:has(.db-greet){flex-wrap:nowrap}.cl-head .db-greet{flex:1 1 auto}
 @media (max-width:720px){.db-greet{flex-wrap:wrap;row-gap:2px;white-space:normal}.db-gi{width:26px;height:26px}.db-gs{flex-basis:100%;font-size:15px;padding-left:36px}.cl-head:has(.db-greet){flex-wrap:wrap}}.db-topbar .cl-head{min-height:47.5px}   /* heading, search, switch rows spaced exactly as on Clients; the bento starts 12px under the rows, as the board does */   /* 3 Nov: same width, heading and switch rows as the Clients board (.kb-wrap 1500) */
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dbx{--pp-fabric:#3987e5;--pp-stitch:#1c5cab;--pp-hw:#86b6ef;--p-cur:#3987e5;--p-bli:#d95926;--p-wal:#199e70;--p-uph:#c98500;--p-flo:#d55181;--p-mat:#008300;--p-bed:#9085e9;--p-oth:#6E7872;--acc:#3987e5}}
-:root[data-theme="dark"] .dbx{--pp-fabric:#3987e5;--pp-stitch:#1c5cab;--pp-hw:#86b6ef;--p-cur:#3987e5;--p-bli:#d95926;--p-wal:#199e70;--p-uph:#c98500;--p-flo:#d55181;--p-mat:#008300;--p-bed:#9085e9;--p-oth:#6E7872;--acc:#3987e5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dbx{--pp-fabric:#3987e5;--pp-stitch:#1c5cab;--pp-hw:#86b6ef;--p-cur:#3987e5;--p-bli:#d95926;--p-wal:#199e70;--p-uph:#c98500;--p-flo:#d55181;--p-mat:#008300;--p-bed:#9085e9;--p-fur:#a06d48;--p-oth:#6E7872;--acc:#3987e5}}
+:root[data-theme="dark"] .dbx{--pp-fabric:#3987e5;--pp-stitch:#1c5cab;--pp-hw:#86b6ef;--p-cur:#3987e5;--p-bli:#d95926;--p-wal:#199e70;--p-uph:#c98500;--p-flo:#d55181;--p-mat:#008300;--p-bed:#9085e9;--p-fur:#a06d48;--p-oth:#6E7872;--acc:#3987e5}
 .dbx .num{font-family:var(--body);font-variant-numeric:normal}
 .db-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .db-top h2{margin:0;font:600 30px/1.15 var(--body);letter-spacing:-.015em}
@@ -2360,7 +2360,7 @@ body.tui .cbar{margin-bottom:12px}
   border:1.5px solid var(--line);border-radius:12px;padding:11px 36px 11px 14px;font:650 17px var(--body);color:var(--ink);min-height:48px}
 .tbtn{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:0 14px;min-height:48px;font:600 15px var(--body);color:var(--ink);cursor:pointer;white-space:nowrap}
 .tsub-t{flex:1;display:inline-flex;align-items:center;gap:8px;font-weight:650;color:var(--muted)}
-/* the client page: name card without its top row (+ New project · Edit client · delete are under ⋯); "Not interested any more? Lost" too */
+/* the client page: name card without its top row (+ New project · Edit client · delete are under ⋯). 31 Dec: a new enquiry can be Won too, so its Won | Lost row shows */
 body.tui .n-headtop{display:none}
 body.tui .n-book:not(.won):not(.lost):not(.won-ch):not(:has([data-act="won"])){display:none}
 /* the new enquiry: the bar already says New enquiry */
@@ -6782,19 +6782,24 @@ const hiddenC = c => !!c && hiddenP(c.ownerEmail);
 const hiddenT = t => hiddenP(t.ownerEmail) || hiddenP(t.by) || hiddenC(CL.byId.get(t.cid));
 // 2 Nov (Purvi, SALONI JAIN: Won on v1 ₹55,960, then 7 hours later two Roman blinds and the lining were taken off the sheet, ₹35,638
 // now, and nothing said so): a Won client whose sheet no longer matches the quotation they accepted. The card keeps the accepted amount.
-const wonChanged = c => !!c && statusOf(c) === 'won' &&   // 3 Nov: !!c — Purchase lists other salespeople's orders, whose client a sales login can't read (was a blank Purchase page for sales)
+const wonChanged = c => !!c && statusOf(c) === 'won' && !!c.outcome.n &&   // 3 Nov: !!c — Purchase lists other salespeople's orders, whose client a sales login can't read (was a blank Purchase page for sales)
    !!c.dsig && !!c.sig && c.dsig !== c.sig;
 // changed after Won was pressed, or (before the 26 Oct Won window) changed after the PDF went and marked Won on the old version anyway
 const wonChangedAfter = c => wonChanged(c) && String(c.edited || '') > String(c.outcome.at || '');
 const statusOf = c => c.outcome && c.outcome.s === 'won' ? 'won' : c.outcome && c.outcome.s === 'lost' ? 'lost' : c.latest ? 'quoted' : 'draft';
+// 31 Dec (Purvi: "if someone is a furniture client, they dont get their qtn made in charpai sales, but i still need to see them in won or lost"):
+// Won without a quotation = outcome {s: 'won', total: amount or null, note} and NO n. It counts as sold everywhere; Purchase and Accounts leave
+// it out (both work from the accepted version). Anything that reads outcome.n must ask wonNoQ first.
+const wonNoQ = c => !!c && statusOf(c) === 'won' && !c.outcome.n;
 function pillHTML(c){
   const s = statusOf(c);
+  if (wonNoQ(c)) return '<span class="pill won">Won</span>';
   if (s === 'won') return wonChanged(c) ? `<span class="pill changed" title="The sheet changed after they accepted v${c.outcome.n}">Won · v${c.outcome.n} · changed</span>` : `<span class="pill won">Won · v${c.outcome.n}</span>`;
   if (s === 'lost') return `<span class="pill lost">Lost${c.outcome.reason ? ' · ' + esc(c.outcome.reason) : ''}</span>`;
   if (s === 'quoted') return c.dsig && c.dsig !== c.sig ? `<span class="pill changed" title="The sheet has changes the customer hasn't been sent">v${c.latest} sent · changed</span>` : `<span class="pill quoted">v${c.latest} sent</span>`;
   return '<span class="pill">New enquiry</span>';   // was "Draft" until 17 Oct: the board's first column
 }
-const amountOf = c => statusOf(c) === 'won' && c.outcome.total != null ? c.outcome.total : c.total;
+const amountOf = c => wonNoQ(c) ? c.outcome.total ?? null : statusOf(c) === 'won' && c.outcome.total != null ? c.outcome.total : c.total;
 function watchClients(){
   CL.state = 'loading';
   Store.watchClients(list => {
@@ -7168,10 +7173,11 @@ async function deleteClient(cid){
   delete CL.vers[cid];
 }
 async function setOutcome(c, o){
-  if (await bxHolds(c, o)) return;   // 27 Dec: an order with a bill or money received can't be un-won by a slip
+  if (await bxHolds(c, o)) return false;   // 27 Dec: an order with a bill or money received can't be un-won by a slip
   try { await Store.mergeClient(c.id, {outcome: o ? Object.assign({at: new Date().toISOString(), by: UID, byEmail: ME_EMAIL || '', who: myName()}, o) : null}); }   // 25 Oct: who = the signed-in person (was the open quotation's executive)
-  catch (e) { toast(e && e.code === 'invalid_argument' ? 'Not saved: ask Purvi to make you a Contributor on this page.' : 'Not saved. Check the internet.'); }
+  catch (e) { toast(e && e.code === 'invalid_argument' ? 'Not saved: ask Purvi to make you a Contributor on this page.' : 'Not saved. Check the internet.'); return false; }
   if (typeof puOnOutcome === 'function') puOnOutcome();   // 29 Oct: the shared purchase list follows Won / Undo
+  return true;
 }
 async function downloadVersion(x, btn){
   if (btn) { btn.disabled = true; btn.textContent = 'Making…'; }
@@ -7248,7 +7254,32 @@ function askDetails(c){
     } catch (e) { toast('Not saved. Check the internet.'); return false; }
   });
 }
+// Won without a quotation made here (31 Dec). Also changes the amount / note later (edit): the day it was won and who marked it stay.
+// '' = no amount; NaN = not a number we can trust (letters, "1.5 lakh"): never guessed.
+const wonAmt = t => { const v = String(t || '').replace(/^\s*(₹|rs\.?|inr)\s*/i, '').replace(/\/-\s*$/, '').replace(/[,\s]/g, ''); return !v ? '' : /^\d{1,9}(\.\d{1,2})?$/.test(v) ? Math.round(+v) || '' : NaN; };
+function askWonNoQ(c, edit){
+  const o = edit ? c.outcome || {} : {}, has = (c.cats || []).length > 0;
+  openDlg(`<div class="dlg-in"><h2 id="dlg-title">${edit ? 'Order amount' : `Mark ${esc(c.name || mobile(c.phone) || 'this client')} as won`}</h2>
+    ${edit ? '' : `<p class="sub">For furniture and other orders whose quotation was not made in Charpai Sales.</p>
+    ${has ? '<div class="wn-warn" role="note"><span aria-hidden="true">⚠️</span><span><b>Their measurement sheet is filled.</b><span>If they ordered what is in it, send the quotation first. Otherwise Purchase and Accounts will not get the order.</span></span></div>' : ''}`}
+    <label class="f" for="w-amt">Order amount, with GST <small>(optional)</small></label><input type="text" id="w-amt" inputmode="decimal" autocomplete="off" placeholder="e.g. 85000" value="${o.total ? esc(String(o.total)) : ''}"${TUI ? '' : ' autofocus'} aria-describedby="w-msg"><p class="hint" id="w-msg" role="status" style="min-height:1.4em;margin:6px 0 0"></p>
+    <label class="f" for="w-note">What did they order? <small>(optional)</small></label><textarea id="w-note" rows="2" placeholder="e.g. sofa and 2 side tables">${esc(o.note || '')}</textarea>
+    <div class="dlg-acts"><button class="btn" data-dlg="close">Cancel</button><button class="btn solid" data-dlg="ok">${edit ? 'Save' : 'Mark as won'}</button></div></div>`, false, async d => {
+    const amt = wonAmt(d.querySelector('#w-amt').value), note = d.querySelector('#w-note').value.trim(), now = CL.byId.get(c.id);
+    if (amt !== amt) { say(); d.querySelector('#w-amt').focus(); return false; }
+    if (!now) { toast('This client is no longer in the list.'); return; }
+    if (edit) { if (!wonNoQ(now)) { toast('This order was changed on another device. Open it again.'); return; }
+      return await setOutcome(now, Object.assign({}, now.outcome, {total: amt || null, note})) ? (toast('Saved'), undefined) : false; }
+    if (now.latest || statusOf(now) !== 'draft') { toast('This client was changed on another device. Open them again.'); return; }   // e.g. a quotation went out meanwhile
+    if (!await setOutcome(now, {s: 'won', total: amt || null, note})) return false;
+    toast(`${now.name || 'Client'}: won${amt ? ' · ' + rs(amt) : ''}`);
+  });
+  const box = dlg.querySelector('.dlg-in'), msg = box.querySelector('#w-msg'), inp = box.querySelector('#w-amt');
+  function say(){ const a = wonAmt(inp.value), bad = a !== a; msg.textContent = bad ? 'Type only the number, like 85000' : a ? rs(a) : ''; msg.style.color = bad ? 'var(--warn)' : ''; inp.setAttribute('aria-invalid', String(bad)); }   // ₹ with commas, so a zero too many is seen
+  inp.addEventListener('input', say); say();
+}
 async function askWon(c){
+  if (!c.latest) return askWonNoQ(c);   // 31 Dec: nothing sent from here (furniture…)
   const V = c.latest ? await versionsOf(c.id) : [];
   if (!V.length) { openDlg(`<div class="dlg-in"><h2 id="dlg-title">Send a quotation first</h2><p class="sub">Won needs the quotation they accepted. Open their sheet, go to the Quotation and download its PDF. Then mark it won.</p><div class="dlg-acts"><button class="btn solid" data-dlg="close">OK</button></div></div>`); return; }
   // 26 Oct (Purvi: "after discount, the final qtn, on which it is marked as won, needs to be displayed"): Hanuman typed the
@@ -9092,12 +9123,12 @@ function cardDay(iso){
 }
 function cardDate(c, s){
   const o = c.outcome || {};
-  const [iso, txt] = s === 'draft' ? [c.created || c.at, 'Added'] : s === 'quoted' ? [c.at, `v${c.latest} sent`] : s === 'won' ? [o.at, `v${o.n} confirmed`] : [];
+  const [iso, txt] = s === 'draft' ? [c.created || c.at, 'Added'] : s === 'quoted' ? [c.at, `v${c.latest} sent`] : s === 'won' ? [o.at, o.n ? `v${o.n} confirmed` : 'Confirmed'] : [];
   const t = cardDay(iso); return t ? {iso, txt: `${txt} ${t}`} : null;
 }
 function boardCard(c, admin, showWhy = true){
   const s = statusOf(c), nx = openTodos(c.id)[0], city = cityOf(c), amt = amountOf(c);
-  return `<div class="kc${changeAsked(c) ? ' asked' : ''}${s === 'lost' ? ' lost' : ''}" data-cid="${esc(c.id)}" role="button" tabindex="0"${s === 'quoted' ? ' draggable="true"' : ''}>
+  return `<div class="kc${changeAsked(c) ? ' asked' : ''}${s === 'lost' ? ' lost' : ''}" data-cid="${esc(c.id)}" role="button" tabindex="0"${s === 'quoted' || s === 'draft' ? ' draggable="true"' : ''}>
     <div class="kc-top"><b class="kc-name">${esc(c.name || mobile(c.phone) || 'No name yet')}</b>${c.stars ? starsHTML(c.stars) : ''}</div>${projOf(c) ? `<div class="kc-proj">${PJ_ICON}${esc(projOf(c))}</div>` : ''}
     ${changeAsked(c) ? '<span class="kc-tag">Changes asked</span>' : ''}${wonChanged(c) ? `<span class="kc-tag" title="The sheet now: ${rs(c.total || 0)}">${wonChangedAfter(c) ? 'Changed after Won' : 'Changed after sending'}</span>` : ''}${accSee(c) && s === 'won' && canBill() && /^(back|stale)$/.test(bxStage(c)) ? `<span class="kc-tag" title="${esc((c.billAsk || {}).why || 'Send it to accounts again')}">Bill sent back</span>` : ''}${accSee(c) && s === 'won' && canBill() && ((oldBill(c) || {}).diff || []).length ? `<span class="kc-tag" title="${esc(oldBill(c).diff.join('\n'))}">Bill not the same</span>` : ''}
     <div class="kc-sub">${[city, c.phone && c.name ? c.phone : ''].filter(Boolean).map(esc).join(' · ') || '&nbsp;'}</div>
@@ -9123,7 +9154,7 @@ function renderBoard(el, base, admin, tools){
     return `<section class="kcol" data-col="${k}"${bCol === k ? ' data-on="1"' : ''} aria-label="${n}">
       <header class="kcol-h"><b>${n}</b><span class="kcnt">${L.length}</span>${sum ? `<span class="ksum">${rs(sum)}</span>` : ''}</header>
       ${k === 'draft' && !CF.lost ? '<button class="kadd" data-act="new">+ New enquiry</button>' : ''}
-      <div class="kcol-b">${L.map(c => boardCard(c, admin)).join('') || `<p class="kempty">${CF.lost ? 'No lost clients here.' : k === 'draft' ? 'No new enquiries.' : k === 'quoted' ? 'Cards come here by themselves when a quotation PDF is downloaded.' : 'Mark a client as won from their page, or drag a card here from Quotation Given.'}</p>`}</div>
+      <div class="kcol-b">${L.map(c => boardCard(c, admin)).join('') || `<p class="kempty">${CF.lost ? 'No lost clients here.' : k === 'draft' ? 'No new enquiries.' : k === 'quoted' ? 'Cards come here by themselves when a quotation PDF is downloaded.' : 'Mark a client as won from their page, or drag their card here.'}</p>`}</div>
       ${k === 'won' && (oldWon || CF.won) ? `<button class="linkbtn kmore" data-wonall="1">${CF.won ? 'Show only the last 60 days' : `Show ${oldWon} older`}</button>` : ''}
     </section>`; };
   el.innerHTML = `<div class="kb-wrap">${tools}
@@ -9159,7 +9190,7 @@ clb.addEventListener('click', e => {
   const b = e.target.closest('[data-lcol]'); if (b) { lCol = null; cfSet({lcol: b.dataset.lcol}); return; }
   const t = e.target.closest('[data-lcoltab]'); if (t && clb._lost) { lCol = clb._lost.order.find(k => clb._lost.id(k) === t.dataset.lcoltab); renderClients(); }
 });
-// Drag: only Quotation Given → Won (asks which version they accepted). Everything else moves by itself.
+// Drag: only onto Won: from Quotation Given (asks which version they accepted) or, 31 Dec, from New Enquiry (an order without a quotation, askWonNoQ). Everything else moves by itself.
 let dragCid = null;
 clb.addEventListener('dragstart', e => { const k = e.target.closest && e.target.closest('.kc'); if (!k) return; dragCid = k.dataset.cid; e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', dragCid); } catch(_){} k.classList.add('drag'); });
 clb.addEventListener('dragend', e => { const k = e.target.closest && e.target.closest('.kc'); if (k) k.classList.remove('drag'); clb.querySelectorAll('.kcol.over').forEach(x => x.classList.remove('over')); });
@@ -9487,9 +9518,9 @@ function renderEnquiryPage(){
   const stage = cpId === NEW ? '<span class="pill">New enquiry</span>' : pillHTML(c);
   const counts = isNew ? [] : sheetCounts(sheetOfClient(c.id));
   const tel = mobile(c.phone), wa = waLink(c.phone);
-  const outcome = isNew ? '' : s === 'won' ? `<div class="card outc won"><div><b>Won</b> · they accepted v${o.n}${o.total != null ? ' · ' + rs(o.total) : ''}<p>Marked ${esc(agoTxt(o.at))}${o.who ? ' by ' + esc(o.who) : ''}.</p></div><button class="btn" data-act="reopen">Undo</button></div>`
+  const outcome = isNew ? '' : s === 'won' ? `<div class="card outc won"><div><b>Won</b>${o.n ? ` · they accepted v${o.n}` : ''}${o.total != null ? ' · ' + rs(o.total) : ''}<p>Marked ${esc(agoTxt(o.at))}${o.who ? ' by ' + esc(o.who) : ''}.</p></div><button class="btn" data-act="reopen">Undo</button></div>`
     : s === 'lost' ? `<div class="card outc lost"><div><b>Lost</b>${o.reason ? ' · ' + esc(o.reason) : ''}<p>${o.note ? esc(o.note) + ' · ' : ''}Marked ${esc(agoTxt(o.at))}${o.who ? ' by ' + esc(o.who) : ''}.</p></div><button class="btn" data-act="reopen">Undo</button></div>`
-    : `<div class="card outc"><div><b>Did they book?</b><p>${s === 'quoted' ? 'Mark it once you hear back. Won asks which quotation they accepted.' : 'Lost can be marked any time. Won comes after a quotation is sent.'}</p></div><div class="cp-acts">${s === 'quoted' ? '<button class="btn" data-act="asked">They asked for changes</button><button class="btn" data-act="won">Mark as won</button>' : ''}<button class="btn" data-act="lost">Mark as lost</button></div></div>`;
+    : `<div class="card outc"><div><b>Did they book?</b><p>${s === 'quoted' ? 'Mark it once you hear back. Won asks which quotation they accepted.' : 'Won or Lost can be marked any time.'}</p></div><div class="cp-acts">${s === 'quoted' ? '<button class="btn" data-act="asked">They asked for changes</button>' : ''}<button class="btn" data-act="won">Mark as won</button><button class="btn" data-act="lost">Mark as lost</button></div></div>`;
   const asked = changeAsked(c) ? `<div class="card asked-b"><div><b>They asked for changes</b>${c.changeReq.note ? ': ' + esc(c.changeReq.note) : ''}<p>${esc(agoTxt(c.changeReq.at))}${c.changeReq.who ? ' · ' + esc(c.changeReq.who) : ''}. Goes away by itself when the next version is sent.</p></div><button class="btn ghost" data-act="unask">Remove</button></div>` : '';
   const vlist = !c.latest ? '<p class="hint" style="margin:0">None yet. Each time someone downloads the <b>PDF</b> of the quotation, it is kept here as v1, v2…</p>'
     : V === 'error' ? '<p class="hint">Could not load the quotations. Go back and open the client again.</p>'
@@ -9611,6 +9642,7 @@ cpb.addEventListener('click', async e => {
   const V = Array.isArray(CL.vers[c.id]) ? CL.vers[c.id] : [], x = V.find(v => v.n === +b.dataset.n);
   if (act === 'sheet' || act === 'quote') { await cpFlush(); b.disabled = true; await openClient(c.id, act === 'quote' ? 'quote' : null); b.disabled = false; return; }
   if (act === 'won') return askWon(c);
+  if (act === 'wonamt') return askWonNoQ(c, true);
   if (act === 'lost') return askLost(c);
   if (act === 'asked') return askChanges(c);
   if (act === 'unask') { try { await Store.mergeClient(c.id, {changeReq: null}); } catch (er) { toast('Not saved. Check the internet.'); } return; }
@@ -9668,7 +9700,7 @@ function cpHead(c){
   return `<header class="n-head">
     <div class="n-headtop"><span class="n-av">${esc(initials(c.name))}</span><span class="n-topr"><button class="n-btn n-edit" data-pjnew="1" title="A new project for ${esc(c.name || 'this client')}: its own documents, sheet and quotation">+ New project</button><button class="n-btn n-edit" data-cpedit="1">${cpIcon('edit', 16)}Edit client</button>${cpMoreMenu(c)}</span></div>
     ${pjTabs(c)}${name}
-    <div class="n-sub">${c.ctype === 'company' ? `<span class="n-chip">Company${c.contact ? ' · ' + esc(c.contact) : ''}</span>` : ''}<span class="n-stat ${s}">${CP_STAT[s]}${s === 'won' && c.outcome ? ', v' + c.outcome.n : ''}</span>${starsHTML(c.stars || 0, true)}${cpQSum(c)}<span id="cp-saved" class="n-saved">Saved</span></div>
+    <div class="n-sub">${c.ctype === 'company' ? `<span class="n-chip">Company${c.contact ? ' · ' + esc(c.contact) : ''}</span>` : ''}<span class="n-stat ${s}">${CP_STAT[s]}${s === 'won' && c.outcome.n ? ', v' + c.outcome.n : ''}</span>${starsHTML(c.stars || 0, true)}${cpQSum(c)}<span id="cp-saved" class="n-saved">Saved</span></div>
     ${c.latest && c.dsig && c.dsig !== c.sig && statusOf(c) !== 'won' && statusOf(c) !== 'lost' ? `<p class="n-asked n-changed"><span class="n-dot"></span><span>The sheet has changed since v${c.latest} was sent. Open <b>Quotation</b> and download the PDF to send v${c.latest + 1}.</span></p>` : ''}
     ${changeAsked(c) ? `<p class="n-asked"><span class="n-dot"></span><span>They asked for changes${c.changeReq.note ? ': ' + esc(c.changeReq.note) : ''} <small>${esc(agoTxt(c.changeReq.at))}${c.changeReq.who ? ', ' + esc(c.changeReq.who) : ''}</small></span><button class="n-link" data-act="unask">Remove</button></p>` : ''}
     <nav class="n-round">${tel ? round('phone', 'Call', '', 'tel:' + tel) : ''}${wa ? round('wa', 'WhatsApp', `target="${WA_TAB}"`, wa) : ''}${round('todo', 'To-do', `data-sched="${esc(c.id)}"`)}${addr || mapLink(c) ? round('map', 'Map', 'target="_blank" rel="noopener"', mapLink(c)) : ''}</nav>
@@ -9687,13 +9719,16 @@ function cpNext(c){
 }
 function cpBook(c){
   const s = statusOf(c), o = c.outcome || {};
+  // 31 Dec: won without a quotation from here. If one is sent later, ask whether it is this order, so Purchase and Accounts get it.
+  if (wonNoQ(c)) return `<div class="n-book won"><span><b>Won.</b> ${o.total ? `<span>Order of ${rs(o.total)}.</span> ` : ''}<span>Quotation not made here.</span>${o.note ? ' ' + esc(o.note) + '.' : ''} <small>Marked ${esc(agoTxt(o.at))}${o.who ? ' by ' + esc(o.who) : ''}</small></span><span class="n-bookb"><button class="n-btn" data-act="wonamt">${o.total ? 'Change amount' : 'Add amount'}</button><button class="n-link" data-act="reopen">Undo</button></span></div>`
+    + (c.latest ? `<div class="n-book won-ch"><span><b>A quotation was sent too</b> <span>If they accepted it, pick it: Purchase and Accounts then get that order, and its amount replaces this one. For a separate order, make a New project.</span></span><button class="n-btn" data-act="won">Pick the final quotation</button></div>` : '');
   if (s === 'won') { const d = Math.round(c.total || 0) - Math.round(o.total || 0);
     // 2 Nov (Purvi: "if changes were made after the qtn was shared with the client then why doesnt it say anywhere"): the sheet no
     // longer matches what they accepted. "Pick the final quotation" opens the Won window: last sent vs the sheet now, and what changed.
     return `<div class="n-book won"><span><b>Won.</b> They accepted v${o.n}${o.total != null ? ' for ' + rs(o.total) : ''}. <small>Marked ${esc(agoTxt(o.at))}${o.who ? ' by ' + esc(o.who) : ''}</small></span><button class="n-link" data-act="reopen">Undo</button></div>`
       + (wonChanged(c) ? `<div class="n-book won-ch"><span><b>${wonChangedAfter(c) ? 'Changed after Won' : 'Changed after sending'}</b> <span>${wonChangedAfter(c) ? `The sheet changed after they accepted v${o.n}.` : `The sheet was changed after v${o.n} was sent, and doesn't match what they accepted.`} It is now ${rs(c.total || 0)}${d ? `, ${rs(Math.abs(d))} ${d < 0 ? 'less' : 'more'} than v${o.n}` : ''}. Purchase still orders v${o.n}.</span></span><button class="n-btn" data-act="won">Pick the final quotation</button></div>` : ''); }
   if (s === 'lost') return `<div class="n-book lost"><span><b>Lost${o.reason ? ': ' + esc(o.reason) : ''}.</b> ${o.note ? esc(o.note) + '. ' : ''}<small>Marked ${esc(agoTxt(o.at))}${o.who ? ' by ' + esc(o.who) : ''}</small></span><button class="n-link" data-act="reopen">Undo</button></div>`;
-  return `<div class="n-book"><span class="n-bookq">${s === 'quoted' ? 'Did they book?' : 'Not interested any more?'}</span><span class="n-bookb">${s === 'quoted' ? '<button class="n-btn" data-act="asked">Asked for changes</button><button class="n-btn good" data-act="won">Won</button>' : ''}<button class="n-btn" data-act="lost">Lost</button></span></div>`;
+  return `<div class="n-book"><span class="n-bookq">Did they book?</span><span class="n-bookb">${s === 'quoted' ? '<button class="n-btn" data-act="asked">Asked for changes</button>' : ''}<button class="n-btn good" data-act="won">Won</button><button class="n-btn" data-act="lost">Lost</button></span></div>`;
 }
 // ---- details: Notion-style properties; empty ones wait under "Add more details"
 const cpInp = (k, val, attrs = '') => `<input data-k="${k}" id="cpf-${k}" value="${esc(val || '')}" autocomplete="off" ${attrs}>`;
@@ -9882,7 +9917,7 @@ function cpActivity(c, V){
     if (e.k === 'ch') return `<li class="n-ev"><span class="n-evd ch">${tdIcon('revise', 14)}</span><div class="n-evm"><p>They asked for changes${c.changeReq.note ? `<span class="n-evn">${esc(c.changeReq.note)}</span>` : ''}</p><small>${esc(agoTxt(e.at))}${c.changeReq.who ? ', ' + esc(c.changeReq.who) : ''}</small></div></li>`;
     if (e.k === 'wch') { const by = c.lastByName && Math.abs(Date.parse(c.lastAt || 0) - Date.parse(e.at)) < 5000 ? ', ' + esc(c.lastByName) : '';   // the client's last writer, only when that write was this save
       return `<li class="n-ev"><span class="n-evd ch">${cpIcon('edit', 13)}</span><div class="n-evm"><p>Sheet changed after Won, now ${rs(c.total || 0)} (v${o.n} was ${rs(o.total || 0)})</p><small>${esc(agoTxt(e.at))}${by}</small></div></li>`; }
-    if (e.k === 'won' || e.k === 'lost') return `<li class="n-ev"><span class="n-evd ${e.k}">${e.k === 'won' ? '✓' : '×'}</span><div class="n-evm"><p>${e.k === 'won' ? `Marked as won, v${o.n}${o.unsent ? ' (not sent before Won)' : ''}` : `Marked as lost${o.reason ? ': ' + esc(o.reason) : ''}`}${o.note ? `<span class="n-evn">${esc(o.note)}</span>` : ''}</p><small>${esc(agoTxt(e.at))}${o.who ? ', ' + esc(o.who) : ''}</small></div></li>`;
+    if (e.k === 'won' || e.k === 'lost') return `<li class="n-ev"><span class="n-evd ${e.k}">${e.k === 'won' ? '✓' : '×'}</span><div class="n-evm"><p>${e.k === 'won' ? o.n ? `Marked as won, v${o.n}${o.unsent ? ' (not sent before Won)' : ''}` : `Marked as won${o.total ? ', ' + rs(o.total) : ''}` : `Marked as lost${o.reason ? ': ' + esc(o.reason) : ''}`}${o.note ? `<span class="n-evn">${esc(o.note)}</span>` : ''}</p><small>${esc(agoTxt(e.at))}${o.who ? ', ' + esc(o.who) : ''}</small></div></li>`;
     return `<li class="n-ev"><span class="n-evd">${cpIcon('plus', 12)}</span><div class="n-evm"><p>Enquiry added</p><small>${esc(agoTxt(e.at))}</small></div></li>`;
   };
   const upRow = t => `<button class="n-up${overdue(t) ? ' late' : ''}" data-todo="${esc(t.id)}">${tdIcon(t.type, 16)}<span>${esc(tdName(t.type))}${t.note ? `<small>${esc(t.note)}</small>` : ''}</span><em>${esc(dueTxt(t))}${who(t.ownerEmail)}</em></button>`;
@@ -10319,8 +10354,8 @@ function renderProjectsPage(c){
   const round = (k, label, attrs, href) => href ? `<a class="n-rb" href="${esc(href)}" ${attrs}><span>${cpIcon(k, 20)}</span>${label}</a>` : '';
   const card = p => { const s = statusOf(p), amt = amountOf(p), nx = openTodos(p.id)[0], d = cardDate(p, s), place = [p.addr && String(p.addr).split(',')[0], cityOf(p)].filter(Boolean).join(', ');
     return `<button class="pj-card" data-pj="${esc(p.id)}">
-      <span class="pj-top"><b class="pj-name">${esc(p.pname || 'Project 1')}</b><span class="n-stat ${s}">${CP_STAT[s]}${s === 'won' && p.outcome ? ', v' + p.outcome.n : ''}</span></span>
-      <span class="pj-amt${amt ? '' : ' none'}">${amt ? rs(amt) : 'Nothing quoted yet'}</span>
+      <span class="pj-top"><b class="pj-name">${esc(p.pname || 'Project 1')}</b><span class="n-stat ${s}">${CP_STAT[s]}${s === 'won' && p.outcome.n ? ', v' + p.outcome.n : ''}</span></span>
+      <span class="pj-amt${amt ? '' : ' none'}">${amt ? rs(amt) : wonNoQ(p) ? 'Amount not added' : 'Nothing quoted yet'}</span>
       ${place ? `<span class="pj-sub">${esc(place)}</span>` : ''}
       <span class="pj-foot">${nx ? `<span class="${overdue(nx) ? 'late' : ''}">${tdIcon(nx.type, 14)}${esc(TD_SHORT[nx.type] || 'To-do')} · ${esc(dueTxt(nx))}</span>` : d ? esc(d.txt) : ''}</span></button>`; };
   el.innerHTML = `<div class="pj-page">
@@ -11006,7 +11041,7 @@ const DBV = new Map();   // qversions id → its section amounts (t.sub), or nul
 const DB_PROD = [   // fixed order = fixed colour: a product keeps its colour whatever its rank
   ['cur', 'Curtains', ['fabric', 'stitch', 'hw']], ['bli', 'Blinds', ['blinds']], ['wal', 'Wallpaper', ['wallpaper']],
   ['uph', 'Upholstery', ['uph', 'foam']], ['flo', 'Flooring', ['flooring']], ['mat', 'Mattress', ['mattress', 'hcp']],
-  ['bed', 'Bed & bath', ['bedbath']], ['oth', 'Other', ['other']]];
+  ['bed', 'Bed & bath', ['bedbath']], ['fur', 'Furniture', []], ['oth', 'Other', ['other']]];
 const DB_PART = [['fabric', 'Fabric'], ['stitch', 'Stitching'], ['hw', 'Tracks & fittings']];
 const rsK = v => { v = Math.round(+v || 0); const a = Math.abs(v), f = (n, u) => '₹' + (+(v / n).toFixed(v / n >= 10 || Number.isInteger(v / n) ? 0 : 1)).toLocaleString('en-IN') + u;
   return a >= 1e7 ? f(1e7, ' Cr') : a >= 1e5 ? f(1e5, 'L') : a >= 1e3 ? f(1e3, 'k') : '₹' + v; };
@@ -11045,10 +11080,11 @@ function dbNeed(ids){
   Promise.all(miss.map(id => db.doc('qversions/' + id).get().then(d => { const x = d.exists ? d.data() : null; DBV.set(id, x && x.snap && x.snap.t && x.snap.t.sub || null); }, () => DBV.set(id, null))))
     .then(() => { if (current === 'dash') renderDash(); });
 }
-function dbMix(items){   // items: [{vid, amt}] → {groups: [[key, name, amt]], parts: {fabric, stitch, hw}, total, wait, miss}
+function dbMix(items){   // items: [{vid, amt}] or [{fam, amt}] → {groups: [[key, name, amt]], parts: {fabric, stitch, hw}, total, wait, miss}
   const g = Object.fromEntries(DB_PROD.map(p => [p[0], 0])), parts = {fabric: 0, stitch: 0, hw: 0};
   let wait = 0, miss = 0, total = 0;
   for (const it of items) {
+    if (it.fam) { g[it.fam] += it.amt; total += it.amt; continue; }   // 31 Dec: won without a quotation from here: no lines to split, the whole amount in one box
     const s = DBV.get(it.vid);
     if (s === undefined) { wait++; continue; }
     const sum = s ? Object.values(s).reduce((a, b) => a + (+b || 0), 0) : 0;
@@ -11106,7 +11142,7 @@ function renderAdminDash(el){
   const mineC = c => !dashWho || (c.ownerEmail || '') === dashWho, L = CL.list.filter(mineC);
   const per = new Map(), row = e => { if (!per.has(e)) per.set(e, {e, n: 0, q: 0, qv: 0, w: 0, wv: 0, l: 0, open: 0, ov: 0, last: ''}); return per.get(e); };
   [...sellers].forEach(row);
-  let W = 0, WV = 0, PWV = 0, Q = 0, QV = 0, Lo = 0, O = 0, OV = 0, N = 0, NQ = 0, NW = 0;
+  let WA = 0, W = 0, WV = 0, PWV = 0, Q = 0, QV = 0, Lo = 0, O = 0, OV = 0, N = 0, NQ = 0, NW = 0;
   const why = new Map(), follow = [], wk = Date.now() - 7 * 864e5, won = [], quoted = [], buckets = dbBuckets(dashP, R);
   buckets.forEach(b => b.v = 0);
   for (const c of CL.list) {
@@ -11118,14 +11154,16 @@ function renderAdminDash(el){
     if (s === 'lost' && inR(o.at, R)) r.l++;
     if (s === 'quoted') { r.open++; r.ov += c.total || 0; }
     if (!mineC(c)) continue;
-    if (inR(c.created, R)) { N++; if (c.latest) NQ++; if (s === 'won') NW++; }
+    if (inR(c.created, R)) { N++; if (c.latest || s === 'won') NQ++; if (s === 'won') NW++; }
     if (c.latest && inR(c.at, R)) { Q++; QV += c.total || 0; quoted.push({vid: c.id + '_v' + c.latest, amt: c.total || 0}); }
-    if (s === 'won' && inR(o.at, R)) { W++; WV += o.total || 0; won.push({vid: c.id + '_v' + (o.n || c.latest), amt: o.total || 0}); const b = buckets.find(b => new Date(o.at) >= b.s && new Date(o.at) < b.e); if (b) b.v += o.total || 0; }
+    if (s === 'won' && inR(o.at, R)) { W++; WV += o.total || 0; if (o.n || o.total) WA++;
+      if (o.n) won.push({vid: c.id + '_v' + o.n, amt: o.total || 0}); else if (o.total) won.push({fam: (c.interest || []).some(x => x === 'furniture' || x === 'modular') ? 'fur' : 'oth', amt: o.total});
+      const b = buckets.find(b => new Date(o.at) >= b.s && new Date(o.at) < b.e); if (b) b.v += o.total || 0; }
     if (s === 'won' && inR(o.at, P)) PWV += o.total || 0;
     if (s === 'lost' && inR(o.at, R)) { Lo++; why.set(o.reason || 'Other', (why.get(o.reason || 'Other') || 0) + 1); }
     if (s === 'quoted') { O++; OV += c.total || 0; if (new Date(t) < wk) follow.push(c); }
   }
-  const items = dashMix === 'won' ? won : quoted; dbNeed(items.map(i => i.vid));
+  const items = dashMix === 'won' ? won : quoted; dbNeed(items.map(i => i.vid).filter(Boolean));
   const mix = dbMix(items);
   const team = [...per.values()].filter(r => r.e || r.n || r.q || r.w || r.open).sort((a, b) => b.wv - a.wv || b.qv - a.qv || personName(a.e).localeCompare(personName(b.e)));
   follow.sort((a, b) => String(a.edited || a.at).localeCompare(String(b.edited || b.at)));
@@ -11138,7 +11176,7 @@ function renderAdminDash(el){
     : `<p class="db-delta ${diff > 0 ? 'up' : 'down'}"><span class="db-arr" aria-hidden="true">${diff > 0 ? '↑' : '↓'}</span><b>${rs(Math.abs(diff))}</b> <span>${diff > 0 ? 'more than ' + prev : 'less than ' + prev}</span></p>`;
   const hero = `<section class="db-card db-hero"><p class="db-q">${me ? 'How much did you sell?' : dashWho ? `How much did ${esc(firstName(dashWho))} sell?` : 'How much did we sell?'}</p>
     <p class="db-big num">${rs(WV)}</p><p class="db-sub"><b>${W}</b> <span>${W === 1 ? 'client said yes' : 'clients said yes'}</span> · <span>${esc(when)}</span></p>${delta}
-    ${W ? `<p class="db-sub"><span>Average sale</span> <b>${rs(WV / W)}</b></p>` : ''}</section>`;
+    ${WA ? `<p class="db-sub"><span>Average sale</span> <b>${rs(WV / WA)}</b></p>` : ''}</section>`;
   // the four small numbers
   const decided = W + Lo, rate = decided ? Math.round(W / decided * 100) : null;
   const tile = (q, big, sub, extra) => `<div class="db-card db-tile"><p class="db-q">${q}</p><p class="db-num num">${big}</p><p class="db-sub">${sub}</p>${extra || ''}</div>`;
@@ -12115,7 +12153,7 @@ function bxSum(c, w){   // the money on one order
 }
 // ---- the card on a Won client's page. A mistake here never stops the page from drawing.
 function bxCard(c){
-  try { if (!canBill() || !c || !accSee(c) || statusOf(c) !== 'won' || hiddenC(c) || (!BILL_SERIES && !isPractice(c))) return '';
+  try { if (!canBill() || !c || !accSee(c) || statusOf(c) !== 'won' || wonNoQ(c) || hiddenC(c) || (!BILL_SERIES && !isPractice(c))) return '';
     return `<section class="bx-card n-card" data-bxcard="${esc(c.id)}">${bxPanel(c)}</section>`; } catch (e) { console.error('bills', e); return ''; }
 }
 const bxBtn = (act, c, label, cls = '', id = '') => `<button class="n-btn ${cls}" data-bx="${act}" data-cid="${esc(c.id)}"${id ? ` data-id="${esc(id)}"` : ''}>${label}</button>`;
@@ -12567,7 +12605,8 @@ const billCancel = (c, b, cancel) => UNDO.raw().runTransaction(async tx => { con
   tx.update(raw.doc('bills/' + b.id), {status: 'cancelled', cancel}); if (cd.exists && (cd.data().bill || {}).id === b.id) tx.update(cr, {bill: null, billAsk: clone({s: 'back', cancelled: true, n: b.v, total: b.total, buyer: b.buyer, note: '', at: (b.ask || {}).at || b.at, by: (b.ask || {}).by || b.by, who: (b.ask || {}).who || b.who, why: cancel.why, backAt: cancel.at, backBy: cancel.by, backWho: cancel.who})}); });
 
 // ---- the Accounts page: every confirmed order and where its money stands
-const bxWonList = () => CL.all.filter(c => statusOf(c) === 'won' && !hiddenC(c) && isPractice(c) === (BX.practice && isPurvi()));
+const bxWonList = () => CL.all.filter(c => statusOf(c) === 'won' && !wonNoQ(c) &&   // 31 Dec: an order without a quotation from here is billed outside the app
+  !hiddenC(c) && isPractice(c) === (BX.practice && isPurvi()));
 const BXF = {todo: 'Bills to make', back: 'Sent back', due: 'Not fully paid', paid: 'Paid', wait: 'Not sent to accounts yet', all: 'All', old: 'Older orders'};
 const bxDueOn = () => BX.view === 'list' && BX.f === 'due';   // the Not fully paid button (Purvi, 29 Dec: "a clear filter to look at people who havent paid in full … like a button on the main screen")
 const bxOld = s => s.stage === 'none' && !s.bill && !s.pays.some(p => p.status === 'ok') && ymd(new Date(s.won || 0)) < BILL_FROM;
@@ -12802,7 +12841,7 @@ function bxStart(){
 // ---- who needs to know: runs each time the client list changes (it is live, so no extra reads)
 let bxWas = null;
 function bxNotice(){
-  try { if (!PF || !canBill()) return; const now = new Map(), won = CL.all.filter(c => statusOf(c) === 'won' && !hiddenC(c) && accSee(c)), mine = c => c.ownerEmail === ME_EMAIL;
+  try { if (!PF || !canBill()) return; const now = new Map(), won = CL.all.filter(c => statusOf(c) === 'won' && !wonNoQ(c) && !hiddenC(c) && accSee(c)), mine = c => c.ownerEmail === ME_EMAIL;
     for (const c of won) now.set(c.id, {c, st: bxStage(c), k: (c.bill && c.bill.id) || (c.billAsk ? c.billAsk.s + c.billAsk.at : '')});
     if (bxWas) for (const [id, x] of now) { const o = bxWas.get(id); if (!o || o.k === x.k) continue; const a = x.c.billAsk || {};
       if (x.st === 'asked' && canMoney() && a.by !== ME_EMAIL) toast(`Bill to make: ${x.c.name}`);
@@ -12955,7 +12994,12 @@ const HI = {
   'Quotation Given': 'कोटेशन दिया', 'Quotation given': 'कोटेशन दिया', 'Won': 'ऑर्डर मिला', 'Lost': 'नहीं मिला', 'Quoted': 'कोटेशन गया',
   'No new enquiries.': 'कोई नई इन्क्वायरी नहीं।', 'No clients yet.': 'अभी कोई क्लाइंट नहीं।',
   'Cards come here by themselves when a quotation PDF is downloaded.': 'कोटेशन की PDF डाउनलोड होते ही कार्ड यहाँ अपने आप आ जाते हैं।',
-  'Mark a client as won from their page, or drag a card here from Quotation Given.': 'क्लाइंट के पेज पर "ऑर्डर मिला" दबाएँ, या "कोटेशन दिया" से कार्ड यहाँ खींचें।',
+  'Mark a client as won from their page, or drag their card here.': 'क्लाइंट के पेज पर "ऑर्डर मिला" दबाएँ, या उनका कार्ड यहाँ खींचें।',
+  // 31 Dec: won without a quotation made here
+  'For furniture and other orders whose quotation was not made in Charpai Sales.': 'फ़र्नीचर और ऐसे ऑर्डर के लिए, जिनका कोटेशन Charpai Sales में नहीं बना।', 'Order amount, with GST': 'ऑर्डर की रकम, GST के साथ', 'Order amount': 'ऑर्डर की रकम', 'What did they order?': 'क्या ऑर्डर किया?', 'e.g. sofa and 2 side tables': 'जैसे सोफ़ा और 2 साइड टेबल', 'e.g. 85000': 'जैसे 85000', 'Type only the number, like 85000': 'सिर्फ़ नंबर लिखें, जैसे 85000',
+  'Their measurement sheet is filled.': 'इनकी मेज़रमेंट शीट भरी हुई है।', 'If they ordered what is in it, send the quotation first. Otherwise Purchase and Accounts will not get the order.': 'अगर ऑर्डर उसी का है, तो पहले कोटेशन भेजें। नहीं तो ऑर्डर परचेज़ और अकाउंट्स तक नहीं पहुँचेगा।',
+  'Did they book?': 'ऑर्डर पक्का हुआ?', 'Mark as won': 'ऑर्डर मिला मार्क करें', 'Won.': 'ऑर्डर मिला।',
+  'Quotation not made here.': 'कोटेशन यहाँ नहीं बना।', 'Change amount': 'रकम बदलें', 'Add amount': 'रकम जोड़ें', 'Amount not added': 'रकम नहीं डाली', 'Marked as won': 'ऑर्डर मिला मार्क हुआ', 'A quotation was sent too': 'एक कोटेशन भी भेजा गया है', 'If they accepted it, pick it: Purchase and Accounts then get that order, and its amount replaces this one. For a separate order, make a New project.': 'अगर उन्होंने वही माना है तो उसे चुनें: ऑर्डर परचेज़ और अकाउंट्स को मिल जाएगा, और रकम उसी की हो जाएगी। अलग ऑर्डर है तो नया प्रोजेक्ट बनाएँ।',
   'Search name, phone, area, city, quotation no.': 'नाम, फ़ोन, एरिया, शहर, कोटेशन नंबर से ढूँढें',
   'Search clients': 'क्लाइंट ढूँढें', 'Tap + New client, type their name, and start measuring.': '+ नई इन्क्वायरी दबाएँ, नाम लिखें और नाप शुरू करें।',
   'Show': 'दिखाएँ', 'Show as': 'ऐसे दिखाएँ', 'Sort': 'क्रम', 'Period': 'समय', 'All': 'सब', 'All time': 'पूरा समय', 'Today': 'आज', 'Tomorrow': 'कल',
@@ -13039,6 +13083,8 @@ const HI = {
 };
 // a few lines with a number or a name inside
 const HI_RE = [
+  [/^Confirmed today, (\d{1,2}(?::\d\d)?) (am|pm)$/, (m, t, p) => `आज ${hiTime(t, p)} पक्का हुआ`], [/^Confirmed yesterday, (\d{1,2}(?::\d\d)?) (am|pm)$/, (m, t, p) => `कल ${hiTime(t, p)} पक्का हुआ`], [/^Confirmed (\d{1,2} \w{3}(?: \d{4})?)$/, (m, d) => `${d} को पक्का हुआ`],
+  [/^Order of (₹[\d,]+)\.$/, (m, a) => `${a} का ऑर्डर।`], [/^Marked as won, (₹[\d,]+)$/, (m, a) => `ऑर्डर मिला मार्क हुआ, ${a}`],
   [/^Did all (\d+) stickers print\?$/, (m, n) => `सभी ${n} स्टिकर प्रिंट हुए?`], [/^(\d+) stickers? marked printed$/, (m, n) => `${n} स्टिकर प्रिंट हुए मार्क किए`],
   [/^(\d+)\/(\d+) items received in store$/, (m, a, b) => `${b} में से ${a} आइटम स्टोर में आए`], [/^(\d+) of (\d+) items have not reached the store yet\.$/, (m, a, b) => `${b} में से ${a} आइटम अभी स्टोर नहीं पहुँचे।`],
   [/^(.+) of (.+) came$/, (m, a, b) => `${b} में से ${a} आया`],
@@ -13800,4 +13846,4 @@ if (startQ) openQLink(startQ[0], startQ[1]);
 </body>
 </html>
 
-<!-- build 20261231-161359 -->
+<!-- build 20261231-161802 -->
