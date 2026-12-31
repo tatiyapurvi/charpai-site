@@ -12055,6 +12055,36 @@ async function bxPaper(box, b){
   } catch (e) { console.warn('bill view', e); if (box._run === run) box.innerHTML = '<p class="hint">Could not show the bill. Check the internet and open it again.</p>'; return false; }
 }
 
+// ---- Print (Purvi, 31 Dec: "each time we open it … print bill, download pdf, and share on whatsapp, just like we have for qtn"). The bill's own PDF pages
+// go into #print-root as sharp pictures, so the paper is the same as the PDF. Own page style: the quotation's says "Performa invoice" at the bottom of each sheet.
+document.head.appendChild(Object.assign(document.createElement('style'), {textContent: ['portrait', 'landscape'].map(o => `@page bill-${o}{size:A4 ${o};margin:4mm;@bottom-left{content:none}@bottom-right{content:none}}`).join('') +
+  '@media print{#print-root.bill img{display:block;page:bill-portrait;width:202mm;height:288mm;object-fit:contain;object-position:top center;break-after:page}#print-root.bill img.wide{page:bill-landscape;width:288mm;height:201mm}#print-root.bill img:last-child{break-after:auto}}' +
+  '.bx-go .btn svg{width:18px;height:18px;flex:none}' +
+  // phones: the buttons stay at the bottom of the window while the bill scrolls
+  '@media(max-width:820px){.bx-see .bx-side{display:contents}.bx-see .bx-side>*{margin-left:16px;margin-right:16px}.bx-see .bx-side>h2{margin-top:14px}.bx-see .bx-side>.bx-go{margin:0;padding:10px 16px 12px;box-shadow:0 -1px 0 var(--line2)}}'}));
+let bxPrintAt = 0, bxPrintUrls = [];   // when a bill was last sent to the printer: only then is #print-root the bill's
+async function bxPrint(blob, btn){
+  const old = btn.innerHTML; btn.disabled = true; btn.textContent = 'Getting it ready…';
+  try {
+    await loadScript(PDFJS + 'pdf.min.js'); pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js';
+    const pdf = await pdfjsLib.getDocument({data: await blob.arrayBuffer()}).promise, urls = [], imgs = [];
+    for (let i = 1; i <= pdf.numPages; i++) { const pg = await pdf.getPage(i), v1 = pg.getViewport({scale: 1}), v = pg.getViewport({scale: 3300 / Math.max(v1.width, v1.height)}), cv = document.createElement('canvas'); cv.width = v.width; cv.height = v.height;   // about 280 dots an inch on A4
+      await pg.render({canvasContext: cv.getContext('2d'), viewport: v, intent: 'print'}).promise; const png = await new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error('no picture')), 'image/png')), im = new Image(); cv.width = cv.height = 0;
+      im.src = URL.createObjectURL(png); im.alt = ''; if (v.width > v.height) im.className = 'wide'; urls.push(im.src); await im.decode(); imgs.push(im); }
+    if (btn.isConnected) {   // the window was not closed meanwhile
+      let root = document.getElementById('print-root'); if (!root) { root = document.createElement('div'); root.id = 'print-root'; document.body.appendChild(root); }
+      bxPrintUrls.forEach(u => URL.revokeObjectURL(u)); bxPrintUrls = urls; root.className = 'bill'; root.replaceChildren(...imgs); document.body.classList.add('printing'); bxPrintAt = Date.now(); print();
+    } else urls.forEach(u => URL.revokeObjectURL(u));
+  } catch (e) { console.warn('bill print', e); toast('Could not print the bill. Check the internet, or use ↓ PDF.'); }
+  btn.disabled = false; btn.innerHTML = old;
+}
+window.addEventListener('beforeprint', e => {   // before the quotation's own beforeprint, which would put the quotation in its place
+  if (bxPrintAt && Date.now() - bxPrintAt < 15000) { document.body.classList.add('printing'); e.stopImmediatePropagation(); }
+  else { const root = document.getElementById('print-root'); if (root && root.className === 'bill') document.body.classList.remove('printing'); }
+}, true);
+window.addEventListener('afterprint', () => { bxPrintAt = 0; });
+const bxPrintBtn = off => `<button class="btn" id="bx-print"${off ? ' disabled' : ''}>${PRINT_ICON} Print</button>`;
+
 // ---- bills, payments and sends on screen: one client's (client page) or everyone's (Accounts page)
 const BX = {all: null, one: null, err: '', view: 'board', col: 'todo', older: false, f: 'all', q: '', practice: false};
 const bxQ = (col, cid) => { let q = db.collection(col); if (cid) q = q.where('cid', '==', cid); return IS_ADMIN || isAccounts() || !ME_EMAIL ? q : q.where('ownerEmail', '==', ME_EMAIL); };
@@ -12351,16 +12381,33 @@ function oldDoc(c){
 const OLD_COPY = 'This is a copy for the office, without the GST split. Add the PDF of the old software to see the real bill.';
 async function oldSee(c){
   const o = oldBill(c); if (!o || !(o.got || o.pdf)) return; const g = o.got || {}, got = opGet(c.id, o.no), own = !!(o.pdf || (got && got.ok));
-  openDlg(`<div class="bx-rev"><div class="bx-paper" id="bx-paper"></div><div class="bx-side"><h2 id="dlg-title">Bill ${esc(o.no)}</h2><p class="sub">${esc(g.p || nameWithProj(c))}${g.t ? ` · ${rs(g.t)}` : ''}</p>
+  openDlg(`<div class="bx-rev bx-see"><div class="bx-paper" id="bx-paper"></div><div class="bx-side"><h2 id="dlg-title">Bill ${esc(o.no)}</h2><p class="sub">${esc(g.p || nameWithProj(c))}${g.t ? ` · ${rs(g.t)}` : ''}</p>
     <div class="bx-facts">${g.d ? `<span>Bill date</span><b>${esc(dmyy(g.d))}</b>` : ''}<span>Quotation</span><b>v${o.v}</b><span>Made by</span><b>${esc(o.who || '')}</b></div>${oldFacts(o)}
     <p class="hint" id="bx-oldhint">${own ? '' : OLD_COPY}</p>
-    <div class="bx-go"><button class="btn solid" id="bx-oldpdf" disabled>↓ PDF</button>${canMoney() && canDocs() ? `<button class="btn" data-bx="oldadd" data-cid="${esc(c.id)}">${own ? 'Take the PDF again' : 'Add PDF'}</button>` : ''}<button class="btn quiet" data-dlg="close">Close</button></div></div></div>`, true);
+    <div class="bx-go"><button class="btn solid" id="bx-oldwa" disabled>${WA_ICON} Send on WhatsApp</button>${bxPrintBtn(true)}<button class="btn" id="bx-oldpdf" disabled>↓ PDF</button>${canMoney() && canDocs() ? `<button class="btn" data-bx="oldadd" data-cid="${esc(c.id)}">${own ? 'Take the PDF again' : 'Add PDF'}</button>` : ''}<button class="btn quiet" data-dlg="close">Close</button></div></div></div>`, true);
   const box = dlg.querySelector('#bx-paper'), btn = dlg.querySelector('#bx-oldpdf'), hint = dlg.querySelector('#bx-oldhint'); box.innerHTML = '<p class="hint">Opening the bill…</p>'; let blob = null, name = `Bill ${o.no.replace(/\//g, '-')}.pdf`;
   btn.onclick = async () => { btn.disabled = true; try { await saveFile(name, blob); } catch (_) { toast('Could not save the PDF.'); } btn.disabled = false; };
+  const pr = dlg.querySelector('#bx-print'), wa = dlg.querySelector('#bx-oldwa'); let real = false; pr.onclick = () => bxPrint(blob, pr);
+  wa.onclick = () => { if (real) return oldSend(c, o, blob, name, wa);   // the office copy has no GST split: it never goes to a client
+    if (canMoney() && canDocs()) { toast('First add the real bill PDF. This one is only an office copy.'); return oldAdd(c); } hint.textContent = 'This is only an office copy. Ask accounts to add the real bill PDF first.'; toast(hint.textContent); };
   try { if (own) try { blob = !o.pdf || (got && got.ok) ? got.blob : await fetch((await docFull(c.id, {id: o.pdf.id, mime: 'application/pdf'})).url).then(r => r.blob()); }
       catch (e) { if (!o.got) throw e; hint.textContent = `${docErr(e)} ${OLD_COPY}`; }
-    if (!blob) { blob = await bxPdf(oldDoc(c)); name = name.replace('.pdf', ' copy.pdf'); } } catch (e) { box.innerHTML = `<p class="hint">${esc(docErr(e))}</p>`; return; }
-  if (!box.isConnected) return; btn.disabled = false; return bxPaper(box, blob);
+    real = !!blob; if (!blob) { blob = await bxPdf(oldDoc(c)); name = name.replace('.pdf', ' copy.pdf'); } } catch (e) { box.innerHTML = `<p class="hint">${esc(docErr(e))}</p>`; return; }
+  if (!box.isConnected) return; btn.disabled = pr.disabled = wa.disabled = false; return bxPaper(box, blob);
+}
+// the old software's bill on WhatsApp, the same way as the quotation: phones and tablets share the PDF, laptops open the chat and download it to drag in
+async function oldSend(c, o, blob, name, btn){
+  const g = o.got || {}, B = (o.ask || {}).buyer || {}, phone = sharePdfOk(), m = [g.m, B.phone, c.phone].map(mobile).find(x => x.length === 10) || '';
+  if (!phone && !m) { const h = dlg.querySelector('#bx-oldhint'), t = 'Add the client’s 10-digit mobile number first'; if (h) h.textContent = t; toast(t); return; }
+  const text = [`Namaste ${g.p || B.name || c.name},`, 'Here is your bill from Charpai.', `Bill no. ${o.no}`, ...(g.t ? [`Total: ₹${inr(g.t)} (GST included)`] : [])].join('\n'), tab = phone ? null : window.open('', WA_TAB);
+  btn.disabled = true;
+  try {
+    if (phone) await navigator.share({files: [new File([blob], name, {type: 'application/pdf'})], text});
+    else if (await saveFile(name, blob)) { const url = waUrl(m, text); if (tab && !tab.closed) { tab.location.href = url; tab.focus(); } else window.open(url, WA_TAB); toast('The bill is in Downloads: drag it into the chat'); }
+    else { if (tab) tab.close(); btn.disabled = false; return; }
+    bxLog(c, `Bill ${o.no} sent on WhatsApp`);
+  } catch (e) { if (tab) tab.close(); if (!e || e.name !== 'AbortError') { console.warn('bill share', e); toast('Could not open WhatsApp. Use ↓ PDF instead.'); } }
+  btn.disabled = false;
 }
 const oldLog = (c, n) => { const o = oldBill(c); return o && (o.got || o.pdf) && [`Bill ${o.no} made`, `Bill ${o.no}: PDF`].some(t => String(n.text || '').startsWith(t)) ? `<span class="n-evb"><button class="n-btn sm" data-bx="oldsee" data-cid="${esc(c.id)}">View bill</button></span>` : ''; };   // on the timeline
 function askUnold(c){   // wrong number typed, or the bill was cancelled there: the order goes back to accounts' list, or to the salesperson
@@ -12407,9 +12454,11 @@ function bxDone(c, b){
     <div class="dlg-acts"><button class="btn" data-bx="wa" data-cid="${esc(c.id)}">${WA_ICON} Send on WhatsApp</button><button class="btn solid" data-dlg="close">Done</button></div></div>`);
 }
 function bxSee(c, b){   // a released bill
-  openDlg(`<div class="bx-rev"><div class="bx-paper" id="bx-paper"></div><div class="bx-side"><h2 id="dlg-title">${esc(b.no ? 'Bill ' + b.no : 'Practice bill')}</h2><p class="sub">${esc(b.buyer.name)} · ${rs(b.total)}</p>
-    <div class="bx-go">${needsEinv(b) ? '' : `<button class="btn solid" data-bx="wa" data-cid="${esc(c.id)}">${WA_ICON} Send on WhatsApp</button><button class="btn" data-bx="pdf" data-cid="${esc(c.id)}">↓ PDF</button>`}<button class="btn quiet" data-dlg="close">Close</button></div></div></div>`, true);
-  bxPaper(dlg.querySelector('#bx-paper'), needsEinv(b) ? Object.assign({}, b, {preview: true}) : b);
+  openDlg(`<div class="bx-rev bx-see"><div class="bx-paper" id="bx-paper"></div><div class="bx-side"><h2 id="dlg-title">${esc(b.no ? 'Bill ' + b.no : 'Practice bill')}</h2><p class="sub">${esc(b.buyer.name)} · ${rs(b.total)}</p>
+    <div class="bx-go">${needsEinv(b) ? '' : `<button class="btn solid" data-bx="wa" data-cid="${esc(c.id)}">${WA_ICON} Send on WhatsApp</button>${bxPrintBtn(true)}<button class="btn" data-bx="pdf" data-cid="${esc(c.id)}">↓ PDF</button>`}<button class="btn quiet" data-dlg="close">Close</button></div></div></div>`, true);
+  const pr = dlg.querySelector('#bx-print'); if (!pr) return bxPaper(dlg.querySelector('#bx-paper'), Object.assign({}, b, {preview: true}));   // no e-invoice yet: only to look at
+  pr.disabled = false; pr.onclick = async () => { pr.disabled = true; try { await bxPrint(await bxPdf(b), pr); } catch (_) { pr.disabled = false; toast('Could not make the PDF. Check the internet.'); } };
+  bxPaper(dlg.querySelector('#bx-paper'), b);
 }
 
 // ---- e-way bill (Purvi, 27 Dec): its number comes from the government site only after the bill has a number, so transport details can be
@@ -12877,6 +12926,7 @@ function askEinv(bills){   // 28 Dec: accounts and Purvi only
 // My Clients, client page, new enquiry, To Do, the to-do window, the page bar. Step 2 (sheets) comes later.
 const HI = {
   // 27 Dec: bills and payments (bills.js)
+  'Print': 'प्रिंट', 'Getting it ready…': 'तैयार हो रहा है…', 'First add the real bill PDF. This one is only an office copy.': 'पहले असली बिल की PDF जोड़ें। यह सिर्फ़ ऑफिस कॉपी है।', 'This is only an office copy. Ask accounts to add the real bill PDF first.': 'यह सिर्फ़ ऑफिस कॉपी है। पहले अकाउंट्स से असली बिल की PDF जुड़वाएँ।',
   'Add PDF': 'PDF जोड़ें', 'Take the PDF again': 'PDF फिर से लें', 'Get it from the old software': 'पुराने सॉफ्टवेयर से लें', 'Choose a file': 'फ़ाइल चुनें', "The old software's own bill, with GST.": 'पुराने सॉफ्टवेयर का असली बिल, GST के साथ।', 'The new PDF takes the place of the one here now.': 'नई PDF अभी वाली की जगह लगेगी।', "The old software's own PDF is being saved with it.": 'पुराने सॉफ्टवेयर की PDF भी साथ में सेव हो रही है।', 'Its PDF did not come along. Press Add PDF on the bill.': 'इसकी PDF साथ नहीं आई। बिल पर PDF जोड़ें दबाएं।', 'The bill PDF is added': 'बिल की PDF जुड़ गई', 'Opening the bill…': 'बिल खुल रहा है…',
   // 29 Dec: the accounts board
   'Fully paid': 'पूरा पैसा मिला', 'Not fully paid': 'पूरा पैसा नहीं मिला', 'Bill made': 'बिल बन गया', 'View qtn': 'कोटेशन देखें', 'Upload a manual bill': 'हाथ से बना बिल अपलोड करें', 'Fill bill in the old software': 'पुराने सॉफ्टवेयर में बिल भरें', 'The bill is already made. Attach its PDF.': 'बिल बन चुका है। उसकी PDF लगाएँ।', 'Open Sale Invoice there first. The bill fills itself, you check it and press Save.': 'पहले वहाँ Sale Invoice खोलें। बिल अपने आप भर जाएगा, आप चेक करके Save दबाएँ।', 'Works only on the accounts computer.': 'सिर्फ़ अकाउंट्स के कंप्यूटर पर चलता है।', 'Check name, address and items': 'नाम, पता और आइटम चेक करें', 'Filling the bill…': 'बिल भर रहा है…', 'If Chrome asks, press Open': 'Chrome पूछे तो Open दबाएँ', 'Check the bill in the old software, then press Save there': 'पुराने सॉफ्टवेयर में बिल चेक करें, फिर वहाँ Save दबाएँ', 'The bill comes here by itself': 'बिल यहाँ अपने आप आ जाएगा', 'With its number and PDF': 'अपने नंबर और PDF के साथ', 'Nothing opened? The helper is not set up on this computer.': 'कुछ नहीं खुला? इस कंप्यूटर पर हेल्पर नहीं लगा है।', 'Fill again': 'फिर से भरें', 'Saved there, but it did not come here? Upload it': 'वहाँ सेव हुआ पर यहाँ नहीं आया? अपलोड करें', 'Choose the bill PDF': 'बिल की PDF चुनें', 'or drop it here': 'या यहाँ छोड़ें', 'Tap to choose another': 'दूसरी चुनने के लिए दबाएँ', 'Bill number': 'बिल नंबर', 'Read from the PDF. Check it.': 'PDF से पढ़ा है। चेक करें।', 'Type it as it is on the bill.': 'जैसा बिल पर है वैसा लिखें।', 'Reading the PDF…': 'PDF पढ़ रहे हैं…', 'Save bill': 'बिल सेव करें', 'This is not a PDF.': 'यह PDF नहीं है।', 'Nothing to receive in store': 'स्टोर में कुछ नहीं आना है', 'In store ✓': 'स्टोर में ✓', 'On the way': 'रास्ते में', 'Not ordered yet': 'अभी ऑर्डर नहीं हुआ', 'Not the same as the quotation': 'कोटेशन जैसा नहीं है', 'E-invoice needed': 'ई-इनवॉइस चाहिए', 'No bills to make. When a salesperson sends an order, it shows here.': 'कोई बिल नहीं बनाना। सेल्समैन ऑर्डर भेजेगा तो यहाँ दिखेगा।', 'Bills you make show here until all their money is received.': 'आपके बनाए बिल यहाँ रहेंगे, जब तक पूरा पैसा न मिल जाए।', 'When all the money for a bill is received, it moves here.': 'बिल का पूरा पैसा मिलते ही वह यहाँ आ जाएगा।', 'Nothing matches here.': 'यहाँ कुछ नहीं मिला।', 'Hide older orders': 'पुराने ऑर्डर छिपाएँ',
@@ -13750,4 +13800,4 @@ if (startQ) openQLink(startQ[0], startQ[1]);
 </body>
 </html>
 
-<!-- build 20261231-160959 -->
+<!-- build 20261231-161359 -->
