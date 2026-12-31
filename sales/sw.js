@@ -24,13 +24,13 @@ async function look(){
   const v = await r.json(); if (!v || !v.build) return;
   if (v.off) { await caches.delete(BOX); await self.registration.unregister(); return; }
   let have = await keptBuild();
+  if (have !== v.build) try { have = await keep(await fetch('/sales/', {cache: 'only-if-cached', mode: 'same-origin'}), v.build) || have; } catch (_) {}   // the page this device has just downloaded: not twice
   if (have !== v.build) have = await keep(await fetch('/sales/index.html?b=' + encodeURIComponent(v.build), {cache: 'no-store'}), v.build) || have;
   if (have === v.build) await tell({charpai: 'version', build: have, must: v.must || '', bad: v.bad || []});   // each open page compares it with its own
 }
 self.addEventListener('install', e => { self.skipWaiting(); });
-self.addEventListener('activate', e => { e.waitUntil((async () => { await self.clients.claim();
-  if (!await kept()) try { await keep(await fetch('/sales/', {cache: 'force-cache'})); } catch (_) {}   // the page this device has just downloaded: not twice
-  await check(); })()); });
+// Nothing slow in here: every opening waits until activate is over (31 Dec: a download here held the next opening for 7 s). The page asks for the first check.
+self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });
 self.addEventListener('message', e => { if (e.data === 'check') e.waitUntil(check()); });
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);

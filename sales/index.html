@@ -76,7 +76,7 @@ body{margin:0}
 // Then a small "New version ready" shows; an urgent one, or one that replaces a version taken back, reloads by itself if nothing was touched yet.
 (function(){
   if (!('serviceWorker' in navigator)) return;   // no copy on this device: the app opens from the internet as before
-  const SW = navigator.serviceWorker, t0 = Date.now(); let touched = false, box = null, asked = Date.now(), told = '';
+  const SW = navigator.serviceWorker, first = !SW.controller, t0 = Date.now(); let touched = false, box = null, asked = Date.now(), told = '';
   const mine = () => { for (const n of document.childNodes) { const m = n.nodeType === 8 && n.data.match(/^ build (\S+) $/); if (m) return m[1]; } const m = document.documentElement.outerHTML.slice(-300).match(/<!-- build (\S+) -->/); return m ? m[1] : ''; };
   ['pointerdown', 'keydown'].forEach(k => addEventListener(k, () => { touched = true; }, {capture: true, once: true}));
   const unsaved = () => { try { return busyHere(); } catch (e) { return false; } };   // the sheet is still saving
@@ -97,7 +97,7 @@ body{margin:0}
       if (must && once && !touched && Date.now() - t0 < 60000) { location.reload(); return; }   // once per version, never in a loop
       if (told === d.build && !must) return; told = d.build; show(must); };
     document.readyState === 'loading' ? addEventListener('DOMContentLoaded', go, {once: true}) : go(); });
-  addEventListener('load', () => { SW.register('/sales/sw.js', {scope: '/sales/', updateViaCache: 'none'}).catch(() => {}); });
+  addEventListener('load', () => { SW.register('/sales/sw.js', {scope: '/sales/', updateViaCache: 'none'}).then(() => SW.ready).then(r => { if (first) r.active.postMessage('check'); }).catch(() => {}); });   // the very first time, the copy is made now
   // a tab left open all day: look again when someone comes back to it, at most every 10 minutes
   document.addEventListener('visibilitychange', () => { if (document.hidden || Date.now() - asked < 600000 || !SW.controller) return; asked = Date.now(); SW.controller.postMessage('check'); });
 })();
@@ -13916,4 +13916,4 @@ if (startQ) openQLink(startQ[0], startQ[1]);
 </body>
 </html>
 
-<!-- build 20261231-163125 -->
+<!-- build 20261231-163800 -->
