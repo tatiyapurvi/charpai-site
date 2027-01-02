@@ -5288,7 +5288,7 @@ function fcAutoNote(){
 function fcOrd(){ const o = (state.quote || {}).fcOrd || {}; return {road: o.road ?? 'SM COURIER', air: o.air ?? '', by: o.by ?? ddWho(), note: o.note ?? fcAutoNote()}; }
 const fcAskHTML = () => { const v = fcOrd(); return `<div class="fc-ask">${FC_ASK.map(([k, l, ph]) => `<label class="${k}"><span>${l}</span><input data-fco="${k}" value="${esc(v[k])}" placeholder="${ph}" autocomplete="off"></label>`).join('')}</div>`; };
 $('#b-orders').addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.fco; if (!k) return; const q = state.quote || (state.quote = {}); q.fcOrd = Object.assign({}, q.fcOrd, {[k]: e.target.value}); save(); });
-const FC_W = {shade: 130, liningFab: 105, W: 50, H: 64, op: 60, motor: 80, system: 72, control: 46, bracket: 60, mount: 56, ladder: 60, loc: 80, qty: 60};
+const FC_W = {shade: 116, liningFab: 122, W: 68, H: 72, op: 60, motor: 80, system: 72, control: 46, bracket: 72, mount: 56, ladder: 60, loc: 80, qty: 60};
 function fcGrid(sh){
   const N = sh.cols.length + 1, o = fcOrd(), up = v => String(v || '').toUpperCase().trim(), cust = up(state.house), L = sh.cols[1] === 'liningFab' ? 3 : 2, R = N - L;
   const c = (t, span = 1, x = {}) => Object.assign({t, span}, x), rows = [], none = {open: true}, left = L - 2 ? [c('')] : [], leftO = L - 2 ? [c('', 1, none)] : [];
@@ -5310,11 +5310,14 @@ function fcGrid(sh){
 }
 function fcPdf(doc, sh){
   const g = fcGrid(sh), full = doc.internal.pageSize.getWidth() - 56, sum = g.w.reduce((a, b) => a + b, 0), blue = [197, 217, 241], black = [0, 0, 0];
+  const boxes = [];   // their lines are drawn again at the end: a blank blue row paints over the line above it
   const body = g.rows.map(r => r.cells.map(x => ({content: String(x.t), colSpan: x.span, rowSpan: x.down || 1,
     styles: {minCellHeight: r.h, fontSize: x.size || 8, fontStyle: x.sign ? 'bolditalic' : 'bold', lineWidth: x.open ? 0 : .6}})));
   doc.autoTable({startY: 40, margin: {left: 28, right: 28}, theme: 'grid', body, rowPageBreak: 'avoid', tableLineColor: black, tableLineWidth: 1.2,
+    didDrawCell: d => { if (d.cell.styles.lineWidth) boxes.push([doc.getCurrentPageInfo().pageNumber, d.cell.x, d.cell.y, d.cell.width, d.cell.height]); },
     styles: {font: 'times', fontSize: 8, cellPadding: 3, halign: 'center', valign: 'middle', fillColor: blue, textColor: black, lineColor: black, lineWidth: .6}, alternateRowStyles: {fillColor: blue},
     columnStyles: Object.fromEntries(g.w.map((w, i) => [i, {cellWidth: w / sum * full}]))});
+  const pg = doc.getCurrentPageInfo().pageNumber; doc.setDrawColor(0, 0, 0); doc.setLineWidth(.6); for (const [n, ...r] of boxes) { doc.setPage(n); doc.rect(...r); } doc.setPage(pg);
 }
 function fcSheet(wb, sh, name){
   const g = fcGrid(sh), ws = wb.addWorksheet(name, {views: [{showGridLines: false}], pageSetup: {paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0}});
@@ -14324,4 +14327,4 @@ if (startQ) openQLink(startQ[0], startQ[1]);
 </body>
 </html>
 
-<!-- build 20270102-172739 -->
+<!-- build 20270102-173513 -->
