@@ -4608,6 +4608,22 @@ function bFabItems(b){
     for (const x of list) { const k = r.coll + '|' + (x.shade || r.design); if (!m.has(k)) m.set(k, {shade: x.shade, wood: x.wood, design: r.design, coll: r.coll, extra: r.extra, rows: []}); m.get(k).rows.push(r); } }
   return [...m.values()];
 }
+// 2 Jan 2027 (Purvi: "yes, fix the wrong D'Decor company one"): D'Decor's two lists, Sansaar (Folio) and Express, have no design or shade in common
+// (only wood and making charges, left out here). A design that is in the other list is offered in the same box; picking it, or typing it exactly and
+// leaving the box, moves the blind to that company, and the price comes with it. Never when this company's own list knows what was typed.
+const B_TWIN = {SAN: 'EXP', EXP: 'SAN'};
+const bTwinOf = b => { const s = B_TWIN[b.sup], y = s && BL.state === 'ready' && b.fam ? Object.assign({}, b, {sup: s}) : null; return y && !bRomanRow(y) && !bDN(y) && bFamRows(y).length ? y : null; };
+const bTwinItems = b => { const y = bTwinOf(b); return y ? bFabItems(y).filter(x => !x.wood && !x.mv).map(x => Object.assign(x, {sup: y.sup})) : []; };
+function bToTwin(b, x){
+  const was = (b.adds || []).length;
+  b.adds = (b.adds || []).map(z => { const a = BL.addons.find(y => y.key === z.k), n = a && BL.addons.find(y => y.sup === x.sup && y.group === a.group && y.name === a.name); return n ? Object.assign({}, z, {k: n.key}) : null; }).filter(Boolean);
+  b.sup = x.sup; b.pid = ''; b.pidAuto = false; if (b.sys && !x.rows.some(r => r.sys === b.sys)) b.sys = '';
+  toast(`${x.shade} is a ${BSUPS[x.sup]} fabric. The company is changed to ${BSUPS[x.sup]}.${b.adds.length < was ? ' Pick the motor or extras again.' : ''}`);
+}
+function bTwinFix(b){   // typed exactly, not picked from the list
+  const v = String(b.shade || '').trim(), y = v.length >= 3 && !b.pid && bTwinOf(b); if (!y || shadeRows(b).length) return false;
+  const n = nrm(v), L = bTwinItems(b).filter(x => nrm(x.shade) === n); if (L.length !== 1) return false; bFabPick(b, L[0], true); return true;
+}
 function bFabSugg(input, b){
   if (!b || !b.fam) { closeSugg(); return; }
   const all = bFabItems(b), cur = b.shade || bDesignOf(b);
@@ -4615,24 +4631,27 @@ function bFabSugg(input, b){
   const txt = x => `${x.shade} ${x.design || ''} ${x.coll} ${x.sub || ''}`.toLowerCase(), nm = x => String(x.wood ? x.design : x.shade).toLowerCase();
   let L = toks.length ? all.filter(x => toks.every(t => txt(x).includes(t))) : all;
   if (toks.length) L = L.slice().sort((a, c) => !nm(a).startsWith(toks[0]) - !nm(c).startsWith(toks[0]));
+  const own = L.length, T = toks.length ? bTwinItems(b).filter(x => toks.every(t => txt(x).includes(t))).sort((a, c) => !nm(a).startsWith(toks[0]) - !nm(c).startsWith(toks[0])) : [];   // the other D'Decor list
+  L = L.slice(0, T.length ? 200 : 400).concat(T.slice(0, own ? 20 : 200));
   const multi = !b.sys && uniq(bFamRows(b).map(r => r.sys)).length > 1;
   const rate = x => { if (!x.rows) return null; const R = b.sys ? x.rows.filter(r => r.sys === b.sys) : x.rows; return R.length ? Math.min(...R.map(bRate)) : null; };
   suggFor = {input, row: b, restore: () => { input.value = cur; }, pick: x => bFabPick(b, x)};
   suggItems = L.slice(0, 400); suggOn = Math.max(0, suggItems.findIndex(x => x.coll === bCollOf(b) && (x.wood ? x.design === bDesignOf(b) : x.shade === b.shade)));
-  let last = null;
-  sugg.innerHTML = suggItems.length ? `<div class="msg" style="padding:6px 12px">${L.length.toLocaleString('en-IN')} ${esc(b.fam)} ${L.length === 1 ? 'choice' : 'choices'}${multi ? ' · “from” = the price depends on the model' : ''}</div>`
-    + suggItems.map((x, i) => { const g = !toks.length && x.coll !== last ? `<div class="grp">${esc(x.coll || '')}</div>` : ''; last = x.coll; const rt = rate(x);
+  let last = null; const twin = T.length ? BSUPS[T[0].sup] : '';
+  sugg.innerHTML = suggItems.length ? `<div class="msg" style="padding:6px 12px">${!own ? `Not in ${esc(BSUPS[b.sup])}, but it is in <b>${esc(twin)}</b>. Pick it and the company changes too.` : `${own.toLocaleString('en-IN')} ${esc(b.fam)} ${own === 1 ? 'choice' : 'choices'}`}${multi ? ' · “from” = the price depends on the model' : ''}</div>`
+    + suggItems.map((x, i) => { const g = x.sup && own && !(suggItems[i - 1] || {}).sup ? `<div class="grp">In ${esc(twin)}</div>` : !toks.length && x.coll !== last ? `<div class="grp">${esc(x.coll || '')}</div>` : ''; last = x.coll; const rt = rate(x);
       const sub = x.wood ? `${x.extra || ''} · then type the colour no.` : x.mv ? x.sub : toks.length ? x.coll : '';
       return g + `<div class="it${i === suggOn ? ' on' : ''}" data-i="${i}"><span><b>${esc(x.wood ? x.design : x.shade)}</b>${sub ? `<br><small>${esc(sub)}</small>` : ''}</span><span class="pr">${rt != null ? `${multi ? 'from ' : ''}₹${rt}<small>a sq ft</small>` : ''}</span></div>`; }).join('')
     : `<div class="msg">Nothing called “${esc(input.value.trim())}” in ${esc(BSUPS[b.sup])} ${esc(b.fam)}. It is kept as typed.</div>`;
   placeSugg(input); const on = sugg.querySelector('.it.on'); if (on) on.scrollIntoView({block: 'nearest'});
 }
-function bFabPick(b, x){
+function bFabPick(b, x, stay){   // stay = typed and left the box: the cursor stays where the person went
+  if (x.sup && x.sup !== b.sup) bToTwin(b, x);
   if (x.mv) { b.shade = x.shade; b.series = x.sub; b.design = ''; b.coll = ''; shadePick(b); b.coll = (BL.byId.get(b.pid) || {}).coll || x.coll; }
   else { const same = x.wood && bWoodPick(b) && bDesignOf(b) === x.design && b.pid; b.coll = x.coll; b.design = x.design; b.shade = x.wood ? (same ? b.shade : '') : x.shade;   // wood: the colour box starts empty (what was typed to find it is not a colour)
     if (!b.sys) { const s = uniq(x.rows.map(r => r.sys)); if (s.length === 1) b.sys = s[0]; }   // one model only: picked by itself; two: never guessed (Purvi, 13 Nov)
     bRepick(b); }
-  bRedraw(b);
+  bRedraw(b); if (stay) return;
   setTimeout(() => { const f = $('#btb').querySelector(`tr[data-id="${b.id}"] ${x.wood ? '[data-bwood]' : '[data-b=W]'}`); if (f && (x.wood || !b.W)) f.focus(); }, 0);
 }
 // typed, not picked: kept as typed; a shade that is in one collection only fills the collection
@@ -4928,6 +4947,12 @@ btb.addEventListener('input', e => {
   if (['sup', 'fam', 'sys'].includes(f)) { const i = state.blinds.indexOf(b); tr.outerHTML = bRowHTML(b, i); bMarkSel(); }
   bUpdateRow(b); bTotal(); if (b === state.blinds[state.bsel]) renderBSide(); if (!$('#b-orders').hidden) renderOrders(); save();
 });
+let bMouse = false; document.addEventListener('mousedown', () => { bMouse = true; }, true); document.addEventListener('click', () => { bMouse = false; }, true);
+btb.addEventListener('focusout', e => { const el = e.target; if (!el.dataset || !el.dataset.bfab || !el._typed) return; const b = bOf(el); let done = false;
+  const fix = () => { if (done) return; done = true; if (!b || !state.blinds.includes(b) || document.activeElement === el) return; const a = document.activeElement, tr = a && a.closest && a.closest('#btb tr[data-id]'), k = tr && +tr.dataset.id === b.id ? ['b', 'bw', 'bfix', 'ba', 'bfam'].find(k => a.dataset[k] != null) : '', v = k && a.dataset[k], n0 = k === 'b' ? a.selectionStart : null, all = n0 === 0 && a.selectionEnd === a.value.length;
+    if (bTwinFix(b) && k) { const f = $('#btb').querySelector(`tr[data-id="${b.id}"] [data-${k}="${v}"]`); if (f) { f.focus(); if (!all && n0 != null) try { f.setSelectionRange(f.value.length, f.value.length); } catch (_) {} } } };
+  // left by a tap on a button of the same row (Wall, L, Copy…): the row may only be drawn again after that tap has done its work
+  if (bMouse) { const go = () => setTimeout(fix, 0); document.addEventListener('click', go, {once: true}); setTimeout(go, 700); } else setTimeout(fix, 0); });
 btb.addEventListener('focusin', e => { const tr = e.target.closest('tr'); if (tr) bSelect(tr); if (e.target.classList && e.target.classList.contains('n')) selectOnFocus(e.target); });
 btb.addEventListener('mouseup', e => { const t = e.target; if (t._sel) { e.preventDefault(); t._sel = false; } });
 btb.addEventListener('click', e => {
@@ -13562,6 +13587,8 @@ const HI = {
 // a few lines with a number or a name inside
 const hiQty = q => q.replace(/\bpieces?\b/, 'पीस').replace(/\bpanels?\b/, 'पैनल').replace(/\brolls?\b/, 'रोल').replace(/\bsets?\b/, 'सेट').replace(/\bpairs?\b/, 'जोड़ी').replace(/\bbox(es)?\b/, 'बॉक्स');
 const HI_RE = [
+  [/^Not in (.+), but it is in$/, (m, a) => `${a} में नहीं है, पर यहाँ है:`], [/^\. Pick it and the company changes too\.$/, () => '। इसे चुनें, कंपनी भी बदल जाएगी।'], [/^In (D'Decor (?:Sansaar|Express))$/, (m, a) => `${a} में`],
+  [/^(.+) is a (D'Decor .+) fabric\. The company is changed to (D'Decor [^.]+)\.( Pick the motor or extras again\.)?$/, (m, f, c, d, x) => `${f} ${c} का कपड़ा है। कंपनी बदलकर ${d} कर दी है।${x ? ' मोटर या एक्स्ट्रा फिर से चुनें।' : ''}`],
   // 2 Jan 2027: two bills, serial numbers, and the bill against the quotation
   [/^(\d+) things are different$/, (m, n) => `${n} चीज़ें अलग हैं`], [/^(₹[\d,.]+) (less|more)$/, (m, a, w) => `${a} ${w === 'less' ? 'कम' : 'ज़्यादा'}`], [/^The bill has (.+) (less|more)\.$/, (m, q, w) => `बिल में ${hiQty(q)} ${w === 'less' ? 'कम' : 'ज़्यादा'} है।`], [/^The price is (₹[\d,.]+) (less|more) on the bill\.$/, (m, a, w) => `बिल पर रेट ${a} ${w === 'less' ? 'कम' : 'ज़्यादा'} है।`],
   [/^The bill takes (₹[\d,.]+) (less|more) for this\. The discount is different\.$/, (m, a, w) => `बिल में इसके ${a} ${w === 'less' ? 'कम' : 'ज़्यादा'} हैं। डिस्काउंट अलग है।`], [/^(₹[\d,.]+) for 1 (.+)$/, (m, a, u) => `${a}, 1 ${hiQty(u)} का`], [/^([\d,.]+ (?:pieces?|panels?|rolls?|sets?|pairs?|box|boxes))$/, (m, q) => hiQty(q)],
@@ -14332,4 +14359,4 @@ if (startQ) openQLink(startQ[0], startQ[1]);
 </body>
 </html>
 
-<!-- build 20270102-174340 -->
+<!-- build 20270102-183628 -->
