@@ -1297,6 +1297,7 @@ tr.dash-r:hover td{background:var(--sel)}
 .pu-lbl{display:flex;justify-content:space-between;width:208px;margin-left:-9px;font-size:10.5px;color:var(--faint);font-style:normal}.pu-lbl em{font-style:normal;width:50px;text-align:center;white-space:nowrap}.pu-lbl em:first-child{text-align:left;margin-left:9px;width:41px}.pu-lbl em:last-child{width:64px;text-align:right}.pu-lbl em.on{color:var(--ink)}
 .pu-when{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pu-row.received .pu-when{color:var(--good)}
 .pu-act{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.pu-sl{display:flex!important;flex-wrap:wrap;align-items:center;gap:4px 8px}.pu-sl span{overflow-wrap:anywhere;min-width:0}.pu-sne{border:0;border-radius:8px;background:var(--tape-soft);color:var(--ink);font:600 13px var(--body);padding:6px 12px;cursor:pointer}@media(pointer:coarse){.pu-sne{min-height:36px;padding:8px 16px}}
 .pu-mini{border:0;background:none;padding:0;font:500 12px var(--body);color:var(--muted);text-decoration:underline;cursor:pointer}
 /* 21 Dec: hand over + trail. The item name and the dots open the trail; the hand-over window lists past people to tap */
 .pu-tr{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer}.pu-tr:hover{text-decoration:underline;text-underline-offset:3px}.pu-trk[data-putr]{cursor:pointer}
@@ -11700,6 +11701,12 @@ function puSerMap(cid, n, S){
   for (const l of (S || {}).mattress || []) { const k = T.findIndex(it => it.product === t(l.product) && it.what === t(l.what) && it.area === t(l.area) && Math.abs((+it.qty || 0) - (+l.qty || 0)) < 0.011); if (k < 0) continue; const sn = puSers(T[k]); if (sn.length) M.set(l, sn); T.splice(k, 1); }
   return M;
 }
+// 2 Jan 2027 (Purvi: "need a way to edit serial numbers on purchase login"): the number stands in the mattress's row with Edit beside it, one line for
+// each delivery, also after it was handed over. Only the store sees Edit; everyone else reads the number.
+function puSerLines(it){
+  if (!puMat(it)) return ''; if (!puStore()) return puSers(it).length ? `<small class="pu-mm">${esc(puSerTxt(puSers(it)))}</small>` : '';
+  return it.rec.filter(x => x.noser || (x.ser || []).length).map(x => `<small class="pu-mm pu-sl"><span>${x.noser ? 'No serial number on it' : esc(puSerTxt(x.ser))}</span><button class="pu-sne" data-puser="${esc(it.did)}|${esc(it.key)}|${esc(x.sno)}" aria-label="Edit serial number">Edit</button></small>`).join('');
+}
 const puSerTxt = L => `Serial no. ${L.join(', ')}`;
 function puSerT(t, cid, n){   // the same quotation, only for showing: the serial number stands in the mattress's own line
   try { if (!cid || !n || !t || !((t.S || {}).mattress || []).length) return t; const M = puSerMap(cid, n, t.S); if (!M.size) return t;
@@ -12023,9 +12030,9 @@ function puGroups(shown, all){
       head = `<div><div class="pu-t">${esc(f.what || f.product)} <span class="pu-co">${esc(f.co)}</span></div><div class="pu-s">${esc(f.product)}${openQ ? ` · <b>${puQty(openQ, f.unit)} to order</b>` : ''} · ${nc} client${nc === 1 ? '' : 's'}</div></div>`; }
     const rows = L.map(it => {
       const st = puState(it), c1 = PU.view === 'client' ? esc(it.product) : PU.view === 'company' ? `${esc(it.product)}<small>${esc(it.name)}</small>` : esc(it.name);
-      const c2 = PU.view === 'product' ? `${esc(it.area || '—')}<small>v${it.v}${it.owner ? ' · ' + esc(it.owner) : ''}</small>` : `${esc(it.what || '—')}${it.area ? `<small>${esc(it.area)}</small>` : ''}`, mm = puMm(it) ? `<small class="pu-mm">${puMm(it)}</small>` : puSers(it).length ? `<small class="pu-mm">${esc(puSerTxt(puSers(it)))}</small>` : '';
+      const c2 = PU.view === 'product' ? `${esc(it.area || '—')}<small>v${it.v}${it.owner ? ' · ' + esc(it.owner) : ''}</small>` : `${esc(it.what || '—')}${it.area ? `<small>${esc(it.area)}</small>` : ''}`, mm = puMm(it) ? `<small class="pu-mm">${puMm(it)}</small>` : puSerLines(it);
       const id = `${esc(it.did)}|${esc(it.key)}`, stk = it.rec.length ? `<button class="pu-mini" data-pustk="${id}">${it.rec.length > 1 ? 'Stickers' : it.s ? 'Sticker again' : 'Get sticker'}</button>` : '';
-      const sb = puStore() && !it.h && puSerMiss(it).length ? `<button class="pu-mini" data-puser="${id}">Add serial no.</button>` : '', act = sb + (st === 'received' ? (it.h ? `<button class="pu-btn" data-pustk="${id}">${it.rec.length > 1 ? 'Stickers' : it.s ? 'Sticker again' : 'Get sticker'}</button>`
+      const sb = puStore() && puSerMiss(it).length ? `<button class="pu-mini" data-puser="${id}">Add serial no.</button>` : '', act = sb + (st === 'received' ? (it.h ? `<button class="pu-btn" data-pustk="${id}">${it.rec.length > 1 ? 'Stickers' : it.s ? 'Sticker again' : 'Get sticker'}</button>`
           : `<button class="pu-btn dk" data-puhand="${id}">Hand over</button>${stk}`)   // 21 Dec: in the store → the one next step is handing it over
         : st === 'ordered' ? `${puStore() ? `<button class="pu-btn dk" data-purc="${id}">${it.part ? 'Rest came' : 'Received'}</button>` : '<span class="pu-when">Store will receive</span>'}${stk}` : '');   // the circle first, then Received: one next step at a time
       return `<div class="pu-row ${st}"><button class="pu-tick" data-put="${esc(it.did)}|${esc(it.key)}" role="checkbox" aria-checked="${st !== 'open'}" aria-label="${st === 'open' ? 'Mark ordered' : st === 'ordered' ? 'Ordered. Tap to mark not ordered' : 'Received'}" title="${st === 'open' ? 'Mark ordered' : st === 'ordered' ? 'Tap to mark not ordered' : 'Received in the store'}"${st === 'received' ? ' disabled' : ''}>${st === 'open' ? '' : '✓'}</button>
@@ -12042,7 +12049,7 @@ document.addEventListener('click', e => {
   const one = a => { const b = e.target.closest(`[${a}]`); if (!b) return null; const [did, key] = b.getAttribute(a).split('|'); return puFind(did, key); };
   let it = one('data-put'); if (it) { if (!it.r) puMark(it, 'o', it.o ? null : puStamp()); return; }
   it = one('data-purc'); if (it) { puReceive(it); return; }
-  it = one('data-puser'); if (it) { puSerAsk(it); return; }
+  it = one('data-puser'); if (it) { puSerAsk(it, e.target.closest('[data-puser]').dataset.puser.split('|')[2]); return; }
   it = one('data-pustk'); if (it) { puStickers(it); return; }
   it = one('data-puhand'); if (it) { puHand(it); return; }
   it = one('data-putr'); if (it) { puTrail(it); return; }
@@ -14243,4 +14250,4 @@ if (startQ) openQLink(startQ[0], startQ[1]);
 </body>
 </html>
 
-<!-- build 20270102-154929 -->
+<!-- build 20270102-172306 -->
