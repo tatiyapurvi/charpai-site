@@ -1249,6 +1249,7 @@ tr.dash-r:hover td{background:var(--sel)}
 .dlg.wide:has(.bx-rev){width:min(1120px,calc(100vw - 32px))}.bx-rev{display:grid;grid-template-columns:minmax(0,1fr) 340px;height:min(88dvh,1000px)}
 .bx-paper{overflow:auto;background:color-mix(in srgb,var(--ink) 9%,transparent);padding:18px;display:grid;gap:14px;align-content:start;justify-items:center}.bx-paper canvas{width:100%;max-width:820px;height:auto;background:#fff;box-shadow:0 1px 8px rgba(0,0,0,.16)}
 .bx-side{padding:22px 20px 0;overflow:auto;display:flex;flex-direction:column}.bx-side .bx-two{grid-template-columns:1fr}.bx-side .bx-hsn label{flex-direction:column;align-items:stretch;gap:4px}.dlg .bx-side .bx-hsn label input{width:100%!important}
+.bx-sn{margin:12px 0;padding:10px 12px;border-radius:10px;background:var(--bg-2,rgba(127,127,127,.09))}.bx-sn small{display:block;color:var(--muted)}.bx-sn b{font-size:17px;overflow-wrap:anywhere}
 .bx-facts{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:15px}.bx-facts span{color:var(--muted)}.bx-facts b{text-align:right;font-weight:600;overflow-wrap:anywhere}
 .bx-go{display:grid;gap:8px;margin-top:auto;padding:14px 0 16px;position:sticky;bottom:0;background:var(--paper)}.bx-go .btn{display:flex;align-items:center;gap:8px;justify-content:center;width:100%;min-height:46px}.bx-go .quiet{border-color:transparent;background:none}.bx-go .btn[hidden]{display:none}#bx-made{align-self:flex-start}
 /* 29 Dec: the accounts board: same .kb / .kc as Clients */
@@ -7251,7 +7252,7 @@ async function downloadVersion(x, btn){
   try {
     await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
     await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js');
-    await saveFile(quoteFileName(x.n, x.snap.house, x.snap.q.no, new Date(x.at), x.snap.q.proj || ''), quotePDF(x.n, {q: x.snap.q, house: x.snap.house, t: puSerT(x.snap.t, x.cid, x.n)}));
+    await saveFile(quoteFileName(x.n, x.snap.house, x.snap.q.no, new Date(x.at), x.snap.q.proj || ''), quotePDF(x.n, {q: x.snap.q, house: x.snap.house, t: await puSerGet(x, x.cid)}));
   } catch (err) { toast('Could not make the PDF. Check the internet.'); }
   if (btn) { btn.disabled = false; btn.textContent = btn.dataset.label || 'PDF'; }
 }
@@ -7413,11 +7414,14 @@ function askLost(c){
 function confirmDlg(title, text, okLabel, onOk){
   openDlg(`<div class="dlg-in"><h2 id="dlg-title">${title}</h2><p class="sub">${text}</p><div class="dlg-acts"><button class="btn" data-dlg="close">Cancel</button><button class="btn solid" data-dlg="ok">${okLabel}</button></div></div>`, false, async () => { await onOk(); });
 }
+function serLate(c, x, sel){   // opened before the store's list was here: the serial number comes in by itself
+  if (PU.docs) return; const box = dlg.querySelector(sel); puSerGet(x, c.id).then(t => { if (t !== x.snap.t && box.isConnected) box.innerHTML = paperHTML(x.snap.q, x.snap.house, t, false, true); });
+}
 function showVersion(c, x){
   openDlg(`<div class="dlg-top"><div><h2 id="dlg-title" style="margin:0">${esc(c.name)} · v${x.n}</h2><span class="hint">${esc(whenTxt(x.at))} · ${rs(x.total)}</span>${x.hid ? `<p class="qe-ban" style="margin:8px 0 0"><b>Part quotation.</b> ${esc(x.hid)}</p>` : ''}</div>
     <div class="cp-acts"><button class="btn solid" data-dlg="pdf" data-label="Download PDF">Download PDF</button><button class="btn" data-dlg="close">Close</button></div></div>
     <div class="dlg-body"><div class="paper-wrap" style="border:0">${paperHTML(x.snap.q, x.snap.house, puSerT(x.snap.t, c.id, x.n), false, true)}</div></div>`, true);
-  dlg._x = x;
+  dlg._x = x; serLate(c, x, '.paper-wrap');
 }
 // 10 Dec (Purvi): the daily WhatsApp report to her father links each quotation as #q/<client>/<version>, so one tap shows that exact
 // sent PDF full screen (no client page, no buttons to find). Same full-screen look as View PDF on phones; tap the page to zoom.
@@ -7425,7 +7429,7 @@ function showVersionFull(c, x){
   openDlg(`<div class="qv-top"><button class="qv-x" data-dlg="close" aria-label="Close">✕</button><span id="dlg-title">${esc(c.name)} · v${x.n} · ${rs(x.total)}</span><span style="width:36px"></span></div>
     <div class="qv-body"><div class="qv-fit" style="margin:0 auto">${paperHTML(x.snap.q, x.snap.house, puSerT(x.snap.t, c.id, x.n), false, true)}</div></div>
     <div class="qv-dock" style="grid-template-columns:1fr"><button data-dlg="pdf" data-label="Download PDF">${DL_ICON}Download PDF</button></div>`);
-  dlg.classList.add('qv'); dlg._x = x;
+  dlg.classList.add('qv'); dlg._x = x; serLate(c, x, '.qv-fit');
   const f = dlg.querySelector('.qv-fit'), w = f.offsetWidth, room = dlg.querySelector('.qv-body').clientWidth - 24;
   if (w > room) { const fit = room / w; f.style.zoom = fit; f.title = 'Tap to zoom';
     dlg.querySelector('.qv-top span[id]').insertAdjacentHTML('beforeend', '<small class="qv-hint">Tap the page to zoom</small>');
@@ -11486,7 +11490,7 @@ const puAdmin = () => !!PF && IS_ADMIN && !meTrial();
 function puWatch(){
   if (PU.unsub || !Store.watchPurchase) return;
   PU.unsub = true;   // set first: the first copy can arrive before watchPurchase returns
-  const u = Store.watchPurchase(docs => { PU.docs = docs; PU.err = ''; puSync(); if (current === 'purchase' && !(document.activeElement && document.activeElement.id === 'pu-q')) renderPurchase(); if (current === 'accounts' && typeof bxDraw === 'function') bxDraw(); },
+  const u = Store.watchPurchase(docs => { PU.docs = docs; PU.err = ''; puSync(); if (current === 'purchase' && !(document.activeElement && document.activeElement.id === 'pu-q')) renderPurchase(); if (/^(accounts|client)$/.test(current) && typeof bxDraw === 'function') bxDraw(); puSerShow(); },
     e => { PU.err = e && /permission/i.test(String(e.code || e.message)) ? 'perm' : 'net'; PU.unsub = null; if (current === 'purchase') renderPurchase(); });
   if (PU.unsub === true) PU.unsub = u;
 }
@@ -11700,6 +11704,18 @@ const puSerTxt = L => `Serial no. ${L.join(', ')}`;
 function puSerT(t, cid, n){   // the same quotation, only for showing: the serial number stands in the mattress's own line
   try { if (!cid || !n || !t || !((t.S || {}).mattress || []).length) return t; const M = puSerMap(cid, n, t.S); if (!M.size) return t;
     return Object.assign({}, t, {S: Object.assign({}, t.S, {mattress: t.S.mattress.map(l => M.has(l) ? Object.assign({}, l, {what: `${l.what} · ${puSerTxt(M.get(l))}`}, l.okey ? {} : {okey: lineKey('mattress', l)}) : l)})}); } catch (e) { console.warn('serial numbers', e); return t; }
+}
+// 2 Jan 2027 (Purvi: "all view qtns/view bills/etc should always be linked"): EVERY place that shows or prints a saved quotation takes its lines
+// from puSerGet (or puSerT when it can't wait), never from snap.t itself. A page just opened does not have the store's list yet: wait for it.
+async function puSerLoad(){ if (PU.docs) return true; puWatch(); for (let i = 0; i < 40 && !PU.docs && PU.err !== 'perm'; i++) await new Promise(r => setTimeout(r, 200)); return !!PU.docs; }
+async function puSerGet(x, cid){
+  const t = x.snap.t, o = (CL.byId.get(cid) || {}).outcome || {}; if (!((t.S || {}).mattress || []).some(l => /^mattress$/i.test(String(l.product || '').trim()))) return t;
+  if (o.s === 'won' && o.n === x.n && !await puSerLoad()) toast('The mattress serial number could not be loaded. Check the internet.'); return puSerT(t, cid, x.n);
+}
+function puSerShow(){   // the quotation page that is open follows what the store types
+  const a = document.activeElement; if (current !== 'quote' || qEdit || !state.clientId || (a && a.closest && a.closest('#q-sum, #q-paper') && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return;
+  const o = (CL.byId.get(state.clientId) || {}).outcome || {}, d = o.s === 'won' && (PU.docs || []).find(x => x.id === `${state.clientId}_v${o.n}`), k = d ? (d.items || []).filter(it => it.sec === 'mattress').map(it => puSers(puItem(d, it)).join()).join('|') : '';
+  if (k !== (PU.serSig || '')) { PU.serSig = k; renderPaper(); }
 }
 // ---- receiving: one delivery at a time (a parcel rarely brings all of an order), qty counted first (the ₹35,000 roll nobody counted)
 function puReceive(it){
@@ -12359,7 +12375,7 @@ function bxPanel(c){
   return `<h2 class="n-h2">Bill and payment</h2>
     ${acc || s.pays.length ? `<div class="bx-nums"><div><small>${b || (o && !(oldTot(o) != null && Math.abs(oldTot(o) - s.total) >= 1.01)) ? 'Bill' : 'Order'}</small><b>${rs(s.total)}</b></div><div><small>Received</small><b>${rs(s.got)}</b></div><div class="${full ? 'ok' : 'due'}"><small>${s.left < -0.5 ? 'Extra received' : 'Balance'}</small><b>${full && s.left >= -0.5 ? 'Paid ✓' : rs(Math.abs(s.left))}</b></div></div>` : ''}
     ${s.stage === 'back' && !isAccounts() ? `<div class="bx-back"><b>${a.cancelled ? 'The bill was cancelled' : 'Accounts sent it back'}</b><p>${esc(a.why || '')}</p><small>${esc(a.backWho || '')}, ${esc(agoTxt(a.backAt))}</small></div>` : ''}
-    <div class="bx-bill">${bill}</div>${o ? oldFacts(o, 3) : ''}
+    <div class="bx-bill">${bill}</div>${o ? oldFacts(oldLive(c, o), 3) : ''}
     ${b && (acc || b.eway) ? `<div class="bx-way">${acc && ewayDue(b) ? `<span class="warn">May need an e-way bill before the goods leave (goods over ${rs(ewayLimit(b))}).</span>` : b.eway ? `<span>E-way bill ${esc(b.eway)}${b.vehicle ? ' · ' + esc(b.vehicle) : ''}</span>` : ''}${acc ? bxBtn('way', c, b.eway || b.vehicle || b.transport ? 'Change transport / e-way' : '+ Transport / e-way bill', 'sm') : ''}</div>` : ''}
     ${s.pays.length || acc ? `<div class="bx-pays">${s.pays.map(p => `<div class="bx-pay${p.status === 'ok' ? '' : ' off'}"><span><b>${rs(p.amount)}</b> ${esc(p.kind)}</span><small>${esc(dmyy(p.date))} · ${esc(p.mode)}${p.ref ? ' · ' + esc(p.ref) : ''} · ${p.status === 'ok' ? 'by ' + esc(p.who || '') : 'Cancelled: ' + esc((p.cancel || {}).why || '')}</small>${p.status === 'ok' && acc ? bxBtn('unpay', c, 'Cancel', 'sm', p.id) : ''}</div>`).join('')}
       ${acc ? bxBtn('pay', c, '+ Money received', full ? '' : 'good') : ''}</div>` : ''}
@@ -12441,6 +12457,7 @@ async function askTake(c){ const a = c.billAsk || {}; try { await askTx(c, now =
 async function askReview(c){
   if (!canMoney()) return; const a = c.billAsk || {}, s = bxSum(c, bxOf(c.id)); if (s.stage !== 'asked') return;
   const x = await bxVersion(c); if (!x) return; const D = billLines(x.snap.t); if (D.missing.length || !D.lines.length) return bxNope('This quotation has no price on some lines', esc(D.missing.join('; ')));
+  const SN = billLines(await puSerGet(x, c.id)).lines;   // the same lines, with the mattress serial number in the name
   const typed = bxTyped(), need = new Map(), old = inOld(c); D.lines.forEach(l => { if (!hsnOk(l.hsn)) { l.hsn = ''; if (!old) need.set(bxKey(l), l.name); } });   // no price list has these: asked line by line
   const inter = a.buyer.st !== HOME_STATE, oldOne = ymd(new Date(s.won || 0)) < BILL_FROM;
   openDlg(`<div class="bx-rev" data-wait="${esc(c.id)}"><div class="bx-paper" id="bx-paper"></div><div class="bx-side"><h2 id="dlg-title">Check this bill</h2>
@@ -12461,7 +12478,7 @@ async function askReview(c){
       bxLog(c, `Bill ${made.no || '(practice)'} released`); closeDlg(); bxDraw(); setTimeout(() => bxDone(c, made), 60); } catch (e) { return bxFail(e); }
   });
   const box = dlg.querySelector('.bx-rev'), v = k => (box.querySelector('#bx-' + k) || {value: ''}).value.trim();
-  const form = () => { const H = {}; box.querySelectorAll('[data-hsn]').forEach(i => { H[i.dataset.hsn] = i.value.trim(); }); const lines = D.lines.map(l => { const y = Object.assign({}, l, {hsn: l.hsn || (hsnOk(H[bxKey(l)]) ? H[bxKey(l)] : '')}); delete y.k; return y; });
+  const form = () => { const H = {}; box.querySelectorAll('[data-hsn]').forEach(i => { H[i.dataset.hsn] = i.value.trim(); }); const lines = D.lines.map((l, i) => { const y = Object.assign({}, l, {name: SN[i].name, hsn: l.hsn || (hsnOk(H[bxKey(l)]) ? H[bxKey(l)] : '')}); delete y.k; return y; });
     return {v: x.n, qno: (x.snap.q || {}).no || '', date: ymd(new Date()), buyer: a.buyer, inter, transport: v('tr'), vehicle: v('ve').toUpperCase(), eway: '', gr: v('gr'), lines, tax: billTax(lines, inter), total: D.total, ask: {at: a.at, by: a.by, who: a.who}}; };
   const paper = () => bxPaper(box.querySelector('#bx-paper'), Object.assign(form(), {preview: true, draft: old, no: old ? 'NOT MADE YET' : 'ON RELEASE'}));
   const fl = box.querySelector('#bx-fill'); if (fl) {   // one step at a time (Purvi, 28 Dec: "why do they have to make a bill there first???"): the number box only comes after Fill, or on request
@@ -12690,7 +12707,7 @@ function oldSaid(c, o = oldBill(c)){
 function oldDoc(c, p = oldParts(oldBill(c))[0]){
   const o = Object.assign({}, oldBill(c), {no: p.no}), g = p.got, B = (o.ask || {}).buyer || {};
   return {copy: true, no: o.no, date: g.d, total: g.t, inter: false, tax: {rows: [], basic: 0, cgst: 0, sgst: 0, igst: 0}, buyer: Object.assign({}, B, {name: g.p || B.name, phone: g.m || B.phone}),
-    lines: g.L.map(l => ({name: l.n, area: '', hsn: l.h, qty: l.q, unit: '', mrp: l.r, dis: l.x, rate: l.q ? p2(l.a / l.q) : 0, gst: 0, amt: l.a}))};
+    lines: g.L.map(l => ({name: l.n + (l.s && !puSn(l.n).includes(puSn(l.s)) ? ` · ${puSerTxt([l.s])}` : ''), area: '', hsn: l.h, qty: l.q, unit: '', mrp: l.r, dis: l.x, rate: l.q ? p2(l.a / l.q) : 0, gst: 0, amt: l.a}))};
 }
 const OLD_COPY = 'This is a copy for the office, without the GST split. Add the PDF of the old software to see the real bill.';
 const oldPdfOf = async (c, p) => { const got = opGet(c.id, p.no); return !p.pdf || (got && got.ok) ? got && got.ok ? got.blob : null : fetch((await docFull(c.id, {id: p.pdf.id, mime: 'application/pdf'})).url).then(r => r.blob()); };
@@ -12700,15 +12717,30 @@ async function cmpNow(c, o, first){
   if (!await serWait(F)) return null;
   for (const p of P) if (!p.got) { const f = first && first.no === p.no ? first.blob : await oldPdfOf(c, p); const r = f && await pdfBill(f); if (!r || !r.got) return null; p.got = r.got; p.fresh = true; } const N = P.filter(p => p.fresh); if (N.length && N.length < P.length) return null; if (N.length) billMatch(c, x, o.ask, N.map(p => p.got)); return billCmp(c, x, o.ask, P).cmp;
 }
+// the comparison follows the store: a serial number typed or corrected after the bill was made counts too. Only for orders that have one;
+// every other bill keeps what was saved with it
+const serDoc = (c, v) => { const d = (PU.docs || []).find(x => x.id === `${c.id}_v${v}`); return d && (d.items || []).some(it => it.sec === 'mattress' && puSers(puItem(d, it)).length) ? d : null; };
+function oldLive(c, o){
+  try { const P = oldParts(o); if (!o.cmp || !(o.ask || {}).buyer || !P.every(p => p.got) || !serDoc(c, o.v)) return o; const V = CL.vers[c.id];
+    if (V === undefined) { versionsOf(c.id).then(() => { if (CL.vers[c.id] !== undefined) bxDraw(); }); return o; } const x = Array.isArray(V) && V.find(v => v.n === o.v); if (!x || !x.snap || !x.snap.t) return o;
+    const m = billCmp(c, x, o.ask, P).cmp; return Object.assign({}, o, {cmp: m, diff: cmpWords(m)}); } catch (e) { console.warn('bill compare', e); return o; }
+}
+async function serOn(c, o, p){   // the store's serial numbers of the mattresses on this bill
+  const V = await versionsOf(c.id), x = Array.isArray(V) && V.find(v => v.n === o.v); if (!x || !x.snap || !x.snap.t) return []; const F = fillItems(c, x); if (!await serWait(F)) return [];
+  const tis = p.s && splitOf(o.ask || {}); return fillItems(c, x).L.filter(z => z.sn.length && (!tis || tis.has(z.key) === (p.s === 'TIS'))).flatMap(z => z.sn);
+}
 async function oldSee(c, no = ''){
   const o = oldBill(c), P = oldParts(o), p = P.find(p => p.no === no) || P[0]; if (!o || !P.some(p => p.got || p.pdf)) return; const g = p.got || {}, got = opGet(c.id, p.no), own = !!(p.pdf || (got && got.ok)), q = {no: p.no, got: p.got, ask: o.ask};
   openDlg(`<div class="bx-rev bx-see"><div class="bx-paper" id="bx-paper"></div><div class="bx-side"><h2 id="dlg-title">Bill ${esc(p.no)}</h2><p class="sub">${esc(g.p || nameWithProj(c))}${g.t ? ` · ${rs(g.t)}` : ''}</p>
     ${P.length > 1 ? `<div class="pu-seg bx-tabs" role="group" aria-label="Which bill">${P.map(z => `<button data-bx="oldsee" data-cid="${esc(c.id)}" data-id="${esc(z.no)}" class="${z === p ? 'on' : ''}" aria-pressed="${z === p}">${esc(z.no)}</button>`).join('')}</div>` : ''}
-    <div id="bx-cmpbox">${oldFacts(o)}</div>
+    <div id="bx-cmpbox">${oldFacts(oldLive(c, o))}</div>
     <div class="bx-facts">${g.d ? `<span>Bill date</span><b>${esc(dmyy(g.d))}</b>` : ''}<span>Quotation</span><b>v${o.v}</b><span>Made by</span><b>${esc(o.who || '')}</b></div>
-    <p class="hint" id="bx-oldhint">${own ? '' : p.got ? OLD_COPY : 'This bill has no PDF yet.'}</p>
+    <p class="bx-sn" id="bx-sn" hidden></p><p class="hint" id="bx-oldhint">${own ? '' : p.got ? OLD_COPY : 'This bill has no PDF yet.'}</p>
     <div class="bx-go"><button class="btn solid" id="bx-oldwa" disabled>${WA_ICON} Send on WhatsApp</button>${bxPrintBtn(true)}<button class="btn" id="bx-oldpdf" disabled>↓ PDF</button>${canMoney() && canDocs() ? `<button class="btn" data-bx="oldadd" data-cid="${esc(c.id)}" data-id="${esc(p.no)}">${own ? 'Take the PDF again' : 'Add PDF'}</button>` : ''}<button class="btn quiet" data-dlg="close">Close</button></div></div></div>`, true);
-  const box = dlg.querySelector('#bx-paper'), btn = dlg.querySelector('#bx-oldpdf'), hint = dlg.querySelector('#bx-oldhint'); box.innerHTML = '<p class="hint">Opening the bill…</p>'; let blob = null, name = `Bill ${p.no.replace(/\//g, '-')}.pdf`; if (!own && !p.got) { box.innerHTML = ''; return; }
+  const box = dlg.querySelector('#bx-paper'), btn = dlg.querySelector('#bx-oldpdf'), hint = dlg.querySelector('#bx-oldhint'); box.innerHTML = '<p class="hint">Opening the bill…</p>'; let blob = null, name = `Bill ${p.no.replace(/\//g, '-')}.pdf`; 
+  serOn(c, o, p).then(S => { const n = dlg.querySelector('#bx-sn'); if (!n || !box.isConnected) return; if (S.length) { n.hidden = false; n.innerHTML = `<small>${S.length === 1 ? 'Mattress serial number' : 'Mattress serial numbers'} (from the store)</small><b>${S.map(esc).join(', ')}</b>`; }
+    const l = oldLive(c, o); if (l !== o) dlg.querySelector('#bx-cmpbox').innerHTML = oldFacts(l); }).catch(e => console.warn('serial numbers', e));
+  if (!own && !p.got) { box.innerHTML = ''; return; }
   btn.onclick = async () => { btn.disabled = true; try { await saveFile(name, blob); } catch (_) { toast('Could not save the PDF.'); } btn.disabled = false; };
   const pr = dlg.querySelector('#bx-print'), wa = dlg.querySelector('#bx-oldwa'); let real = false; pr.onclick = () => bxPrint(blob, pr);
   wa.onclick = () => { if (real) return oldSend(c, q, blob, name, wa);   // the office copy has no GST split: it never goes to a client
@@ -12922,7 +12954,7 @@ function bxRows(){
   const ST = {none: 'Not sent to accounts', asked: 'Bill to make', back: 'Sent back', stale: 'Sent back'};
   if (BX.f === 'todo' && !q) R.sort((a, b) => String(a.s.ask.at).localeCompare(String(b.s.ask.at)));   // the one waiting longest comes first
   if (BX.f === 'due' && !q) R.sort((a, b) => b.s.left - a.s.left);   // the biggest balance first
-  box.className = 'pu-grp'; box.innerHTML = R.length ? `<div class="bx-row bx-hd"><span>Client</span><span class="r">Order</span><span class="r">Received</span><span class="r">Balance</span><span>Bill</span></div>` + R.map(({c, s}) => `<button class="bx-row" data-bx="open" data-cid="${esc(c.id)}"><span class="bx-n"><b>${esc(nameWithProj(c))}</b><small>${esc(ownerName(c) || '')} · won ${esc(agoTxt(c.outcome.at))}</small></span><span class="r">${s.hand ? '—' : rs(s.total)}</span><span class="r">${s.got ? rs(s.got) : '—'}</span><span class="r ${s.left > 0.5 ? 'due' : 'ok'}">${s.hand && !s.paid ? '—' : s.left > 0.5 ? rs(s.left) : 'Paid ✓'}</span><span>${s.hand && s.stage === 'billed' ? 'Bill made' : oldBill(c) ? esc(oldBill(c).no) + ((oldBill(c).diff || []).length ? '<small class="bx-off">Different</small>' : '') : s.bill ? `${esc(s.bill.no || 'Practice')}<small>${needsEinv(s.bill) ? 'E-invoice needed' : s.sends.length ? 'Sent' : 'Not sent'}</small>` : `<em>${ST[s.stage] || 'Not billed'}</em>`}</span></button>`).join('') : `<div class="pu-none"><b>${q ? 'Nothing matches' : 'Nothing here'}</b>${q ? 'Try another word.' : 'Confirmed orders show here by themselves.'}</div>`;
+  box.className = 'pu-grp'; box.innerHTML = R.length ? `<div class="bx-row bx-hd"><span>Client</span><span class="r">Order</span><span class="r">Received</span><span class="r">Balance</span><span>Bill</span></div>` + R.map(({c, s}) => `<button class="bx-row" data-bx="open" data-cid="${esc(c.id)}"><span class="bx-n"><b>${esc(nameWithProj(c))}</b><small>${esc(ownerName(c) || '')} · won ${esc(agoTxt(c.outcome.at))}</small></span><span class="r">${s.hand ? '—' : rs(s.total)}</span><span class="r">${s.got ? rs(s.got) : '—'}</span><span class="r ${s.left > 0.5 ? 'due' : 'ok'}">${s.hand && !s.paid ? '—' : s.left > 0.5 ? rs(s.left) : 'Paid ✓'}</span><span>${s.hand && s.stage === 'billed' ? 'Bill made' : oldBill(c) ? esc(oldBill(c).no) + ((oldLive(c, oldBill(c)).diff || []).length ? '<small class="bx-off">Different</small>' : '') : s.bill ? `${esc(s.bill.no || 'Practice')}<small>${needsEinv(s.bill) ? 'E-invoice needed' : s.sends.length ? 'Sent' : 'Not sent'}</small>` : `<em>${ST[s.stage] || 'Not billed'}</em>`}</span></button>`).join('') : `<div class="pu-none"><b>${q ? 'Nothing matches' : 'Nothing here'}</b>${q ? 'Try another word.' : 'Confirmed orders show here by themselves.'}</div>`;
 }
 
 // ---- 29 Dec (Purvi: "show them clients cards in the kanban board style just like the rest of our software … 10/12 items received in store,
@@ -12940,7 +12972,7 @@ function bxGoodsBtn(c){
 }
 function bxKc(c, s){
   if (s.hand) return handKc(c);
-  const o = oldBill(c), b = o || s.bill, k = bxCol(s), a = s.ask || {}, who = ownerName(c), first = (who || 'the salesperson').split(' ')[0];
+  const o = oldBill(c) && oldLive(c, oldBill(c)), b = o || s.bill, k = bxCol(s), a = s.ask || {}, who = ownerName(c), first = (who || 'the salesperson').split(' ')[0];
   const when = k === 'todo' ? `Sent by ${esc((a.who || '').split(' ')[0] || first)} ${esc(cardDay(a.at))}` : `${esc(b ? b.no || 'Practice bill' : '')} · ${esc(cardDay(b && b.at))}`;
   const act = k !== 'todo' ? (o ? (oldParts(o).some(p => p.got || p.pdf) ? bxBtn('oldsee', c, 'View bill') : canDocs() ? bxBtn('oldadd', c, 'Add PDF') : '') : bxBtn('see', c, 'View bill')) + (k === 'done' ? bxBtn('pay', c, '+ Money received', 'good') : '') : bxBtn('make', c, madeParts(c).length ? 'Make next bill' : 'Make bill', 'dark');
   return `<div class="kc bx-kc" data-bx="open" data-cid="${esc(c.id)}" role="button" tabindex="0">
@@ -12966,7 +12998,7 @@ function bxBoard(box, w, q){
 }
 function askGoods(c){   // which items came, which did not
   const g = bxGoods(c); if (!g) return; const st = it => it.r ? '<b class="ok">In store ✓</b>' : it.part ? `<b>${puQty(it.got, it.unit).replace(/ .*/, '')} of ${puQty(it.qty, it.unit)} came</b>` : it.o ? '<b>On the way</b>' : '<b class="no">Not ordered yet</b>';
-  openDlg(`<div class="dlg-in"><h2 id="dlg-title">${g.got}/${g.n} items received in store</h2><p class="sub">${esc(nameWithProj(c))}</p><div class="bx-items">${g.L.slice().sort((a, b) => !!a.r - !!b.r).map(it => `<div><span>${esc(it.product || it.what)}<small>${esc([it.product ? it.what : '', it.area, puQty(it.qty, it.unit)].filter(Boolean).join(' · '))}</small></span>${st(it)}</div>`).join('')}</div><div class="dlg-acts"><button class="btn solid" data-dlg="close">Close</button></div></div>`);
+  openDlg(`<div class="dlg-in"><h2 id="dlg-title">${g.got}/${g.n} items received in store</h2><p class="sub">${esc(nameWithProj(c))}</p><div class="bx-items">${g.L.slice().sort((a, b) => !!a.r - !!b.r).map(it => `<div><span>${esc(it.product || it.what)}<small>${esc([it.product ? it.what : '', it.area, puQty(it.qty, it.unit), puSers(it).length ? puSerTxt(puSers(it)) : ''].filter(Boolean).join(' · '))}</small></span>${st(it)}</div>`).join('')}</div><div class="dlg-acts"><button class="btn solid" data-dlg="close">Close</button></div></div>`);
 }
 async function askQtn(c){   // the quotation that was confirmed, as the client got it
   const x = await bxVersion(c); if (!x) return; const make = bxStage(c) === 'asked' && canMoney();
@@ -12974,7 +13006,7 @@ async function askQtn(c){   // the quotation that was confirmed, as the client g
     <div class="bx-facts"><span>Salesperson</span><b>${esc(ownerName(c) || '')}</b><span>Confirmed</span><b>${esc(cardDay(c.outcome.at))}</b></div>
     <div class="bx-go">${make ? `<button class="btn solid" data-bx="make" data-cid="${esc(c.id)}">Make bill</button>` : ''}<button class="btn" id="bx-qpdf">↓ PDF</button><button class="btn quiet" data-dlg="close">Close</button></div></div></div>`, true);
   const box = dlg.querySelector('#bx-paper'), b = dlg.querySelector('#bx-qpdf'); b.dataset.label = '↓ PDF'; b.onclick = () => downloadVersion(x, b);
-  try { await msLibs(); const blob = quotePDF(x.n, {q: x.snap.q, house: x.snap.house, t: x.snap.t}); if (box.isConnected) await bxPaper(box, blob); }
+  try { await msLibs(); const blob = quotePDF(x.n, {q: x.snap.q, house: x.snap.house, t: await puSerGet(x, c.id)}); if (box.isConnected) await bxPaper(box, blob); }
   catch (e) { console.warn('quotation view', e); box.innerHTML = '<p class="hint">Could not show the quotation. Check the internet and open it again.</p>'; }
 }
 // ---- Make bill: two ways, nothing else to decide
@@ -12997,7 +13029,7 @@ async function askMake(c){
 }
 const serSay = (c, x) => { const L = PU.docs ? serMiss(fillItems(c, x)) : []; return L.length ? `<p class="hint">The store has not typed the serial number of ${L.length === 1 ? 'this mattress' : 'these mattresses'}: <b>${L.map(z => esc(String(z.w).split(' · ').slice(0, 2).join(', '))).join('; ')}</b>. The helper will ask you which one it is.</p>` : ''; };
 // the store's serial numbers, read before a mattress is filled or compared. A page just opened by the helper does not have them yet
-async function serWait(F){ if (PU.docs || !F.L.some(z => z.mat)) return true; puWatch(); for (let i = 0; i < 40 && !PU.docs; i++) await new Promise(r => setTimeout(r, 200)); return !!PU.docs; }
+const serWait = async F => !F.L.some(z => z.mat) || puSerLoad();
 // ---- Fill: one bill, or two when Sleepwell goods and other goods are in one order
 async function fillGo(c, x, a){
   const F = fillItems(c, x); if (!PU.docs && F.L.some(z => z.mat)) { if (!await serWait(F)) return toast('The serial numbers from the store could not be read. Check the internet and try again.'); return fillGo(c, x, a); }
@@ -13318,6 +13350,7 @@ const HI = {
   'Is there a second bill? Add it': 'दूसरा बिल भी है? उसे जोड़ें', 'Only if this order has more than one bill': 'सिर्फ़ तब, जब इस ऑर्डर के एक से ज़्यादा बिल हों', 'Compare this bill yourself': 'यह बिल ख़ुद मिला लें', 'Choose the bill PDF first.': 'पहले बिल की PDF चुनें।', 'The PDF is still being read. Wait a moment.': 'PDF अभी पढ़ी जा रही है। थोड़ा रुकें।',
   'Type the bill number exactly as it is on the bill.': 'बिल नंबर वैसा ही लिखें जैसा बिल पर है।', 'Serial number': 'सीरियल नंबर', 'It is printed on the mattress label. Type it exactly.': 'यह गद्दे के लेबल पर छपा है। वैसा ही लिखें।', 'There is no serial number on it': 'इस पर सीरियल नंबर नहीं है',
   'Serial number of the mattress': 'गद्दे का सीरियल नंबर', 'Type the serial number, or tick the box below it.': 'सीरियल नंबर लिखें, या नीचे वाला बॉक्स टिक करें।', 'This does not look like a serial number. Check it on the label.': 'यह सीरियल नंबर जैसा नहीं लगता। लेबल पर देखें।', 'Only the store can type the serial number.': 'सीरियल नंबर सिर्फ़ स्टोर लिख सकता है।', 'Saved: no serial number on it': 'सेव हुआ: सीरियल नंबर नहीं है',
+  'Mattress serial number (from the store)': 'गद्दे का सीरियल नंबर (स्टोर से)', 'Mattress serial numbers (from the store)': 'गद्दों के सीरियल नंबर (स्टोर से)', 'The mattress serial number could not be loaded. Check the internet.': 'गद्दे का सीरियल नंबर नहीं खुल पाया। इंटरनेट देखें।',
   'Serial number saved': 'सीरियल नंबर सेव हुआ', 'No serial number on it': 'सीरियल नंबर नहीं है', 'Serial number not typed yet': 'सीरियल नंबर अभी नहीं लिखा', 'Change serial no.': 'सीरियल नंबर बदलें', 'Add serial no.': 'सीरियल नंबर जोड़ें',
   'The serial numbers from the store could not be read. Check the internet and try again.': 'स्टोर के सीरियल नंबर नहीं पढ़ पाए। इंटरनेट देखें और फिर कोशिश करें।', 'Search client, fabric, company, CP no., serial no., person…': 'क्लाइंट, कपड़ा, कंपनी, CP नंबर, सीरियल नंबर, नाम खोजें…',
   // 27 Dec: bills and payments (bills.js)
@@ -14210,4 +14243,4 @@ if (startQ) openQLink(startQ[0], startQ[1]);
 </body>
 </html>
 
-<!-- build 20270102-150237 -->
+<!-- build 20270102-154929 -->
