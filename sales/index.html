@@ -1023,6 +1023,7 @@ textarea.copyfall{width:100%;height:180px;margin:8px 0}
 .bform .fld.todo select,.bform .fld.todo input{border:2px dashed var(--warn)}
 .miss.ok{color:var(--good);background:var(--good-soft)}
 .ord-h{margin:14px 0 6px;font:700 17px var(--num)}
+.fc-ask{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:14px 0 4px}.fc-ask label span{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px}.fc-ask input{width:100%;height:40px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--field)}
 table.ord td{white-space:nowrap}
 table.ord td.gap{color:var(--warn);background:var(--warn-soft);font-size:12px}
 .gstwrap{flex-basis:100%;margin-top:4px}
@@ -3039,7 +3040,10 @@ const DD_FORMS = {
 const FC_BASE = [DD_OP, DD_CONTROL, DD_BRACKET], FC_COLS = DD_COLS.filter(c => c !== 'system');
 const DD_OWN = {FC: {
   duplex: {fields: FC_BASE, cols: FC_COLS}, sheer: {fields: FC_BASE, cols: FC_COLS},
-  roman: {fields: [...FC_BASE, {k: 'lining', label: 'Lining', opts: ['With Lining', 'No Lining'], auto: true}], cols: FC_COLS},
+  // 2 Jan 2027 (Purvi, FabriCare's own Roman order form, "need this setup in blinds as it is"): on a Roman FabriCare does ask Classic / Evo, and
+  // the lining is a fabric of its own ("BLACKOUT CURTAIN VOLUME - I SR. NO. 1") in its own column, not words after the shade.
+  roman: {fields: [DD_OP, {k: 'system', label: 'Classic / Evo system', opts: ['Classic System', 'Evo System']}, DD_CONTROL, DD_BRACKET, {k: 'liningFab', label: 'Lining fabric', text: 'Type a fabric, e.g. blackout', auto: true}],
+    cols: ['shade', 'liningFab', 'W', 'H', 'op', 'motor', 'system', 'control', 'bracket', 'loc', 'qty']},
   wooden: {fields: [DD_OP, DD_CONTROL, DD_MOUNT, DD_BRACKET, {k: 'ladder', label: 'Ladder', opts: ['Ladder Cord', 'Ladder Tape'], auto: true}]}}};
 const DD_TITLE = {Romex: 'DDECOR ROMAX BLIND ORDER FORM'};   // a family with its own form title
 const DD_FAM = {Romex: {fields: DD_BASE}};   // a family whose form differs from its type's: Romex (ready-made roman) has no lining column
@@ -3048,12 +3052,14 @@ const DD_HEAD = {shade: ['Shade No.', ''], W: ['Width', 'mm'], H: ['Drop', 'mm']
   control: ['Control', '(L / R)'], bracket: ['Bracket', '(Wall / Ceiling)'], mount: ['IN SIDE / OUT SIDE', ''], ladder: ['Ladder', ''], stack: ['Stack', ''], ways: ['Ways', ''],
   loc: ['Location', 'of Blinds'], qty: ['No. of Blinds', ''], motorType: ['Motor Type', ''], remoteType: ['Remote Type', ''],
   hcBT: ['Bottom To Top Single Fabric (BT)', 'Shade No.'], hcTDBU: ['Top Down & Bottom Up Single Fabric (TDBU)', 'Shade No.'], hcTop: ['Day & Night', 'Top Shade No.'], hcBottom: ['Day & Night', 'Bottom Shade No.'],
-  bar: ['ARC BOTTOM BAR', 'GOLD / ROSE GOLD'], panels: ['NO. OF PANEL', '']};
+  bar: ['ARC BOTTOM BAR', 'GOLD / ROSE GOLD'], panels: ['NO. OF PANEL', ''], liningFab: ['LINING FABRIC', '']};
+const FC_HEAD = {control: ['Control', 'R/L']};   // where FabriCare's form words a heading differently
+const ddHead = (sup, k) => (sup === 'FC' && FC_HEAD[k]) || DD_HEAD[k] || [k, ''];
 // what the price list already says, so nobody has to pick it again (sys = the blind's System, p = its price row). 22 Oct (Purvi: "we are
 // entering double data on row and on side in some cases in roman making from sansaar"): a value the row already says is shown, not asked.
 function ddAuto(k, sys, p){
   const s = String(sys || ''), t = p ? `${p.coll || ''} ${p.design || ''}` : '';
-  if (p && p.sup === 'FC') return k === 'lining' ? (/without|main\s*\+\s*sheer/i.test(t) ? 'No Lining' : /lining/i.test(t) ? 'With Lining' : '') : k === 'ladder' ? (/^ladder/i.test(s) ? s : '') : '';   // FabriCare's own words
+  if (p && p.sup === 'FC') return k === 'liningFab' ? (/without|main\s*\+\s*sheer/i.test(t) ? 'No Lining' : '') : k === 'ladder' ? (/^ladder/i.test(s) ? s : '') : '';   // FabriCare's own words
   if (k === 'system') { const x = `${s} ${t}`; return /classic/i.test(x) ? 'Classic System' : /evo/i.test(x) ? 'Evo System' : /hybrid/i.test(x) ? 'Hybrid System' : ''; }   // Roman (making): the row's option says it
   if (k === 'kind') return /day\s*&\s*night/i.test(s) ? 'Day & Night' : /top.?down/i.test(s) ? 'Top Down Bottom Up (TDBU)' : /free hanging/i.test(s) ? 'Bottom To Top (BT)' : '';
   if (k === 'lining') return /without|w\/o|no lining/i.test(t) ? 'No Lining' : /black\s*-?out/i.test(t) ? 'Blackout Lining' : /dim\s*-?out/i.test(t) ? 'Dimout Lining' : /lining/i.test(t) ? 'Normal Lining' : '';
@@ -3062,7 +3068,7 @@ function ddAuto(k, sys, p){
 }
 const blindType = (sup, fam) => { const n = (BLIND_NAMES[sup] || []).find(x => x[0] === fam); if (!n) return null;
   const t = Object.assign({key: n[1], shades: n[2]}, BLIND_TYPES[n[1]]), dd = DD_SUPS.includes(sup) && DD_FORMS[n[1]] && Object.assign({}, DD_FORMS[n[1]], (DD_OWN[sup] || {})[n[1]]);
-  return dd ? Object.assign(t, {dd: true, title: DD_TITLE[fam] || dd.title, fields: (DD_FAM[fam] || dd).fields, cols: dd.cols || DD_COLS, rules: dd.rules || [], notes: dd.notes || ''}) : t; };
+  return dd ? Object.assign(t, {dd: true, title: sup === 'FC' ? `FABRIC CARE ${fam.replace(/ \(making\)$/, '').toUpperCase()} BLIND ORDER FORM` : DD_TITLE[fam] || dd.title, fields: (DD_FAM[fam] || dd).fields, cols: dd.cols || DD_COLS, rules: dd.rules || [], notes: dd.notes || ''}) : t; };
 // Order-form columns: Marvel's order (width before drop, as on Marvel's form), the same for everyone. Special keys: shade, series, W, H, motor, loc, qty.
 const ORDER_COLS = {
   roller: ['shade', 'series', 'W', 'H', 'op', 'motor', 'fixing', 'control', 'bracket', 'bottom', 'bottomColour', 'loc', 'qty'],
@@ -3585,6 +3591,7 @@ function suggOpener(el){
   if (wpDesignInput(el)) return () => wpOpenSugg(el);
   if (uphFabInput(el)) return () => uphOpenSugg(el);
   if (bRomanFabInput(el)) return () => bOpenRomanFab(el, bOf(el));
+  if (bLinInput(el)) return () => bOpenLining(el, state.blinds[state.bsel]);
   if (el.dataset.bfab) return () => bFabSugg(el, bOf(el));   // 13 Nov: the one Fabric box
   if (flProductInput(el)) return () => flOpenSugg(el);
   if (el.dataset.bfam) return () => { const b = state.blinds.find(x => x.id === +el.closest('tr').dataset.id); if (b) bFamSugg(el, b); };
@@ -3627,6 +3634,7 @@ document.addEventListener('focusin', e => { if (e.target.dataset && e.target.dat
   else if (wpDesignInput(e.target)) wpOpenSugg(e.target);
   else if (uphFabInput(e.target)) uphOpenSugg(e.target);
   else if (bRomanFabInput(e.target)) bOpenRomanFab(e.target, bOf(e.target));
+  else if (bLinInput(e.target)) bOpenLining(e.target, state.blinds[state.bsel]);
   else if (e.target.dataset && e.target.dataset.bfab) bFabSugg(e.target, bOf(e.target));
   else if (flProductInput(e.target)) flOpenSugg(e.target);
   else if (e.target.dataset && e.target.dataset.bfam) { const b = state.blinds.find(x => x.id === +e.target.closest('tr').dataset.id); if (b) bFamSugg(e.target, b); }
@@ -5048,6 +5056,15 @@ function bOpenRomanFab(input, b){
   suggFor = {input, pick: x => { b.rkey = x.k; b.rfabric = x.n; b.rsup = x.sup; bRedraw(b); if (document.activeElement && document.activeElement.dataset && document.activeElement.dataset.rfab) document.activeElement.blur(); }};
   sugg.innerHTML = fabListHTML(input.value.trim(), fs === '*' ? '' : fs);   /* Local: every company's fabrics */ sugg.style.width = Math.max(input.offsetWidth, 360) + 'px'; placeSugg(input);
 }
+// 2 Jan 2027: the lining of a FabriCare Roman = a fabric from FabriCare's own list (an empty box starts on its blackout fabrics); a name that is
+// not in the list can be typed. It is only for the order form: the making price already has the lining in it.
+const bShortFab = n => String(n || '').split(' · ')[0].trim();   // "FOREVER STREA IV 20 · SUPER STREA …" → as FabriCare's form is filled
+const bLinInput = el => !!(el && el.dataset && el.dataset.bo === 'liningFab');
+function bOpenLining(input, b){
+  if (!b) return;
+  suggFor = {input, pick: x => { (b.o || (b.o = {})).liningFab = bShortFab(x.n); bRedraw(b); }};
+  sugg.innerHTML = fabListHTML(input.value.trim() || 'blackout curtains', ROMAN_FAB[b.sup]); sugg.style.width = Math.max(input.offsetWidth, 320) + 'px'; placeSugg(input);
+}
 const bRomanFabInput = el => !!(el && el.dataset && el.dataset.rfab && el.closest('#bside, #btb'));   // 13 Nov: the fabric box is in the row now
 function romanSideHTML(b, c){
   const r = c.rom || {}, fs = r.fs;
@@ -5111,7 +5128,7 @@ function bMoreHTML(b, c){
     const opts = f.opts ? (f.k === 'op' ? f.opts.filter(x => !/motori[sz]/i.test(x)) : f.opts) : null;
     if (opts && opts.length <= 8) out.push(bQ(label, has(v) || B_OPTIONAL.has(f.k), uniq([...opts, ...(v && !opts.includes(v) ? [v] : [])]).map(x => bCard(`data-bo="${f.k}" data-v="${esc(x)}"`, v === x, x.replace(/ System$/, ''), '')).join('')));
     else if (opts) out.push(`<div class="bq${has(v) ? '' : ' todo'}"><label for="bo-${f.k}">${esc(label)}</label><select id="bo-${f.k}" data-bo="${f.k}">${bOpts(uniq([...opts, ...(v ? [v] : [])]).map(x => [x, x]), v, 'Choose')}</select></div>`);
-    else out.push(`<div class="bq${has(v) || B_OPTIONAL.has(f.k) ? '' : ' todo'}"><label for="bo-${f.k}">${esc(label)}</label><input id="bo-${f.k}" data-bo="${f.k}" value="${esc(v)}" placeholder="${esc(f.text || '')}"></div>`);
+    else out.push(`<div class="bq${has(v) || B_OPTIONAL.has(f.k) ? '' : ' todo'}"><label for="bo-${f.k}">${esc(label)}</label><input id="bo-${f.k}" data-bo="${f.k}"${f.k === 'liningFab' ? ' autocomplete="off"' : ''} value="${esc(v)}" placeholder="${esc(f.text || '')}"></div>`);
   }
   return out.join('');
 }
@@ -5156,7 +5173,7 @@ $('#bside').addEventListener('input', e => {
   if (d.bq != null) { b.adds[+d.bq].q = e.target.value.trim(); bUpdateRow(b); bTotal(); if (!$('#b-orders').hidden) renderOrders(); save(); return; }
   if (d.b2) { b[d.b2] = e.target.value; bUpdateRow(b); bTotal(); if (!$('#b-orders').hidden) renderOrders(); save(); return; }
   const k = d.bo; if (!k) return;
-  (b.o || (b.o = {}))[k] = e.target.value;
+  (b.o || (b.o = {}))[k] = e.target.value; if (k === 'liningFab') bOpenLining(e.target, b);
   e.target.closest('.bq').classList.toggle('todo', !has(e.target.value) && !B_OPTIONAL.has(k));
   if (e.target.tagName === 'SELECT') renderBSide(); else $('#bwarn').innerHTML = bWarnHTML(bCalc(b), blindType(b.sup, b.fam));
   bUpdateRow(b); if (!$('#b-orders').hidden) renderOrders(); save();
@@ -5185,12 +5202,13 @@ function orderGroups(){
 function orderCols(gr){
   if (gr.t.dd) return gr.t.cols.filter(k => k !== 'motor' || gr.list.some(x => has(orderCell('motor', x))));   // D'Decor's own form; Motor only when a blind has one
   const cols = ORDER_COLS[gr.t.key].slice(); if (bPriced(gr.sup)) cols.splice(cols.indexOf('series') + 1, 0, 'sys'); return cols; }
-function orderHead(gr, col){ if (gr.t.dd) return DD_HEAD[col] ? DD_HEAD[col].filter(Boolean).join(' ') : col; return col === 'sys' ? 'System' : ORDER_HEAD[col] || (gr.t.fields.find(f => f.k === col) || {}).label || col; }
+function orderHead(gr, col){ if (gr.t.dd) return ddHead(gr.sup, col).filter(Boolean).join(' '); return col === 'sys' ? 'System' : ORDER_HEAD[col] || (gr.t.fields.find(f => f.k === col) || {}).label || col; }
 // D'Decor's forms (22 Oct): capitals as their forms are filled; the shade is collection + shade (+ " WITH BLACKOUT LINING" on a Roman);
 // a honeycomb's shade goes in the column of its kind, NIL in the others
 function ddCell(col, {b, c}){
   const o = b.o || {}, val = k => ddAuto(k, b.sys, c.p) || o[k] || '', up = v => String(v || '').toUpperCase();
-  const lin = c.t.key === 'roman' ? val('lining') : '', base = c.rom && c.rom.x ? c.rom.x.n : [c.p ? c.p.coll : bCollOf(b) || b.series, bShadeName(b, c.p || null)].filter(Boolean).join(' ');
+  const fcR = b.sup === 'FC' && bRomanRow(b);   // FabriCare's Roman form: only the fabric here, the lining has its own column
+  const lin = c.t.key === 'roman' ? val('lining') : '', base = fcR ? bShortFab(c.rom && c.rom.x ? c.rom.x.n : b.rfabric) : c.rom && c.rom.x ? c.rom.x.n : [c.p ? c.p.coll : bCollOf(b) || b.series, bShadeName(b, c.p || null)].filter(Boolean).join(' ');
   const shade = up(base + (lin && lin !== 'No Lining' ? ' WITH ' + lin.replace(/^with /i, '') : '')), kind = val('kind'), mot = o.op === 'Motorized';
   switch (col) {
     case 'shade': return shade; case 'W': return c.mmW; case 'H': return c.mmH; case 'loc': return up(b.room); case 'qty': return c.q;
@@ -5220,7 +5238,7 @@ function renderOrders(){
       <h3 class="ord-h">${esc(gr.fam)} blinds · ${gr.list.reduce((a, x) => a + x.c.q, 0)}</h3>
       <div class="q-scroll"><table class="pr ord"><thead><tr><th>Sr.</th>${cols.map(c => `<th>${esc(orderHead(gr, c))}</th>`).join('')}</tr></thead><tbody>
       ${gr.list.map((x, j) => `<tr><td>${j + 1}</td>${cols.map(c => { const v = orderCell(c, x); return `<td${!has(v) && !OPTIONAL.has(c) ? ' class="gap"' : ''}>${has(v) ? esc(v) : (OPTIONAL.has(c) ? '' : 'missing')}</td>`; }).join('')}</tr>`).join('')}
-      </tbody></table></div>`; }).join('')}</div>`).join('') + (groups.length ? '<p class="hint" style="padding:0 14px 14px">Sizes are the actual size of the blind, in mm (inches × 25.4). Orange “missing” boxes: tap the blind and fill its order details.</p>' : '');
+      </tbody></table></div>`; }).join('')}${sup === 'FC' ? fcAskHTML() : ''}</div>`).join('') + (groups.length ? '<p class="hint" style="padding:0 14px 14px">Sizes are the actual size of the blind, in mm (inches × 25.4). Orange “missing” boxes: tap the blind and fill its order details.</p>' : '');
 }
 const loadScript = src => new Promise((ok, no) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
 // ---- one way to start a PDF (31 Dec 2026). jsPDF's own font only has the plain Western letters; one ″, ₹ or → in a piece of text turned the
@@ -5251,18 +5269,72 @@ const WA_ICON = '<svg viewBox="0 0 20 20" width="18" height="18" style="width:18
 const DL_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>';
 function orderSheets(sup){
   return orderGroups().filter(g => g.sup === sup).map(gr => { const cols = orderCols(gr);
-    return {fam: gr.fam, dd: !!gr.t.dd, title: gr.t.title || '', cols, head: ['Sr. No.', ...cols.map(c => orderHead(gr, c))], rows: gr.list.map((x, j) => [j + 1, ...cols.map(c => { const v = orderCell(c, x); return has(v) ? v : ''; })]), notes: gr.t.notes || ''}; });
+    return {sup, fam: gr.fam, dd: !!gr.t.dd, title: gr.t.title || '', cols, head: ['Sr. No.', ...cols.map(c => orderHead(gr, c))], rows: gr.list.map((x, j) => [j + 1, ...cols.map(c => { const v = orderCell(c, x); return has(v) ? v : ''; })]), notes: gr.t.notes || ''}; });
 }
 // D'Decor's own layout (22 Oct, from "DDECOR BLIND ORDER FORM.xlsx"): one sheet per blind type, its title, Distributor / City, Order Date,
 // Customer Name, Order Ref. No., the two-line headings, the rows, then Dispatch By, Special Instruction, Ordered By and Signature.
 const ddDate = (d = new Date()) => `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`;
 const ddWho = () => (PEOPLE.get(ME_EMAIL) || {}).name || String((state.quote || {}).exec || '').split(' - ')[0] || '';
+// ---- FabriCare's own order form (Purvi, 2 Jan 2027, from "RAJENDRA BANSAL ROMAN BLIND ORDER.pdf": "need this setup in blinds as it is"): one blue
+// grid: title · Distributor / City · Order Date / Customer / Order Ref. · the blinds · Dispatch By (road, air) · Special Instruction · Ordered By ·
+// Signature. The form we have is the Roman one; FabriCare's other blinds use the same sheet with their own columns. fcGrid() makes the rows once,
+// so the PDF and the Excel always match. What the form asks about the whole order (not one blind) is kept in state.quote.fcOrd (two devices merge it safely; it never marks the quotation as changed).
+const FC_ASK = [['road', 'Road transport', 'e.g. SM COURIER'], ['air', 'Air courier', 'only if it goes by air'], ['by', 'Ordered by', 'Name'], ['note', 'Special instruction', 'if any']];
+// what was picked on the blind but has no column on the form (pelmet, a double Roman) is written as the special instruction, unless they type their own
+function fcAutoNote(){
+  const out = []; for (const gr of orderGroups().filter(g => g.sup === 'FC' && g.t.key === 'roman')) gr.list.forEach(({c}, j) => { const d = String((c.p || {}).design || ''), w = [/^dual/i.test(d) ? 'DUAL ROMAN (MAIN + SHEER)' : '', /pelmet/i.test(d) ? 'WITH PELMET' : ''].filter(Boolean); if (w.length) out.push(`SR. NO. ${j + 1}: ${w.join(', ')}`); });
+  return out.join(' · ');
+}
+function fcOrd(){ const o = (state.quote || {}).fcOrd || {}; return {road: o.road ?? 'SM COURIER', air: o.air ?? '', by: o.by ?? ddWho(), note: o.note ?? fcAutoNote()}; }
+const fcAskHTML = () => { const v = fcOrd(); return `<div class="fc-ask">${FC_ASK.map(([k, l, ph]) => `<label class="${k}"><span>${l}</span><input data-fco="${k}" value="${esc(v[k])}" placeholder="${ph}" autocomplete="off"></label>`).join('')}</div>`; };
+$('#b-orders').addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.fco; if (!k) return; const q = state.quote || (state.quote = {}); q.fcOrd = Object.assign({}, q.fcOrd, {[k]: e.target.value}); save(); });
+const FC_W = {shade: 130, liningFab: 105, W: 50, H: 64, op: 60, motor: 80, system: 72, control: 46, bracket: 60, mount: 56, ladder: 60, loc: 80, qty: 60};
+function fcGrid(sh){
+  const N = sh.cols.length + 1, o = fcOrd(), up = v => String(v || '').toUpperCase().trim(), cust = up(state.house), L = sh.cols[1] === 'liningFab' ? 3 : 2, R = N - L;
+  const c = (t, span = 1, x = {}) => Object.assign({t, span}, x), rows = [], none = {open: true}, left = L - 2 ? [c('')] : [], leftO = L - 2 ? [c('', 1, none)] : [];
+  rows.push({h: 22, cells: [c(sh.title, N, {size: 12})]});
+  rows.push({h: 20, cells: [c('Distributor Name :-', 2), ...left, c('TATIYA INDUSTRIES', R - 4), c('City : -'), c('JODHPUR', 3)]});
+  rows.push({h: 14, cells: [c('', N)]});
+  rows.push({h: 22, cells: [c('Order Date :-', 2), ...left, c(ddDate()), c('Customer Name :-'), c(cust, R - 5), c('Order Ref. No. :-'), c(cust, 2)]});
+  const H = sh.cols.map(k => ddHead('FC', k));
+  rows.push({h: 20, head: 1, cells: [c('Sr. No.', 1, {down: 2}), ...H.map(([a, b]) => c(a, 1, b ? {} : {down: 2}))]});
+  rows.push({h: 16, head: 2, cells: H.filter(x => x[1]).map(x => c(x[1]))});
+  const n = sh.rows.length; for (let i = 0; i < Math.max(3, n + 1); i++) rows.push({h: i < n ? 26 : 18, cells: (sh.rows[i] || [i + 1, ...sh.cols.map(() => '')]).map(v => c(v))});
+  rows.push({h: 12, cells: [c('', N, none)]});
+  rows.push({h: 18, cells: [c('Dispatch  By :-', 2, none), ...leftO, c('ROAD TRANSPORT:-', 1, none), c(up(o.road), 2), c('AIR COURIER:-', 1, none), c(up(o.air)), c('', R - 5, none)]});
+  rows.push({h: 12, cells: [c('', N, none)]});
+  rows.push({h: 26, cells: [c('Special Instruction (If Any) :-', 2, none), ...leftO, c(up(o.note), R)]});
+  rows.push({h: 12, cells: [c('', N, none)]});
+  rows.push({h: 22, cells: [c('Ordered By :-', 2, none), ...leftO, c(up(o.by), 2), c('', R - 5, none), c('SIGNATURE;-', 1, none), c(up(o.by).split(' ')[0], 2, {sign: true})]});
+  return {N, rows, w: [26, ...sh.cols.map(k => FC_W[k] || 64)]};
+}
+function fcPdf(doc, sh){
+  const g = fcGrid(sh), full = doc.internal.pageSize.getWidth() - 56, sum = g.w.reduce((a, b) => a + b, 0), blue = [197, 217, 241], black = [0, 0, 0];
+  const body = g.rows.map(r => r.cells.map(x => ({content: String(x.t), colSpan: x.span, rowSpan: x.down || 1,
+    styles: {minCellHeight: r.h, fontSize: x.size || 8, fontStyle: x.sign ? 'bolditalic' : 'bold', lineWidth: x.open ? 0 : .6}})));
+  doc.autoTable({startY: 40, margin: {left: 28, right: 28}, theme: 'grid', body, rowPageBreak: 'avoid', tableLineColor: black, tableLineWidth: 1.2,
+    styles: {font: 'times', fontSize: 8, cellPadding: 3, halign: 'center', valign: 'middle', fillColor: blue, textColor: black, lineColor: black, lineWidth: .6}, alternateRowStyles: {fillColor: blue},
+    columnStyles: Object.fromEntries(g.w.map((w, i) => [i, {cellWidth: w / sum * full}]))});
+}
+function fcSheet(wb, sh, name){
+  const g = fcGrid(sh), ws = wb.addWorksheet(name, {views: [{showGridLines: false}], pageSetup: {paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0}});
+  ws.columns = g.w.map(w => ({width: w / 5.2}));
+  const line = s => ({style: s, color: {argb: 'FF000000'}}), T = line('thin'), M = line('medium'), last = g.rows.length, busy = new Set();
+  g.rows.forEach((r, i) => { const R = i + 1; let C = 1; ws.getRow(R).height = r.h * 1.25;
+    for (const x of r.cells) { while (busy.has(R + '|' + C)) C++;
+      const C2 = C + x.span - 1, R2 = R + (x.down || 1) - 1; if (C2 > C || R2 > R) ws.mergeCells(R, C, R2, C2); for (let q = R + 1; q <= R2; q++) for (let k = C; k <= C2; k++) busy.add(q + '|' + k);
+      const a = ws.getCell(R, C); a.value = x.t; a.font = {name: 'Cambria', size: x.size ? 14 : 10, bold: true, italic: !!x.sign}; a.alignment = {horizontal: 'center', vertical: 'middle', wrapText: true};
+      for (let q = R; q <= R2; q++) for (let k = C; k <= C2; k++) { const e = ws.getCell(q, k); e.fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: 'FFC5D9F1'}};
+        const on = !x.open; e.border = {top: q === 1 ? M : on ? T : undefined, left: k === 1 ? M : on ? T : undefined, bottom: q === last ? M : on ? T : undefined, right: k === g.N ? M : on ? T : undefined}; }
+      C = C2 + 1; } });
+}
 async function ddOrderXLSX(sup){
   await loadScript('https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js');
   const wb = new ExcelJS.Workbook(), cust = String(state.house || '').toUpperCase(), who = ddWho().toUpperCase(), used = new Set();
   const thin = {style: 'thin', color: {argb: 'FF000000'}}, box = {top: thin, left: thin, bottom: thin, right: thin}, F = (o = {}) => Object.assign({name: 'Calibri', size: 11}, o);
   for (const sh of ddSheets(sup)) {
     let name = (sh.title || sh.fam).replace(/[\\/?*\[\]:]/g, ' ').slice(0, 31); while (used.has(name)) name = name.slice(0, 28) + ' ' + used.size; used.add(name);
+    if (sh.sup === 'FC') { fcSheet(wb, sh, name); continue; }   // 2 Jan 2027: FabriCare's own form
     const ws = wb.addWorksheet(name, {pageSetup: {paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0}}), N = sh.cols.length + 1;
     ws.columns = [{width: 7}, ...sh.cols.map(k => ({width: k === 'shade' ? 38 : /^hc|system|op$/.test(k) ? 20 : k === 'loc' ? 18 : 12}))];
     const put = (r, c1, c2, v, o = {}) => { if (c2 > c1) ws.mergeCells(r, c1, r, c2); const x = ws.getCell(r, c1); x.value = v; x.font = F(o.font); x.alignment = Object.assign({vertical: 'middle', wrapText: true}, o.al || {}); };
@@ -5306,6 +5378,7 @@ async function ddOrderPdf(sup){
   const b = t => ({content: t, styles: {fontStyle: 'bold'}});
   ddSheets(sup).forEach((sh, i) => {
     if (i) doc.addPage();
+    if (sh.sup === 'FC') { fcPdf(doc, sh); return; }   // 2 Jan 2027: FabriCare's own form
     const N = sh.cols.length + 1, half = Math.ceil(N / 2);
     doc.autoTable(Object.assign({}, base, {startY: 28, body: [
       [{content: sh.title || `${sh.fam.toUpperCase()} BLIND ORDER FORM`, colSpan: 4, styles: {halign: 'center', fontStyle: 'bold', fontSize: 13}}],
@@ -11487,6 +11560,7 @@ const puOwner = () => !!PF && ME_EMAIL === OWNER_EMAIL;
 // 31 Dec (Purvi: "product receiving can only be done by store, marking as ordered can be done by anyone"): only a login whose job in People is
 // Store (Sanjay ji) marks items received or closes a short delivery, owners included. puWrite refuses it too, so no other button can.
 const puStore = () => !!PF && PF.job === 'Store' && !meTrial();
+const puSerCan = () => puStore() || puOwner();   // 2 Jan 2027 (Purvi: "give edit on my login too"): only the serial number; receiving stays with the store
 const puAdmin = () => !!PF && IS_ADMIN && !meTrial();
 function puWatch(){
   if (PU.unsub || !Store.watchPurchase) return;
@@ -11651,7 +11725,7 @@ const puWho = m => `${puFirst(m)}, ${cardDay(m.at) || ''}`.replace(/, $/, '');  
 const puStamp = () => ({at: new Date().toISOString(), by: myName(), byEmail: ME_EMAIL || ''});
 const puDeep = (a, b) => { const o = Object.assign({}, a); for (const k in b) o[k] = b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && o[k] && typeof o[k] === 'object' ? puDeep(o[k], b[k]) : b[k]; return o; };
 async function puWrite(it, patch, auto, quiet){   // patch: what changes on this item's marks, e.g. {o: stamp} or {rcv: {"CP-000004": receipt}}
-  if (!puStore() && ('c' in patch || [patch.r, ...Object.values(patch.rcv || {})].some(x => x && (x.qty != null || 'ser' in x)))) { toast('Only the store can mark items received.'); return false; }
+  if (!puStore() && ('c' in patch || [patch.r, ...Object.values(patch.rcv || {})].some(x => x && (x.qty != null || ('ser' in x && !puSerCan()))))) { toast('Only the store can mark items received.'); return false; }
   const d = (PU.docs || []).find(x => x.id === it.did); if (!d) return;
   if (!quiet) PU.keep.add(it.did + '|' + it.key);
   d.marks = puDeep(d.marks || {}, {[it.key]: patch}); renderPurchase();   // shown at once
@@ -11688,7 +11762,7 @@ dlg.addEventListener('change', e => { if (e.target.id !== 'pu-nosn') return; $('
 dlg.addEventListener('input', e => { if (e.target.dataset.sn != null) { e.target.classList.remove('todo'); $('#pu-serm').textContent = ''; return; }
   if (e.target.id !== 'pu-rq' || !dlg._pu || !$('#pu-ser')) return; const n = Math.min(20, Math.max(1, Math.round(parseFloat(e.target.value) || 1))), L = [...dlg.querySelectorAll('[data-sn]')]; if (L.length !== n) $('#pu-ser').outerHTML = puSerBox(n, L.map(i => i.value), $('#pu-nosn').checked); });
 function puSerAsk(it, sno){   // typed later, or corrected
-  if (!puStore()) { toast('Only the store can type the serial number.'); return; }
+  if (!puSerCan()) { toast('Only the store can type the serial number.'); return; }
   const x = sno ? it.rec.find(r => r.sno === sno) : puSerMiss(it)[0] || it.rec[0]; if (!x) return; const n = Math.min(20, Math.max(1, Math.round(+x.qty || 1)));
   openDlg(`<div class="dlg-in pu-dlg"><h2 id="dlg-title">Serial number of the mattress</h2><p class="sub">${esc(it.name)} · ${esc(puSWParts(it).model)} · ${esc(x.sno)}</p>${puSerBox(n, x.ser || [], !!x.noser)}
     <div class="dlg-acts"><button class="btn" data-dlg="close">Cancel</button><button class="btn solid" data-dlg="ok">Save</button></div></div>`, false, async () => {
@@ -11702,9 +11776,9 @@ function puSerMap(cid, n, S){
   return M;
 }
 // 2 Jan 2027 (Purvi: "need a way to edit serial numbers on purchase login"): the number stands in the mattress's row with Edit beside it, one line for
-// each delivery, also after it was handed over. Only the store sees Edit; everyone else reads the number.
+// each delivery, also after it was handed over. Only the store and Purvi see Edit; everyone else reads the number.
 function puSerLines(it){
-  if (!puMat(it)) return ''; if (!puStore()) return puSers(it).length ? `<small class="pu-mm">${esc(puSerTxt(puSers(it)))}</small>` : '';
+  if (!puMat(it)) return ''; if (!puSerCan()) return puSers(it).length ? `<small class="pu-mm">${esc(puSerTxt(puSers(it)))}</small>` : '';
   return it.rec.filter(x => x.noser || (x.ser || []).length).map(x => `<small class="pu-mm pu-sl"><span>${x.noser ? 'No serial number on it' : esc(puSerTxt(x.ser))}</span><button class="pu-sne" data-puser="${esc(it.did)}|${esc(it.key)}|${esc(x.sno)}" aria-label="Edit serial number">Edit</button></small>`).join('');
 }
 const puSerTxt = L => `Serial no. ${L.join(', ')}`;
@@ -11799,7 +11873,7 @@ function puTrail(it){
   const E = [];
   if (it.at) E.push({at: it.at, first: true, t: `Quotation v${it.v} confirmed`, s: it.owner ? 'Salesperson ' + esc(it.owner) : ''});
   if (it.o) E.push({at: it.o.at, t: 'Ordered', s: by(it.o).slice(3)});
-  for (const x of it.rec) { E.push({at: x.at, t: `Received in the store · ${esc(x.sno)} · ${puQty(x.qty, it.unit)}${puMat(it) ? `<br>${(x.ser || []).length ? `Serial no. <b>${esc(x.ser.join(', '))}</b>` : x.noser ? 'No serial number on it' : 'Serial number not typed yet'}` : ''}`, s: by(x).slice(3), ser: puMat(it) && puStore() ? x.sno : ''});
+  for (const x of it.rec) { E.push({at: x.at, t: `Received in the store · ${esc(x.sno)} · ${puQty(x.qty, it.unit)}${puMat(it) ? `<br>${(x.ser || []).length ? `Serial no. <b>${esc(x.ser.join(', '))}</b>` : x.noser ? 'No serial number on it' : 'Serial number not typed yet'}` : ''}`, s: by(x).slice(3), ser: puMat(it) && puSerCan() ? x.sno : ''});
     if (x.s) E.push({at: x.s.at, t: `Sticker printed · ${esc(x.sno)}`, s: by(x.s).slice(3)}); }
   if (it.closed) E.push({at: it.closed.at, t: `Closed: the rest won't come (${puQty(it.got, it.unit)} came)`, s: by(it.closed).slice(3)});
   for (const h of it.hand) E.push({at: h.at, t: `Handed over to <b>${esc(h.to)}</b>${h.role ? ' (' + esc(h.role) + ')' : ''}${h.ph ? ` · <a href="tel:${esc(h.ph)}">${esc(h.ph)}</a>` : ''}`, s: by(h).slice(3), del: h.id});
@@ -12032,7 +12106,7 @@ function puGroups(shown, all){
       const st = puState(it), c1 = PU.view === 'client' ? esc(it.product) : PU.view === 'company' ? `${esc(it.product)}<small>${esc(it.name)}</small>` : esc(it.name);
       const c2 = PU.view === 'product' ? `${esc(it.area || '—')}<small>v${it.v}${it.owner ? ' · ' + esc(it.owner) : ''}</small>` : `${esc(it.what || '—')}${it.area ? `<small>${esc(it.area)}</small>` : ''}`, mm = puMm(it) ? `<small class="pu-mm">${puMm(it)}</small>` : puSerLines(it);
       const id = `${esc(it.did)}|${esc(it.key)}`, stk = it.rec.length ? `<button class="pu-mini" data-pustk="${id}">${it.rec.length > 1 ? 'Stickers' : it.s ? 'Sticker again' : 'Get sticker'}</button>` : '';
-      const sb = puStore() && puSerMiss(it).length ? `<button class="pu-mini" data-puser="${id}">Add serial no.</button>` : '', act = sb + (st === 'received' ? (it.h ? `<button class="pu-btn" data-pustk="${id}">${it.rec.length > 1 ? 'Stickers' : it.s ? 'Sticker again' : 'Get sticker'}</button>`
+      const sb = puSerCan() && puSerMiss(it).length ? `<button class="pu-mini" data-puser="${id}">Add serial no.</button>` : '', act = sb + (st === 'received' ? (it.h ? `<button class="pu-btn" data-pustk="${id}">${it.rec.length > 1 ? 'Stickers' : it.s ? 'Sticker again' : 'Get sticker'}</button>`
           : `<button class="pu-btn dk" data-puhand="${id}">Hand over</button>${stk}`)   // 21 Dec: in the store → the one next step is handing it over
         : st === 'ordered' ? `${puStore() ? `<button class="pu-btn dk" data-purc="${id}">${it.part ? 'Rest came' : 'Received'}</button>` : '<span class="pu-when">Store will receive</span>'}${stk}` : '');   // the circle first, then Received: one next step at a time
       return `<div class="pu-row ${st}"><button class="pu-tick" data-put="${esc(it.did)}|${esc(it.key)}" role="checkbox" aria-checked="${st !== 'open'}" aria-label="${st === 'open' ? 'Mark ordered' : st === 'ordered' ? 'Ordered. Tap to mark not ordered' : 'Received'}" title="${st === 'open' ? 'Mark ordered' : st === 'ordered' ? 'Tap to mark not ordered' : 'Received in the store'}"${st === 'received' ? ' disabled' : ''}>${st === 'open' ? '' : '✓'}</button>
@@ -14250,4 +14324,4 @@ if (startQ) openQLink(startQ[0], startQ[1]);
 </body>
 </html>
 
-<!-- build 20270102-172306 -->
+<!-- build 20270102-172739 -->
