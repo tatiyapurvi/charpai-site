@@ -4472,6 +4472,11 @@ function romanFabric(b, W, H, q){
   if (r.mrp == null) r.warn = 'This Roman fabric has no price in the list';
   return r;
 }
+// 2 Jan 2027 (Purvi: "yes 16.5 sq ft minimum for every company"): no blind is charged for less than 1.5 sq m = 16.5 sq ft, our own stitching and a
+// blind not found in a list included. A bigger minimum in a company's list stays (Panel 1.8, skylights 3 sq m). The 13 small blinds of the four
+// orders confirmed before this keep what the client agreed to (the company's own minimum), as long as their size stays the same.
+const B_MIN = 1.5, B_MIN_OLD = new Set(['34|34|58.25', '35|34|58.25', '37|34|58', '38|34|58', '732601000009|24.5|59.75', '732601000010|24.5|57.75', '732601000027|24.75|59.75', '732601000028|24.5|59.75', '685469000009|45.5|48.5', '685469000015|31.75|38', '746207000013|25|70', '746207000014|25|70', '739119000010|24|66']);   // blind no. | W | H
+const bMinOf = (p, b) => b && B_MIN_OLD.has(`${b.id}|${parseFloat(b.W)}|${parseFloat(b.H)}`) ? (p ? p.min : 0) : Math.max(B_MIN, p ? +p.min || 0 : 0);   // in sq m
 function bCalc(b){
   const p = BL.byId.get(b.pid), W = parseFloat(b.W) || 0, H = parseFloat(b.H) || 0, q = Math.max(1, parseInt(b.qty, 10) || 1);
   const t = blindType(b.sup, b.fam), o = b.o || {};
@@ -4481,9 +4486,9 @@ function bCalc(b){
   if (!c.ok) return c;
   c.mmW = mmOf(W); c.mmH = mmOf(H);
   c.sqft = W * H / 144;
-  const minSqft = p ? p.min * SQFT : 0;
+  const minSqft = bMinOf(p, b) * SQFT;
   c.charge = Math.ceil(Math.max(c.sqft, minSqft) * 2 - 1e-9) / 2;   // rounded up to the next ½ sq ft, as in the quotations
-  c.minApplied = !!p && c.sqft < minSqft;
+  c.minApplied = c.sqft < minSqft; c.minSqft = Math.ceil(minSqft * 2 - 1e-9) / 2;
   if (p) { c.gst = p.gst; c.mrp = Math.round(p.sqm * (1 + p.gst / 100) / SQFT); c.amt = c.charge * c.q * c.mrp; }
   if (isRomanMaking(p)) { c.rom = romanFabric(b, W, H, q);   // 22 Oct
     // 24 Oct (Purvi): a company Roman = ONE blind: the company's per sq ft rate (stitching + lining) and the fabric metres, shown as one
@@ -4818,7 +4823,7 @@ function bUpdateRow(b){
   const c = bCalc(b), o = k => tr.querySelector(`[data-o=${k}]`);
   const bad = !!(c.lim && c.lim.bad); tr.querySelectorAll('[data-b=H], [data-b=W]').forEach(x => { x.classList.toggle('bad', bad); x.title = bad ? c.lim.bad : ''; });
   // 13 Nov: Sq ft and Amount only; the size in mm and the order details are on the right side. The rate sits under the amount.
-  o('area').innerHTML = c.ok ? `${cpF(c.charge * c.q)}${c.minApplied ? `<span class="tag" style="color:var(--warn)">minimum ${cpF(r2(c.p.min * SQFT))}</span>` : c.q > 1 ? `<span class="tag" style="color:var(--muted)">${c.q} × ${cpF(c.charge)}</span>` : ''}${c.parts > 1 ? `<span class="tag" style="color:var(--warn)">${c.parts} parts</span>` : ''}` : '<span class="none">—</span>';
+  o('area').innerHTML = c.ok ? `${cpF(c.charge * c.q)}${c.minApplied ? `<span class="tag" style="color:var(--warn)">minimum ${cpF(c.minSqft)}</span>` : c.q > 1 ? `<span class="tag" style="color:var(--muted)">${c.q} × ${cpF(c.charge)}</span>` : ''}${c.parts > 1 ? `<span class="tag" style="color:var(--warn)">${c.parts} parts</span>` : ''}` : '<span class="none">—</span>';
   const total = c.amt + (c.addonAmt || 0) + (c.fabAmt || 0);
   const sub = c.p ? [`₹${c.mrp} a sq ft`, c.addonAmt ? `+ ${(c.adds || []).some(x => bAddKind(x.a) === 'motor') ? 'motor' : 'extras'} ${rs(c.addonAmt)}` : '', c.fabAmt ? `+ fabric ${rs(c.fabAmt)}` : '', c.p.extra === 'to confirm' ? 'price to confirm' : ''].filter(Boolean).join(' · ') : '';
   o('amt').innerHTML = bad ? '<span class="bad-t" title="D\'Decor can\'t make this size">Size not possible</span>'
@@ -6502,9 +6507,9 @@ let bpSup = 'SAN', bpFam = '', bpQ = '';
 const BP_NOTE = {
   SAN: 'From D\'Decor\'s Folio handbook 2026–27 (updated list, 19 Oct 2026). List price only, no dealer price. Express designs are under D\'Decor Express.',
   EXP: 'From D\'Decor\'s Express handbook 2026–27 (19 Oct 2026): Polo, Polo II, Polo III, Expressions, Graphics, Solitude, Manhattan duplex; wooden, Roman / Panel making, motors and remotes as in Folio. List price only, no dealer price.',
-  FC: 'From D\'Decor\'s Oct 2026 lists (Designer, Hive, Wooden, motors). No minimum size printed. Wooden 40–52 missing from D\'Decor\'s file. Roman making charges: price to confirm.',
-  AP: 'From the Asian Paints 2026 price list (Illumin8): Roller, Fifty50 (Zebra), Honeycomb, Wooden, Roman making; motors, remotes, Roman fabric per metre. List price only, no dealer price. Minimum 1 sq m.',
-  MV: 'From Marvel\'s RRP price list (w.e.f. 1 Apr 2026): every blind type by series and system, motors, remotes and fittings per type. List price only, no dealer price. Minimum 1.5 sq m (Panel 1.8, Patricia 1, skylights 3). Order-form details and shade lists as before.'};
+  FC: 'From D\'Decor\'s Oct 2026 lists (Designer, Hive, Wooden, motors). No minimum size printed, so our 1.5 sq m (16.5 sq ft) is used. Wooden 40–52 missing from D\'Decor\'s file. Roman making charges: price to confirm.',
+  AP: 'From the Asian Paints 2026 price list (Illumin8): Roller, Fifty50 (Zebra), Honeycomb, Wooden, Roman making; motors, remotes, Roman fabric per metre. List price only, no dealer price. Its own minimum is 1 sq m; we charge at least 1.5 sq m (16.5 sq ft).',
+  MV: 'From Marvel\'s RRP price list (w.e.f. 1 Apr 2026): every blind type by series and system, motors, remotes and fittings per type. List price only, no dealer price. Minimum 1.5 sq m (Panel 1.8, skylights 3). Order-form details and shade lists as before.'};
 function renderBPrices(){
   const rows = BL.rows.filter(r => r.sup === bpSup && (!bpFam || r.fam === bpFam) && (!bpQ || (r.coll + ' ' + r.design + ' ' + r.sys).toLowerCase().includes(bpQ.toLowerCase())));
   const fams = uniq(BL.rows.filter(r => r.sup === bpSup).map(r => r.fam));
@@ -6513,14 +6518,14 @@ function renderBPrices(){
   const adds = BL.addons.filter(a => a.sup === bpSup);
   $('#bp-body').innerHTML = `
     <div class="sec"><div class="bar" style="padding:0;border:0"><span>${whoLine()}</span><span class="status" data-status>${shared ? 'Up to date' : 'On this device'}</span></div></div>
-    <div class="sec" id="sec-bprice"><div class="sec-h"><h2>Blinds price lists</h2><p>The rate on the quotation is MRP per sq ft = RRP per m² × (1 + GST) ÷ 10.764, rounded. Area is rounded up to the next ½ sq ft, and never less than the blind's minimum.</p></div>
+    <div class="sec" id="sec-bprice"><div class="sec-h"><h2>Blinds price lists</h2><p>The rate on the quotation is MRP per sq ft = RRP per m² × (1 + GST) ÷ 10.764, rounded. Area is rounded up to the next ½ sq ft, and never less than 16.5 sq ft (1.5 m²), or the blind's own minimum if that is bigger.</p></div>
       <div class="q-scroll"><table class="pr"><thead><tr><th>Company</th><th style="text-align:right">Prices</th><th>Source</th></tr></thead><tbody>${listRows}</tbody></table></div></div>
     <div class="sec" id="sec-marvel"><div class="sec-h"><h2>Look up a rate</h2><p>${rows.length.toLocaleString('en-IN')} match${rows.length === 1 ? '' : 'es'}${rows.length > shown.length ? `, first ${shown.length} shown` : ''}.</p></div>
       <div class="bp-filters"><select id="bp-sup" aria-label="Company">${bOpts(Object.entries(BSUPS).filter(([k]) => k !== 'LOC'), bpSup)}</select>
         <select id="bp-fam" aria-label="Blind type">${bOpts(fams.map(f => [f, f]), bpFam, 'All types')}</select>
         <input id="bp-q" class="search" value="${esc(bpQ)}" placeholder="Search collection or design"></div>
       ${rows.length ? `<div class="q-scroll"><table class="pr"><thead><tr><th>Type</th><th>System</th><th>Collection</th><th>Design</th><th style="text-align:right">RRP / m²</th><th style="text-align:right">MRP / sq ft</th>${canSeeCost ? '<th style="text-align:right">We pay / sq ft</th>' : ''}<th style="text-align:right">Minimum</th><th style="text-align:right">GST</th></tr></thead><tbody>
-        ${shown.map(r => `<tr><td>${esc(r.fam)}</td><td>${esc(r.sys)}</td><td>${esc(r.coll)}</td><td>${esc(r.design)}${r.extra ? ` <span class="hint">${esc(r.extra)}</span>` : ''}</td><td class="mg">${rs(r.sqm)}</td><td class="mg"><b>${rs(r.sqm * (1 + r.gst / 100) / SQFT)}</b></td>${canSeeCost ? `<td class="mg">${BL.cost.has(r.id) ? rs(BL.cost.get(r.id) / SQFT) + ' + GST' : '—'}</td>` : ''}<td class="mg">${r.min ? cpF(r2(r.min * SQFT)) + ' sq ft' : 'none'}</td><td class="mg">${r.gst}%</td></tr>`).join('')}
+        ${shown.map(r => `<tr><td>${esc(r.fam)}</td><td>${esc(r.sys)}</td><td>${esc(r.coll)}</td><td>${esc(r.design)}${r.extra ? ` <span class="hint">${esc(r.extra)}</span>` : ''}</td><td class="mg">${rs(r.sqm)}</td><td class="mg"><b>${rs(r.sqm * (1 + r.gst / 100) / SQFT)}</b></td>${canSeeCost ? `<td class="mg">${BL.cost.has(r.id) ? rs(BL.cost.get(r.id) / SQFT) + ' + GST' : '—'}</td>` : ''}<td class="mg">${bMinOf(r) ? cpF(r2(bMinOf(r) * SQFT)) + ' sq ft' : 'none'}</td><td class="mg">${r.gst}%</td></tr>`).join('')}
       </tbody></table></div>` : `<p class="hint">${BL.state === 'ready' ? esc(BP_NOTE[bpSup] || 'No prices match.') : shared ? 'Loading the price lists…' : 'Price lists load when the page is opened from claude.ai.'}</p>`}</div>
     ${adds.length ? `<div class="sec"><div class="sec-h"><h2>Motors, remotes and accessories · ${esc(BSUPS[bpSup])}</h2><p>List price${canSeeCost ? ', and what we pay where the list gives it' : ''}.</p>${gstSwitch('blindAddons')}</div>
       <div class="q-scroll"><table class="pr"><thead><tr><th>Group</th><th>Item</th><th>Unit</th><th style="text-align:right">List price</th>${canSeeCost ? '<th style="text-align:right">We pay</th>' : ''}</tr></thead><tbody>
@@ -14327,4 +14332,4 @@ if (startQ) openQLink(startQ[0], startQ[1]);
 </body>
 </html>
 
-<!-- build 20270102-173513 -->
+<!-- build 20270102-174340 -->
